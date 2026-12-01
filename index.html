@@ -165,17 +165,18 @@ td.name{font-weight:900}
 
 /* ---------- hint board ---------- */
 #vHint{max-width:1700px;margin:0 auto;padding-block:8px}
-.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-#vHint{max-width:1300px!important}
-@media (max-width:1200px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#vHint{max-width:1800px!important}
+@media (max-width:1100px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hp{padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .hp .no{position:absolute;top:10px;left:12px;font:700 15px var(--f-disp);color:var(--copper);z-index:2}
 .hp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
 .hp .tx{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px;border-top:1.5px solid var(--copper)}
+.hp .pd{font:700 15px/1.45 var(--f-body);color:#F0E6D2;text-align:center;word-break:keep-all;min-height:2.9em;display:grid;place-items:center;padding:0 4px}
 .hp .tl{display:flex;gap:18px;padding:6px 0 4px;flex-wrap:nowrap;justify-content:center}
-.hp .tl .rw{flex:0 1 64px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
+.hp .tl .rw{flex:0 1 52px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
 .hp.center{align-items:center;justify-content:center;padding:28px}
 .compass{position:relative;width:86%;aspect-ratio:1;flex:0 0 auto}
 .compass .ring{position:absolute;inset:4%;border:1.5px solid var(--copper);border-radius:50%}
@@ -319,21 +320,23 @@ const DECOYS = ["생각","트렌드","해결","관리"];
 const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
 // 힌트지 칸 순서는 섞어서 배치 (고정 시드)
 const PANELS = shuffleFixed([
-  {img:"s01.jpg", ws:["고객","기여"]},
-  {img:"s02.jpg", ws:["문제","생각","해결"]},
-  {img:"m28.jpg", ws:["데이터","관리"]},
-  {img:"s04.jpg", ws:["인재","되다"]},
-  {img:"s05.jpg", ws:["의약품","약물감시","중요"]},
-  {img:"s06.jpg", ws:["안전성","제공"]},
-  {img:"s07.jpg", ws:["진보","선도"]},
-  {img:"s08.jpg", ws:["적시","행동"]},
-  {img:"s09.jpg", ws:["기본","강조"]},
-  {img:"s10.jpg", ws:["혁신","가치","창출"]},
-  {img:"m06.jpg", ws:["유연","행동"]},
-  {img:"s12.jpg", ws:["몰입","높이다"]},
-  {img:"s13.jpg", ws:["디지털","성장"]},
-  {img:"s14.jpg", ws:["세계","컨트롤타워"]},
-  {img:"m13.jpg", ws:["세계","트렌드"]}
+  {img:"s01.jpg", d:"찾아온 손님들에게 풍요를 나누어 주는 여주인", ws:["고객","기여"]},
+  {img:"s02.jpg", d:"스핑크스가 낸 아주 큰 수수께끼", ws:["중요","문제"]},
+  {img:"m16.jpg", d:"실타래 덕분에 미궁이 마침내 풀리게 된 테세우스", ws:["해결","되다"]},
+  {img:"s11.jpg", d:"물가에 앉아 깊은 생각에 빠진 철학자", ws:["생각","몰입"]},
+  {img:"m28.jpg", d:"수많은 기록을 차곡차곡 정리하는 기억의 여신", ws:["데이터","관리"]},
+  {img:"s04.jpg", d:"훌쩍 자라 쓸모 있는 사람이 된 제자", ws:["인재","되다"]},
+  {img:"s05.jpg", d:"가장 소중한 약병들을 눈 하나 떼지 않고 지켜보는 백 개의 눈 거인", ws:["의약품","약물감시","중요"]},
+  {img:"s06.jpg", d:"탈이 나지 않게 방패로 지키며 약을 내어 주는 치유사", ws:["안전성","제공"]},
+  {img:"s07.jpg", d:"앞으로 나아가며 배들을 이끄는 아르고호의 선장", ws:["진보","선도"]},
+  {img:"s08.jpg", d:"해시계 그림자가 닿는 바로 그 순간 뛰어나가는 주자", ws:["적시","행동"]},
+  {img:"s09.jpg", d:"주춧돌부터 제대로 놓으라고 힘주어 외치는 감독관", ws:["기본","강조"]},
+  {img:"s10.jpg", d:"새로운 발명으로 값진 것을 만들어 내는 대장장이", ws:["혁신","가치","창출"]},
+  {img:"m06.jpg", d:"몸을 이리저리 바꾸며 부드럽게 움직이는 바다의 노인", ws:["유연","행동"]},
+  {img:"s12.jpg", d:"축제 소리도 못 듣고 더욱 깊이 빠져드는 조각가", ws:["몰입","높이다"]},
+  {img:"s13.jpg", d:"숫자가 새겨진 계단을 오르며 쑥쑥 커 가는 젊은이", ws:["디지털","성장"]},
+  {img:"s14.jpg", d:"온 바다의 배를 이끄는 등대", ws:["세계","컨트롤타워"]},
+  {img:"m13.jpg", d:"온 세상을 휩쓰는 거대한 물결 위의 포세이돈", ws:["세계","트렌드"]}
 ]);
 
 const HINTS = {
@@ -557,10 +560,11 @@ function coreWrap(t){ const w=el("div","coreblock"), ls=el("div","corelines"), c
 function startHint(){
   const g=document.getElementById("hgrid"); if(g.childElementCount) return;
   const panel=(p,i)=>{ const f=el("div","frame hp"); f.append(el("span","no",String(i+1)));
-    const im=el("img"); im.src=p.img; im.alt=""; f.append(im);
+    const im=el("img"); im.src=p.img; im.alt=""; f.append(im); if(p.d) f.append(el("div","pd",p.d));
     const tx=el("div","tx"); const tl=el("div","tl"); p.ws.forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
   PANELS.forEach((p,i)=>g.append(panel(p,i)));
   const c=el("div","frame hp center"); c.append(compass()); g.append(c);
+
 }
 
 // ===================== route =====================
