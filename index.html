@@ -133,6 +133,8 @@ button{font:inherit;cursor:pointer}
 .sheet .bigtab{--r:min(62px,4.8vh,calc((100vw - 400px - 140px)/8.6));padding:28px 0 8px;gap:22px}
 .bigtab .line{gap:8px}
 .bigtab .slot{cursor:default}
+.wipe{position:fixed;right:10px;bottom:8px;z-index:50;background:none;border:0;color:#6d655a;font:12px var(--f-body);opacity:.5;cursor:pointer;padding:4px 6px}
+.wipe:hover,.wipe.armed{opacity:1;color:var(--bad)}
 .clockbig{font:700 56px var(--f-disp);color:var(--copper);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .clockbig.warn{color:#F0B27A}.clockbig.end{color:var(--bad)}
 .bigtab .cell{display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(var(--r) + 4px)}
@@ -241,6 +243,7 @@ td.name{font-weight:900}
 
 <!-- ===== board ===== -->
 <div id="vBoard" hidden>
+  <button id="wipeBtn" class="wipe" type="button">기록 초기화</button>
   <div class="dash">
     <div class="sheet">
       <div class="bar"><div><div class="eyebrow">2026 SELTA SQUARE</div><h1>셀타 해독 본부</h1></div><div style="text-align:right"><div class="clockbig" id="gameClock">16:00</div><div style="display:flex;gap:6px;justify-content:flex-end;margin:4px 0"><button class="btn ghost" id="stopBtn" type="button" hidden>초기화</button></div><div class="status" id="boardStatus">불러오는 중…</div></div></div>
@@ -482,13 +485,13 @@ function startTeam(){
   document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
   if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
   state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
-  if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me&&state) renderTeam(); }); } watchGame();
+  if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me && gameReset && (me.joinedAt||0)<gameReset){ local.del("selta-state-"+me.id); local.del("selta-me"); location.reload(); return; } if(me&&state) renderTeam(); }); } watchGame();
   clearInterval(pTimer); pTimer=setInterval(()=>{ if(me&&state){ const g=phoneGate(); const stg=gameStart? STAGES.filter(([k])=>elapsedMin()>=k).length : -1; if(stg!==window._pStage){ const first=window._pStage===undefined; window._pStage=stg; if(!first){ renderTablet(); if(stg>0) msg("현황판에 한글 힌트가 더 열렸어요. 정답판에서도 볼 수 있어요."); } }
       if(g.ended && !state.endShown){ state.endShown=true; msg("시간이 끝났어요. 수고하셨어요!"); } } },1000);
 }
 document.getElementById("joinBtn").onclick=()=>{ const name=document.getElementById("teamInput").value.trim().slice(0,20); if(!name) return;
   const b=document.getElementById("joinBtn"); b.disabled=true; b.textContent="연결 중…";
-  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name}; local.set("selta-me",me); b.disabled=false; b.textContent="입장"; startTeam(); }); };
+  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name}; me.joinedAt=Date.now(); local.set("selta-me",me); b.disabled=false; b.textContent="입장"; startTeam(); }); };
 document.getElementById("teamInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("joinBtn").click();});
 document.getElementById("hintBtn").onclick=()=>{ const h=document.getElementById("hints"); h.hidden=!h.hidden; if(!h.hidden) renderHints(); };
 let leaveArmed=false;
@@ -497,8 +500,12 @@ document.getElementById("leaveBtn").onclick=e=>{ if(!leaveArmed){leaveArmed=true
 
 // ===================== board =====================
 function dots(n,total){const d=el("span","dots");for(let i=0;i<total;i++)d.append(el("i",i<n?"on":""));return d;}
+async function resetAll(){ const now=Date.now(); local.del("selta-start"); const fb=await getFb(); const st=document.getElementById("boardStatus");
+  if(!fb){ gameReset=now; setGameStart(0); return; }
+  try{ await fb.db.collection("selta_game").doc("state").set({startedAt:0, resetAt:now},{merge:true}); st.textContent="팀 기록을 초기화했어요."; st.className="status"; }
+  catch(e){ console.warn(e); st.textContent="초기화 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; st.className="status off"; } }
 function renderBoard(rows){
-  lastRows=rows; const cut=gameStart? gameEnd() : Infinity;
+  lastRows=rows; rows=rows.filter(r=>!gameReset || Number(r.updatedAt)>=gameReset); const cut=gameStart? gameEnd() : Infinity;
   const body=document.getElementById("boardBody"); body.replaceChildren(); document.getElementById("boardEmpty").hidden=rows.length>0;
   const sc=rows.map(r=>{ const sv=Object.fromEntries(Object.entries(r.solved||{}).filter(([,t])=>Number(t)<=cut));
     return {name:String(r.name||"이름 없음"), score:SLOTS.filter(s=>sv[s.key]).length, last:Math.max(0,...Object.values(sv).map(Number).filter(Boolean)), fin:(r.finished&&r.finished<=cut)?r.finished:null, wrong:Number(r.wrong)||0}; });
@@ -514,13 +521,14 @@ const GAME_MIN=16, STAGES=[[3],[6],[9],[12]];
 let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
 const gameListeners=[]; let gameKnown=false, gameFail=false;
-function setGameStart(v){ gameStart=Number(v)||0; gameKnown=true; gameListeners.forEach(f=>f()); }
+let gameReset=0;
+function setGameStart(v,r){ gameStart=Number(v)||0; if(r!==undefined) gameReset=Number(r)||0; gameKnown=true; gameListeners.forEach(f=>f()); }
 let gameWatching=false;
 async function watchGame(){ if(gameWatching) return; gameWatching=true; const fb=await getFb();
   if(!fb){ gameFail=true; setGameStart(local.get("selta-start")||0); return; }
-  fb.db.collection("selta_game").doc("state").onSnapshot(d=>setGameStart(d.exists? d.data().startedAt : 0), e=>{ console.warn(e); gameFail=true; setGameStart(local.get("selta-start")||0); }); }
+  fb.db.collection("selta_game").doc("state").onSnapshot(d=>{ const x=d.exists? d.data()||{} : {}; setGameStart(x.startedAt||0, x.resetAt||0); }, e=>{ console.warn(e); gameFail=true; setGameStart(local.get("selta-start")||0); }); }
 async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
-  if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
+  if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v},{merge:true}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
 const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
 function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
@@ -550,6 +558,10 @@ async function startBoard(){
   if(boardStarted) return; boardStarted=true; renderBoardTablet(); tickClock(); setInterval(tickClock,500);
   gameListeners.push(()=>{ lastStage=-2; tickClock(); }); watchGame();
   document.getElementById("startBtn").onclick=()=>{ writeGame(Date.now()); };
+  let wipeArmed=0; const wipe=()=>{ const w=document.getElementById("wipeBtn"); if(Date.now()-wipeArmed>3000){ wipeArmed=Date.now(); w.textContent="한 번 더 누르면 팀 기록 전부 삭제"; w.classList.add("armed"); setTimeout(()=>{ w.textContent="기록 초기화"; w.classList.remove("armed"); },3000); return; }
+    wipeArmed=0; w.textContent="기록 초기화"; w.classList.remove("armed"); resetAll(); };
+  document.getElementById("wipeBtn").onclick=wipe;
+  document.addEventListener("keydown",e=>{ if(e.shiftKey && !e.ctrlKey && !e.metaKey && (e.key==="R"||e.key==="r")) wipe(); });
   let stopArmed=false; document.getElementById("stopBtn").onclick=e=>{ if(!stopArmed){stopArmed=true;e.target.textContent="정말 초기화?";setTimeout(()=>{stopArmed=false;e.target.textContent="초기화";},3000);return;}
     stopArmed=false; e.target.textContent="초기화"; local.del("selta-start"); writeGame(0); };
   try{ new QRCode(document.getElementById("qr"),{text:JOIN_URL,width:520,height:520,colorDark:"#121212",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M}); }
