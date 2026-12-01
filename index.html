@@ -517,7 +517,7 @@ function renderBoard(rows){
 }
 const KO={창출:"창출한다",생각:"사고",성장:"성장한다",선도:"선도한다",제공:"제공한다",디지털:"디지털기술",진보:"진보시키다",기여:"기여한다",세계:"세계적",관리:"관리하다"};
 const ko=w=>KO[w]||w;
-const GAME_MIN=16, STAGES=[[3],[6],[9],[12]];
+const GAME_MIN=15, STAGES=[[3],[6],[9],[12]];
 let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
 const gameListeners=[]; let gameKnown=false, gameFail=false;
