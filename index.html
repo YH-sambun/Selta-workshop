@@ -39,6 +39,9 @@ button{font:inherit;cursor:pointer}
 .waitbox p{margin:0;color:var(--muted);font-size:15px}
 .pclock{font:700 22px var(--f-disp);color:var(--copper);font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:-2px}
 .pclock.warn{color:#F0B27A}.pclock.end{color:var(--bad)}
+.rw.haslab{position:relative}
+.plab{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font:700 10px var(--f-body);color:#F0B27A;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none}
+.plab.in{position:static;transform:none;font-size:10px;line-height:1.1;white-space:normal;text-align:center;word-break:keep-all}
 .coreblock{display:flex;width:100%;align-items:center;gap:4px}
 .corelines{display:flex;flex-direction:column;gap:inherit;flex:0 0 auto;gap:min(12px,1.4vh)}
 .corecomp{flex:1 1 auto;display:grid;place-items:center;min-width:0}
@@ -421,10 +424,11 @@ function renderTablet(){
   const cl=coreWrap(t); let n=0;
   ORDER.forEach(l=>{ const row=el("div","line"+(lineDone(l)?" done":"")); let bi=0;
     toks(l).forEach(tk=>{
-      if(!tk.blank){ row.append(rw(tk.id)); return; }
-      const key=l+":"+bi++; n++; const s=el("button","slot"); s.type="button"; s.dataset.key=key; s.setAttribute("aria-label",n+"번 빈칸");
+      if(!tk.blank){ const r=rw(tk.id); if(labelOn(l,tk)){ r.classList.add("haslab"); r.append(el("span","plab",ko(tk.id))); } row.append(r); return; }
+      const showLab=labelOn(l,tk,bi); const key=l+":"+bi++; n++; const s=el("button","slot"); s.type="button"; s.dataset.key=key; s.setAttribute("aria-label",n+"번 빈칸");
       if(state.solved[key]){ s.classList.add("ok"); s.append(runeSVG(ANS[key])); s.disabled=true; }
       else if(lockUntil[key]>Date.now()){ s.classList.add("bad"); s.append(document.createTextNode(Math.ceil((lockUntil[key]-Date.now())/1000))); }
+      if(showLab && !state.solved[key] && !(lockUntil[key]>Date.now())) s.append(el("span","plab in",ko(ANS[key].split(":")[0])));
       s.append(el("span","n",String(n)));
       s.onclick=()=>{ if(selected) place(key,selected); };
       row.append(s); });
@@ -477,7 +481,8 @@ function startTeam(){
   if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
   state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
   if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me&&state) renderTeam(); }); } watchGame();
-  clearInterval(pTimer); pTimer=setInterval(()=>{ if(me&&state){ const g=phoneGate(); if(g.ended && !state.endShown){ state.endShown=true; msg("시간이 끝났어요. 수고하셨어요!"); } } },1000);
+  clearInterval(pTimer); pTimer=setInterval(()=>{ if(me&&state){ const g=phoneGate(); const stg=gameStart? STAGES.filter(([k])=>elapsedMin()>=k).length : -1; if(stg!==window._pStage){ const first=window._pStage===undefined; window._pStage=stg; if(!first){ renderTablet(); if(stg>0) msg("현황판에 한글 힌트가 더 열렸어요. 정답판에서도 볼 수 있어요."); } }
+      if(g.ended && !state.endShown){ state.endShown=true; msg("시간이 끝났어요. 수고하셨어요!"); } } },1000);
 }
 document.getElementById("joinBtn").onclick=()=>{ const name=document.getElementById("teamInput").value.trim().slice(0,20); if(!name) return;
   const b=document.getElementById("joinBtn"); b.disabled=true; b.textContent="연결 중…";
