@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
+<link rel="preload" as="image" href="stone-tall.jpg"><link rel="preload" as="image" href="stone-wide.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>셀타 해독 본부</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cinzel+Decorative:wght@700&family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap">
@@ -476,6 +477,7 @@ function renderTeam(){ document.getElementById("teamName").textContent=me.name; 
   const opened=HINT_LIST.filter(([k])=>k.includes(":")?state.solved[k]:lineDone(k)).length;
   document.getElementById("hintBtn").textContent="힌트 "+opened+"/"+HINT_LIST.length;
   renderTablet(); renderTray(); if(!document.getElementById("hints").hidden) renderHints(); }
+window._warm=["stone-tall.jpg","stone-wide.jpg"].map(u=>{ const i=new Image(); i.src=u; if(i.decode) i.decode().catch(()=>{}); return i; });
 function startTeam(){
   document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
   if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
