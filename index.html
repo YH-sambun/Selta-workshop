@@ -165,7 +165,7 @@ td.name{font-weight:900}
 
 /* ---------- hint board ---------- */
 #vHint{max-width:1700px;margin:0 auto;padding-block:8px}
-.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 #vHint{max-width:1800px!important}
 @media (max-width:1100px){.hgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -319,15 +319,35 @@ const DECOYS = ["생각","트렌드","해결","관리"];
 // 그림마다 붙는 룬 문장 (그 그림의 단어 + 정답지 단어 1~3개). 풀이가 하나로만 정해지도록 검증함
 const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
 // 힌트지 칸 순서는 섞어서 배치 (고정 시드)
-const PANELS = [
+const PANELS = shuffleFixed([
   {img:"e01.jpg", ws:["중요","안전성","문제"]},
   {img:"d16.jpg", ws:["약물감시","데이터"]},
       {img:"d11.jpg", ws:["컨트롤타워"]},
   {img:"d03.jpg", ws:["몰입"]},
   {img:"d07.jpg", ws:["기본"]},
   {img:"d06.jpg", ws:["유연"]},
-  {img:"d13.jpg", ws:["가치"]}
-];
+  {img:"d13.jpg", ws:["가치"]},
+  {img:"x01.jpg", ws:["강조"]},
+  {img:"x02.jpg", ws:["혁신"]},
+  {img:"x03.jpg", ws:["창출"]},
+  {img:"x04.jpg", ws:["생각"]},
+  {img:"x05.jpg", ws:["행동"]},
+  {img:"x06.jpg", ws:["인재"]},
+  {img:"x07.jpg", ws:["성장"]},
+  {img:"x08.jpg", ws:["적시"]},
+  {img:"x09.jpg", ws:["트렌드"]},
+  {img:"x10.jpg", ws:["선도"]},
+  {img:"x11.jpg", ws:["해결"]},
+  {img:"x12.jpg", ws:["고객"]},
+  {img:"x13.jpg", ws:["제공"]},
+  {img:"x14.jpg", ws:["디지털"]},
+  {img:"x15.jpg", ws:["진보"]},
+  {img:"x16.jpg", ws:["높이다"]},
+  {img:"x17.jpg", ws:["기여"]},
+  {img:"x18.jpg", ws:["세계"]},
+  {img:"x19.jpg", ws:["관리"]},
+  {img:"x20.jpg", ws:["되다"]}
+]);
 
 const HINTS = {
   core:{t:"Leading PV-wave for Healthy Life", d:"□□□□ 업무를 디지털 기술을 통해 혁신적인 방식으로 진보시켜 □□□의 □□□을 높이는데 기여합니다."},
@@ -490,7 +510,7 @@ function renderBoard(rows){
 }
 const KO={창출:"창출한다",생각:"사고",성장:"성장한다",선도:"선도한다",제공:"제공한다",디지털:"디지털기술",진보:"진보시키다",기여:"기여한다",세계:"세계적",관리:"관리하다"};
 const ko=w=>KO[w]||w;
-const GAME_MIN=16, STAGES=[[5],[9],[12]];
+const GAME_MIN=16, STAGES=[[3],[6],[9],[12]];
 let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
 const gameListeners=[]; let gameKnown=false, gameFail=false;
@@ -504,7 +524,7 @@ async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
 const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
 function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
-  if(!tk.blank) return core? true : m>=5;
+  if(!tk.blank) return core? m>=3 : m>=6;
   return m>=12 || (m>=9 && bi===0); }
 function renderBoardTablet(){
   const t=document.getElementById("boardTablet"); t.replaceChildren();
