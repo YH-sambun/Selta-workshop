@@ -86,6 +86,8 @@ button{font:inherit;cursor:pointer}
 .msg{font-size:12px;color:var(--muted);text-align:center;min-height:16px;margin:0}
 .hints{position:fixed;inset:auto 0 0 0;z-index:40;max-height:60%;overflow:auto;background:#191715;border-top:1.5px solid var(--copper);
   padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.hint .ht{font:700 17px var(--f-disp);color:#F0B27A;letter-spacing:.03em;margin-bottom:6px}
+.hint .hd{word-break:keep-all;font-size:15px;line-height:1.7;letter-spacing:.02em}
 .hint{border:1px solid var(--copper-dim);border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.5}
 .hint.locked{color:var(--muted);border-style:dashed}
 .reveal{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
@@ -349,15 +351,12 @@ const PANELS = shuffleFixed([
 ]);
 const panelNo = w => PANELS.findIndex(p=>p.w===w)+1;
 const HINTS = {
-  c0:"9번 빈칸의 룬은 힌트지 "+panelNo("약물감시")+"번 그림이에요.",
-  c1:"11번 빈칸의 룬은 힌트지 "+panelNo("의약품")+"번 그림이에요.",
-  c2:"12번 빈칸의 룬은 힌트지 "+panelNo("안전성")+"번 그림이에요.",
-  c3:"10번 빈칸에는 첫째 줄에 나온 룬이 한 번 더 들어가요.",
-  "m:0":"13번 빈칸의 룬은 힌트지 "+panelNo("세계")+"번 그림이에요.",
-  "m:2":"14번 빈칸의 룬은 힌트지 "+panelNo("데이터")+"번 그림이에요.",
-  "m:3":"17번 빈칸의 룬은 힌트지 "+panelNo("컨트롤타워")+"번 그림이에요.",
+  core:{t:"Leading PV-wave for Healthy Life", d:"□□□□ 업무를 디지털 기술을 통해 □□적인 방식으로 진보시켜 □□□의 □□□을 높이는데 기여합니다."},
+  m:{t:"Global Safety Control Tower", d:"전 □□□으로 □□□를 통해 □□□의 □□□을 관리할 수 있는 □□□ □□가 됩니다."},
 };
-const HINT_LIST = [["c0","첫째 줄을 채우면"],["c1","둘째 줄을 채우면"],["c2","셋째 줄을 채우면"],["c3","넷째 줄을 채우면"],["m:0","9번 빈칸을 채우면"],["m:2","11번 빈칸을 채우면"],["m:3","12번 빈칸을 채우면"]];
+const CORE_LINES=["c0","c1","c2","c3"];
+const HINT_LIST = [["core","코어밸류 4줄을 모두 채우면"],["m","미션 줄까지 모두 채우면"]];
+const hintOpen = k => k==="core"? CORE_LINES.every(lineDone) : lineDone(k);
 // ===============================================
 
 const NS="http://www.w3.org/2000/svg";
@@ -411,7 +410,8 @@ function place(key, tile){
   if(ANS[key]===tile){
     state.solved[key]=Date.now(); saveLocal(); pushState();
     const l=key.split(":")[0];
-    msg((HINTS[key]||(lineDone(l)&&HINTS[l])) ? "새 힌트가 열렸어요. 힌트 버튼을 눌러 보세요." : "맞았어요.");
+    const opened=(l[0]==="c"&&hintOpen("core")&&lineDone(l))||(l==="m"&&lineDone("m"));
+    msg(opened? "새 힌트가 열렸어요. 힌트 버튼을 눌러 보세요." : "맞았어요.");
     if(ORDER.every(lineDone)&&!state.finished){ state.finished=Date.now(); saveLocal(); pushState(); renderTeam(); showReveal(); return; }
   } else { state.miss=state.miss||{}; const n=state.miss[key]=(state.miss[key]||0)+1; state.wrong=(state.wrong||0)+1; saveLocal(); pushState();
     const sec=Math.min(60,LOCK_SEC*2**(n-1)); lockUntil[key]=Date.now()+sec*1000; msg("틀렸어요. 이 칸은 "+sec+"초 동안 잠겨요. 같은 칸을 또 틀리면 더 길어져요."); setTimeout(tickLocks,500); }
@@ -458,7 +458,8 @@ function renderHints(){
   const h=document.getElementById("hints"); h.replaceChildren();
   const head=el("div","bar"); head.append(el("b",null,"힌트")); const x=el("button","btn ghost","닫기"); x.type="button"; x.onclick=()=>h.hidden=true; head.append(x); h.append(head);
   const ri=el("img","ruleimg"); ri.src="rule-intro.jpg"; ri.alt="해독법"; h.append(ri);
-  HINT_LIST.forEach(([k,cond])=>{ const open = k.includes(":")? !!state.solved[k] : lineDone(k); h.append(el("div","hint"+(open?"":" locked"), open? HINTS[k] : cond+" 열려요.")); });
+  HINT_LIST.forEach(([k,cond])=>{ const open=hintOpen(k); const d=el("div","hint"+(open?"":" locked"));
+    if(open){ d.append(el("div","ht",HINTS[k].t), el("div","hd",HINTS[k].d)); } else d.textContent=cond+" 열려요."; h.append(d); });
 }
 function showReveal(){
   const r=document.getElementById("reveal"); r.replaceChildren(); r.append(logo());
@@ -474,7 +475,7 @@ function phoneGate(){ const live=gameStart>0 || gameFail; const ended=gameStart>
   return {live,ended}; }
 let pTimer=null;
 function renderTeam(){ document.getElementById("teamName").textContent=me.name; phoneGate();
-  const opened=HINT_LIST.filter(([k])=>k.includes(":")?state.solved[k]:lineDone(k)).length;
+  const opened=HINT_LIST.filter(([k])=>hintOpen(k)).length;
   document.getElementById("hintBtn").textContent="힌트 "+opened+"/"+HINT_LIST.length;
   renderTablet(); renderTray(); if(!document.getElementById("hints").hidden) renderHints(); }
 window._warm=["stone-tall.jpg","stone-wide.jpg"].map(u=>{ const i=new Image(); i.src=u; if(i.decode) i.decode().catch(()=>{}); return i; });
