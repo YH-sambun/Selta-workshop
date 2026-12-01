@@ -485,13 +485,13 @@ function startTeam(){
   document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
   if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
   state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
-  if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me && gameReset && (me.joinedAt||0)<gameReset){ local.del("selta-state-"+me.id); local.del("selta-me"); location.reload(); return; } if(me&&state) renderTeam(); }); } watchGame();
+  if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me && gameReset && (me.joinedAt||0)<gameReset){ local.del("selta-state-"+me.id); local.del("selta-me"); location.reload(); return; } if(me&&state){ if(gameStart>0 && state.round!==gameStart){ state={solved:{},finished:null,wrong:0,round:gameStart}; saveLocal(); pushState(); } renderTeam(); } }); } watchGame();
   clearInterval(pTimer); pTimer=setInterval(()=>{ if(me&&state){ const g=phoneGate(); const stg=gameStart? STAGES.filter(([k])=>elapsedMin()>=k).length : -1; if(stg!==window._pStage){ const first=window._pStage===undefined; window._pStage=stg; if(!first){ renderTablet(); if(stg>0) msg("현황판에 한글 힌트가 더 열렸어요. 정답판에서도 볼 수 있어요."); } }
       if(g.ended && !state.endShown){ state.endShown=true; msg("시간이 끝났어요. 수고하셨어요!"); } } },1000);
 }
 document.getElementById("joinBtn").onclick=()=>{ const name=document.getElementById("teamInput").value.trim().slice(0,20); if(!name) return;
   const b=document.getElementById("joinBtn"); b.disabled=true; b.textContent="연결 중…";
-  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name}; me.joinedAt=Date.now(); local.set("selta-me",me); b.disabled=false; b.textContent="입장"; startTeam(); }); };
+  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name}; me.joinedAt=Date.now(); local.set("selta-me",me); local.del("selta-state-"+me.id); b.disabled=false; b.textContent="입장"; startTeam(); }); };
 document.getElementById("teamInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("joinBtn").click();});
 document.getElementById("hintBtn").onclick=()=>{ const h=document.getElementById("hints"); h.hidden=!h.hidden; if(!h.hidden) renderHints(); };
 let leaveArmed=false;
