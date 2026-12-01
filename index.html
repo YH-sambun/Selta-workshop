@@ -79,9 +79,10 @@ button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.reveal{animation:fade .8s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
 
 /* ---------- rosetta stone slabs ---------- */
-.stone{--ink:#E9E1D1;background:#1a1a1a url(stone-tall.jpg) center/100% 100% no-repeat;border:0!important;border-radius:0}
+.stone{--ink:#E9E1D1;--dim:linear-gradient(rgba(8,8,8,.55),rgba(8,8,8,.55));background:var(--dim) center/100% 100% no-repeat,#1a1a1a url(stone-tall.jpg) center/100% 100% no-repeat;border:0!important;border-radius:0}
 .stone::before,.stone::after{display:none}
-.stone.wide,.tray.stone{background-image:url(stone-wide.jpg)}
+.stone.wide,.tray.stone{background-image:var(--dim),url(stone-wide.jpg)}
+.hp{background-image:linear-gradient(rgba(8,8,8,.45),rgba(8,8,8,.45)),url(stone-tall.jpg)!important}
 .tablet.stone{padding:6% 6% 7%}
 .sheet .bigtab.stone{padding:4% 6% 4.5%}
 .dash .frame.stone{padding:13% 11% 10%!important}
@@ -178,12 +179,12 @@ td.name{font-weight:900}
     <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="5" result="grain"/>
     <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="gm"/>
     <feComposite in="a0" in2="gm" operator="in" result="a"/>
-    <feFlood flood-color="#7d776d" result="c1"/><feComposite in="c1" in2="a" operator="in" result="groove"/>
+    <feFlood flood-color="#C9BFAC" result="c1"/><feComposite in="c1" in2="a" operator="in" result="groove"/>
     <feOffset in="a" dx="1.1" dy="1.3" result="o1"/><feComposite in="a" in2="o1" operator="out" result="tl"/>
     <feGaussianBlur in="tl" stdDeviation="0.35" result="tlb"/>
-    <feFlood flood-color="#000" flood-opacity="0.95" result="c2"/><feComposite in="c2" in2="tlb" operator="in" result="sh0"/><feComposite in="sh0" in2="a" operator="in" result="shadow"/>
+    <feFlood flood-color="#1b1712" flood-opacity="0.9" result="c2"/><feComposite in="c2" in2="tlb" operator="in" result="sh0"/><feComposite in="sh0" in2="a" operator="in" result="shadow"/>
     <feOffset in="a" dx="-0.8" dy="-0.9" result="o2"/><feComposite in="a" in2="o2" operator="out" result="br"/>
-    <feFlood flood-color="#E9DFCB" flood-opacity="0.85" result="c3"/><feComposite in="c3" in2="br" operator="in" result="hl"/>
+    <feFlood flood-color="#FFF6E4" flood-opacity="0.95" result="c3"/><feComposite in="c3" in2="br" operator="in" result="hl"/>
     <feOffset in="a" dx="0.6" dy="0.7" result="o3"/><feComposite in="o3" in2="a" operator="out" result="lip0"/>
     <feFlood flood-color="#F4EBD8" flood-opacity="0.35" result="c4"/><feComposite in="c4" in2="lip0" operator="in" result="lip"/>
     <feMerge><feMergeNode in="lip"/><feMergeNode in="groove"/><feMergeNode in="shadow"/><feMergeNode in="hl"/></feMerge>
@@ -231,7 +232,7 @@ td.name{font-weight:900}
         <div id="qr"></div>
         <b>폰 카메라로 찍고 팀 이름 입력</b>
       </div>
-      <div class="frame teams stone wide">
+      <div class="frame teams stone wide" id="teamsBox">
         <div class="eyebrow">TEAMS</div>
         <table>
           <thead><tr><th>순위</th><th>팀</th><th>해독</th><th>오답</th></tr></thead>
@@ -525,7 +526,7 @@ function tickClock(){
   const c=document.getElementById("gameClock"); const left=gameStart? Math.max(0,gameEnd()-Date.now()) : GAME_MIN*60000;
   const sec=Math.ceil(left/1000); c.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
   c.className="clockbig"+(gameStart&&left===0?" end":gameStart&&left<180000?" warn":"");
-  document.getElementById("stopBtn").hidden=!gameStart;
+  document.getElementById("stopBtn").hidden=!gameStart; c.hidden=!gameStart; document.getElementById("teamsBox").hidden=!gameStart;
   const stage=gameStart? STAGES.filter(([k])=>elapsedMin()>=k).length+(left===0?1:0) : -1;
   if(stage!==lastStage){ lastStage=stage; renderBoardTablet(); renderBoard(lastRows); }
 }
