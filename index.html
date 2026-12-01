@@ -174,7 +174,7 @@ td.name{font-weight:900}
 .hp .no{position:absolute;top:10px;left:12px;font:700 15px var(--f-disp);color:var(--copper);z-index:2}
 .hp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
 .hp .tx{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px;border-top:1.5px solid var(--copper)}
-.hp .pd{font:700 15px/1.45 var(--f-body);color:#F0E6D2;text-align:center;word-break:keep-all;min-height:2.9em;display:grid;place-items:center;padding:0 4px}
+.hp .pd{font:700 15px/1.45 var(--f-body);color:#F0E6D2;text-align:center;word-break:keep-all;min-height:1.6em;display:grid;place-items:center;padding:0 4px}
 .hp .tl{display:flex;gap:18px;padding:6px 0 4px;flex-wrap:nowrap;justify-content:center}
 .hp .tl .rw{flex:0 1 52px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
 .hp.center{align-items:center;justify-content:center;padding:28px}
@@ -320,15 +320,15 @@ const DECOYS = ["생각","트렌드","해결","관리"];
 const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
 // 힌트지 칸 순서는 섞어서 배치 (고정 시드)
 const PANELS = [
-  {img:"e01.jpg", d:"안전성은 중요한 문제", ws:["중요","안전성","문제"]},
-  {img:"d16.jpg", d:"데이터로 하는 약물감시", ws:["약물감시","데이터"]},
+  {img:"e01.jpg", d:"중요 안전성 문제", ws:["중요","안전성","문제"]},
+  {img:"d16.jpg", d:"약물감시 데이터", ws:["약물감시","데이터"]},
   {img:"e03.jpg", d:"혁신 의약품", ws:["혁신","의약품"]},
-  {img:"d08.jpg", d:"중요한 인재", ws:["중요","인재"]},
-  {img:"d11.jpg", d:"세계적 컨트롤타워", ws:["세계","컨트롤타워"]},
-  {img:"d03.jpg", d:"몰입", ws:["몰입"]},
-  {img:"d07.jpg", d:"기본", ws:["기본"]},
-  {img:"d06.jpg", d:"유연", ws:["유연"]},
-  {img:"d13.jpg", d:"가치", ws:["가치"]}
+  {img:"d08.jpg", d:"중요 인재", ws:["중요","인재"]},
+  {img:"d11.jpg", ws:["컨트롤타워"]},
+  {img:"d03.jpg", ws:["몰입"]},
+  {img:"d07.jpg", ws:["기본"]},
+  {img:"d06.jpg", ws:["유연"]},
+  {img:"d13.jpg", ws:["가치"]}
 ];
 
 const HINTS = {
