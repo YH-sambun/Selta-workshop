@@ -47,6 +47,7 @@ button{font:inherit;cursor:pointer}
 .corelines{display:flex;flex-direction:column;gap:inherit;flex:0 0 auto;gap:min(12px,1.4vh)}
 .corecomp{flex:1 1 auto;display:grid;place-items:center;min-width:0}
 .corecomp .compass{width:min(100%,calc(4*var(--r) + 40px))}
+.compass .ic{background:transparent!important}
 .corecomp .compass .ic{background:transparent;color:var(--ink,var(--copper))}
 .corecomp .compass .ring{border-color:rgba(233,225,209,.55)}
 .corecomp .compass .ring2{border-color:rgba(233,225,209,.3)}
@@ -164,16 +165,17 @@ td.name{font-weight:900}
 
 /* ---------- hint board ---------- */
 #vHint{max-width:1700px;margin:0 auto;padding-block:8px}
-.hgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
-@media (max-width:1200px){.hgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media (max-width:760px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#vHint{max-width:1300px!important}
+@media (max-width:1200px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hp{padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .hp .no{position:absolute;top:10px;left:12px;font:700 15px var(--f-disp);color:var(--copper);z-index:2}
 .hp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
 .hp .tx{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px;border-top:1.5px solid var(--copper)}
-.hp .tl{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
-.hp .tl .rw{flex:0 1 38px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
+.hp .tl{display:flex;gap:18px;padding:6px 0 4px;flex-wrap:nowrap;justify-content:center}
+.hp .tl .rw{flex:0 1 64px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
 .hp.center{align-items:center;justify-content:center;padding:28px}
 .compass{position:relative;width:86%;aspect-ratio:1;flex:0 0 auto}
 .compass .ring{position:absolute;inset:4%;border:1.5px solid var(--copper);border-radius:50%}
@@ -317,39 +319,23 @@ const DECOYS = ["생각","트렌드","해결","관리"];
 const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
 // 힌트지 칸 순서는 섞어서 배치 (고정 시드)
 const PANELS = shuffleFixed([
-  {img:"w01.jpg", w:"기본"},
-  {img:"w02.jpg", w:"중요"},
-  {img:"w03.jpg", w:"강조"},
-  {img:"w04.jpg", w:"혁신"},
-  {img:"w05.jpg", w:"창출"},
-  {img:"w06.jpg", w:"유연"},
-  {img:"w07.jpg", w:"생각"},
-  {img:"w08.jpg", w:"행동"},
-  {img:"w09.jpg", w:"인재"},
-  {img:"w10.jpg", w:"성장"},
-  {img:"w11.jpg", w:"몰입"},
-  {img:"w12.jpg", w:"적시"},
-  {img:"w13.jpg", w:"트렌드"},
-  {img:"w14.jpg", w:"선도"},
-  {img:"w15.jpg", w:"문제"},
-  {img:"w16.jpg", w:"해결"},
-  {img:"w17.jpg", w:"고객"},
-  {img:"w18.jpg", w:"가치"},
-  {img:"w19.jpg", w:"제공"},
-  {img:"w20.jpg", w:"약물감시"},
-  {img:"w21.jpg", w:"디지털"},
-  {img:"w22.jpg", w:"진보"},
-  {img:"w23.jpg", w:"의약품"},
-  {img:"w24.jpg", w:"안전성"},
-  {img:"w25.jpg", w:"높이다"},
-  {img:"w26.jpg", w:"기여"},
-  {img:"w27.jpg", w:"세계"},
-  {img:"w28.jpg", w:"데이터"},
-  {img:"w29.jpg", w:"관리"},
-  {img:"w30.jpg", w:"컨트롤타워"},
-  {img:"w31.jpg", w:"되다"}
+  {img:"s01.jpg", ws:["고객","가치","제공"]},
+  {img:"s02.jpg", ws:["문제","해결"]},
+  {img:"s03.jpg", ws:["세계","데이터","관리"]},
+  {img:"s04.jpg", ws:["인재","성장"]},
+  {img:"s05.jpg", ws:["약물감시","의약품"]},
+  {img:"s06.jpg", ws:["의약품","안전성","높이다"]},
+  {img:"s07.jpg", ws:["트렌드","선도"]},
+  {img:"s08.jpg", ws:["적시","행동"]},
+  {img:"s09.jpg", ws:["기본","중요","강조"]},
+  {img:"s10.jpg", ws:["혁신","창출"]},
+  {img:"s11.jpg", ws:["유연","생각"]},
+  {img:"s12.jpg", ws:["몰입","행동"]},
+  {img:"s13.jpg", ws:["디지털","혁신","진보"]},
+  {img:"s14.jpg", ws:["컨트롤타워","되다"]},
+  {img:"s15.jpg", ws:["인재","기여"]}
 ]);
-const panelNo = w => PANELS.findIndex(p=>p.w===w)+1;
+
 const HINTS = {
   core:{t:"Leading PV-wave for Healthy Life", d:"□□□□ 업무를 디지털 기술을 통해 □□적인 방식으로 진보시켜 □□□의 □□□을 높이는데 기여합니다."},
   m:{t:"Global Safety Control Tower", d:"전 □□□으로 □□□를 통해 □□□의 □□□을 관리할 수 있는 □□□ □□가 됩니다."},
@@ -370,7 +356,7 @@ const toks = id => LINES[id].split(" ").map(t=>({id:t.replace("*",""), blank:t.e
 const blanks = id => toks(id).filter(t=>t.blank).map(t=>t.id);
 const SLOTS = ORDER.flatMap(l=>blanks(l).map((a,i)=>({key:l+":"+i, ans:a})));
 const ANS = Object.fromEntries(SLOTS.map(s=>[s.key,s.ans]));
-const TILES = PANELS.map(p=>p.w); // 힌트지의 룬 31개 전부. 써도 줄어들지 않음
+const TILES = [...new Set(PANELS.flatMap(p=>p.ws))]; // 힌트지의 룬 31개 전부. 써도 줄어들지 않음
 function logo(){ const s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","0 0 48 48"); s.setAttribute("class","rune"); s.innerHTML='<circle cx="24" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 9L6 42h36z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'; return s; }
 
 const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -511,7 +497,7 @@ function renderBoard(rows){
 }
 const KO={창출:"창출한다",생각:"사고",성장:"성장한다",선도:"선도한다",제공:"제공한다",디지털:"디지털기술",진보:"진보시키다",기여:"기여한다",세계:"세계적",관리:"관리하다"};
 const ko=w=>KO[w]||w;
-const GAME_MIN=16, STAGES=[[5],[8],[11],[13]];
+const GAME_MIN=16, STAGES=[[5],[9],[12]];
 let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
 const gameListeners=[]; let gameKnown=false, gameFail=false;
@@ -525,8 +511,8 @@ async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
 const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
 function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
-  if(!tk.blank) return core? m>=5 : m>=8;
-  return m>=13 || (m>=11 && bi===0); }
+  if(!tk.blank) return core? true : m>=5;
+  return m>=12 || (m>=9 && bi===0); }
 function renderBoardTablet(){
   const t=document.getElementById("boardTablet"); t.replaceChildren();
   document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
@@ -572,7 +558,7 @@ function startHint(){
   const g=document.getElementById("hgrid"); if(g.childElementCount) return;
   const panel=(p,i)=>{ const f=el("div","frame hp"); f.append(el("span","no",String(i+1)));
     const im=el("img"); im.src=p.img; im.alt=""; f.append(im);
-    const tx=el("div","tx"); const tl=el("div","tl"); CAPS[p.w].forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
+    const tx=el("div","tx"); const tl=el("div","tl"); p.ws.forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
   PANELS.forEach((p,i)=>g.append(panel(p,i)));
   const c=el("div","frame hp center"); c.append(compass()); g.append(c);
 }
