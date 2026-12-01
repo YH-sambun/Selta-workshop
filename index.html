@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>셀타 해독 본부</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+/* Layout: phone = one fixed screen (bar, answer tablet of 6 rune lines, tile tray). #board = laptop scoreboard + QR. #hint = A3 hint board of fresco panels, no Korean. Committed single dark look: black stone + burnt copper. */
+:root{
+  --bg:#121212; --stone:#1B1A19; --copper:#D98A4A; --copper-dim:#8A5A33; --copper-soft:rgba(217,138,74,.14);
+  --text:#F1E4D6; --muted:#A8998A; --ok:#7CC48F; --bad:#E0675A;
+  --f-body:"Noto Sans KR",system-ui,sans-serif; --f-disp:"Cinzel","Noto Sans KR",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--f-body);margin:0;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));padding-block:8px}
+button{font:inherit;cursor:pointer}
+.btn{white-space:nowrap;flex-shrink:0;font-weight:700;border:1.5px solid var(--copper);border-radius:8px;padding:10px 14px;background:var(--copper);color:#1a1208}
+.btn.ghost{background:transparent;color:var(--copper);font-weight:500;font-size:13px;padding:6px 10px}
+.btn:focus-visible,input:focus-visible,.tile:focus-visible,.slot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.eyebrow{font-family:var(--f-disp);color:var(--copper);font-size:12px;letter-spacing:.18em}
+.frame{border:1.5px solid var(--copper);border-radius:4px;background:var(--stone);position:relative}
+.frame::after{content:"";position:absolute;inset:4px;border:1px solid var(--copper-dim);pointer-events:none;border-radius:2px}
+.rune{display:block;width:100%;height:100%}
+
+/* ---------- phone ---------- */
+#vTeam{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:10px}
+.join{padding:22px 18px;display:flex;flex-direction:column;gap:14px;margin-top:18vh}
+.join h1{font-family:var(--f-disp);font-size:24px;margin:0;color:var(--copper);letter-spacing:.06em}
+.join input{font:inherit;font-size:17px;width:100%;padding:12px;border:1.5px solid var(--copper-dim);border-radius:8px;background:#0e0e0e;color:var(--text)}
+.note{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar>div:first-child{min-width:0}
+.bar b{font-size:16px}
+.status{font-size:11px;color:var(--muted)}
+.status.off{color:var(--bad)}
+.tablet{flex:0 0 auto;padding:12px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:min(12px,1.4vh);
+  --r:min(38px,4.6vh,calc((min(100vw,520px) - 24px - 24px - 7*4px)/8))}
+.tablet .logo{width:34px;height:34px;color:var(--copper)}
+.tablet hr{width:100%;border:0;border-top:1.5px solid var(--copper);margin:0}
+.line{display:flex;gap:4px;justify-content:flex-start;align-items:center;width:100%}
+.line .rw{width:var(--r);height:var(--r);color:var(--copper)}
+.line.done .rw{color:#F0B27A}
+.slot{width:calc(var(--r) + 4px);height:calc(var(--r) + 4px);border:1.5px dashed var(--copper);border-radius:4px;position:relative;display:grid;place-items:center;background:var(--copper-soft);color:var(--copper);padding:1px}
+.slot .n{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);font:600 9px var(--f-disp);color:var(--muted)}
+.slot.ok{border-style:solid;border-color:var(--ok);background:rgba(124,196,143,.12);color:var(--ok)}
+.slot.bad{border-color:var(--bad);background:rgba(224,103,90,.15);color:var(--bad);font:700 11px var(--f-body)}
+.slot.target{background:rgba(217,138,74,.35)}
+.tray{flex:0 0 auto;padding:10px;display:flex;flex-wrap:wrap;gap:min(6px,.8vh) 6px;justify-content:center}
+.tile{--t:min(40px,5.4vh,calc((min(100vw,520px) - 24px - 28px - 36px)/7));width:var(--t);height:var(--t);border:1.5px solid var(--copper-dim);border-radius:6px;background:#141312;color:var(--copper);padding:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.tile.sel{border-color:#fff;background:var(--copper-soft);box-shadow:0 0 0 2px var(--copper)}
+.dragghost{position:fixed;z-index:50;width:44px;height:44px;pointer-events:none;border:1.5px solid #fff;border-radius:6px;background:#2a2017;color:#F0B27A;padding:4px;transform:translate(-50%,-60%)}
+.msg{font-size:12px;color:var(--muted);text-align:center;min-height:16px;margin:0}
+.hints{position:fixed;inset:auto 0 0 0;z-index:40;max-height:60%;overflow:auto;background:#191715;border-top:1.5px solid var(--copper);
+  padding:14px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.hint{border:1px solid var(--copper-dim);border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.5}
+.hint.locked{color:var(--muted);border-style:dashed}
+.reveal{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.reveal svg{width:120px;height:120px;color:var(--copper)}
+.reveal .v{font-family:var(--f-disp);font-weight:700;font-size:30px;line-height:1.2;color:#F0B27A;letter-spacing:.04em}
+.reveal p{margin:0;color:var(--muted);font-size:14px;line-height:1.6;max-width:34ch}
+@media (prefers-reduced-motion:no-preference){.reveal{animation:fade .8s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
+
+/* ---------- board ---------- */
+.dash{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;padding-block:12px}
+@media (max-width:820px){.dash{grid-template-columns:1fr}}
+.dash .frame{padding:24px}
+.dash h1{font-family:var(--f-disp);color:var(--copper);margin:4px 0 0;font-size:34px;letter-spacing:.05em}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#qr{background:#fff;padding:10px;border-radius:6px;width:240px;max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#111}
+#qr img,#qr canvas{width:100%!important;height:auto!important}
+.tbl-wrap{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:19px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1.5px solid var(--copper);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid #2d2925;white-space:nowrap}
+td.rank{font:700 24px var(--f-disp);color:var(--copper);width:52px}
+td.name{font-weight:900}
+.dots{display:inline-flex;gap:5px;vertical-align:middle}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--copper-dim);display:inline-block}
+.dots i.on{background:var(--copper);border-color:var(--copper)}
+.fin{color:var(--ok);font-weight:900}
+
+/* ---------- hint board ---------- */
+#vHint{max-width:1700px;margin:0 auto;padding-block:8px}
+.hgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media (max-width:1200px){.hgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:760px){.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hp{padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hp .no{position:absolute;top:10px;left:12px;font:700 15px var(--f-disp);color:var(--copper);z-index:2}
+.hp img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
+.hp .tx{display:flex;flex-direction:column;gap:6px;padding:6px 2px 2px;border-top:1.5px solid var(--copper)}
+.hp .tl{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
+.hp .tl .rw{flex:0 1 38px;min-width:0;aspect-ratio:1;height:auto;color:var(--copper)}
+.hp.center{align-items:center;justify-content:center;padding:28px}
+.compass{position:relative;width:86%;aspect-ratio:1;flex:0 0 auto}
+.compass .ring{position:absolute;inset:4%;border:1.5px solid var(--copper);border-radius:50%}
+.compass .ring2{position:absolute;inset:24%;border:1px dashed var(--copper-dim);border-radius:50%}
+.compass .ic{position:absolute;width:22%;aspect-ratio:1;color:var(--copper);transform:translate(-50%,-50%);background:var(--stone)}
+</style>
+
+<!-- ===== phone ===== -->
+</head><body>
+<div id="vTeam">
+  <section id="join" class="frame join" hidden>
+    <div class="eyebrow">2026 SELTA SQUARE</div>
+    <h1>셀타 해독 본부</h1>
+    <input id="teamInput" maxlength="20" placeholder="팀 이름" autocomplete="off" aria-label="팀 이름">
+    <button class="btn" id="joinBtn" type="button">입장</button>
+    <p class="note">팀당 폰 한 대만 입장해 주세요.</p>
+  </section>
+
+  <div id="play" hidden style="display:flex;flex-direction:column;gap:10px;height:100%">
+    <div class="bar">
+      <div><b id="teamName"></b><div class="status" id="syncStatus">연결 중…</div></div>
+      <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button">나가기</button></div>
+    </div>
+    <div class="frame tablet" id="tablet"></div>
+    <p class="msg" id="msg">조각을 빈칸에 끌어다 놓거나 차례로 누르세요. 틀리면 잠겨요.</p>
+    <div class="frame tray" id="tray"></div>
+  </div>
+  <div class="hints" id="hints" hidden></div>
+  <div class="reveal" id="reveal" hidden></div>
+</div>
+
+<!-- ===== board ===== -->
+<div id="vBoard" hidden>
+  <div class="dash">
+    <div class="frame">
+      <div class="bar"><div><div class="eyebrow">진행 현황판</div><h1>셀타 해독 본부</h1></div><div class="status" id="boardStatus">불러오는 중…</div></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>순위</th><th>팀</th><th>1~4째 줄</th><th>5째 줄</th><th>6째 줄</th><th>오답</th><th>최근 해독</th></tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table></div>
+      <p class="note" id="boardEmpty" style="margin-top:12px">아직 입장한 팀이 없어요. 오른쪽 QR을 폰 카메라로 찍고 팀 이름을 넣으면 시작합니다.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"></div>
+    </div>
+    <div class="frame qrbox" style="padding:24px">
+      <div class="eyebrow">ENTER</div>
+      <div id="qr"></div>
+      <b>폰 카메라로 찍고 팀 이름 입력</b>
+    </div>
+  </div>
+</div>
+
+<!-- ===== hint board (no Korean) ===== -->
+<div id="vHint" hidden><div class="hgrid" id="hgrid"></div></div>
+
+<script>
+// ===================== 설정 =====================
+const JOIN_URL = "https://yh-sambun.github.io/Selta-workshop/";
+const firebaseConfig = {
+  apiKey: "AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg",
+  authDomain: "selta-workshop.firebaseapp.com",
+  projectId: "selta-workshop",
+  storageBucket: "selta-workshop.firebasestorage.app",
+  messagingSenderId: "772895209395",
+  appId: "1:772895209395:web:be7e7aa06cfaba37733dc6"
+};
+const COL = "selta_teams";
+const LOCK_SEC = 10;
+function shuffleFixed(a){ let x=20261211; const r=()=>((x=(x*1664525+1013904223)>>>0)/4294967296); const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+// 룬 몸통 (48x48). 위 표시: n=가로줄, v=점, a=빗금
+const R = {
+  사람:"M14 44L24 16L34 44", 고객:"M14 44L24 16L34 44M24 40v-9M19.5 35.5h9",
+  의약품:"M15 22h18a7 7 0 0 1 0 14H15a7 7 0 0 1 0-14zM24 22v14", 먹다:"M14 18h20M24 18v26M18 44h12",
+  보다:"M10 30q14-12 28 0q-14 12-28 0zM22 30a2 2 0 1 0 4 0a2 2 0 1 0-4 0", 있다:"M19 16v28M29 16v28",
+  되다:"M14 16l10 12 10-12M24 28v16", 통해:"M10 30h26M28 22l8 8-8 8", 전:"M12 16h24M12 44h24M24 16v28",
+  세계:"M12 30a12 12 0 1 0 24 0a12 12 0 1 0-24 0M12 30h24M24 18v24", 데이터:"M14 18h20M14 26h20M14 34h20M14 42h20M14 18v24",
+  디지털:"M13 30a5 9 0 1 0 10 0a5 9 0 1 0-10 0M32 20v20M28 24l4-4", 기술:"M14 18h20v24H14zM14 18l20 24M34 18L14 42",
+  관리:"M12 22h24M12 36h24M18 16v10M30 32v12", 컨트롤타워:"M14 26a10 10 0 1 0 20 0a10 10 0 1 0-20 0M24 22L12 44h24z",
+  안전성:"M24 14l11 5v9c0 8-5 13-11 16-6-3-11-8-11-16v-9z", 약물감시:"M8 30q16-14 32 0q-16 14-32 0zM19 27h10v6H19z",
+  일:"M14 22h20v20H14zM19 22v-6h10v6", 혁신:"M24 14v30M13 21l22 16M35 21L13 37", 방식:"M14 16v28h20",
+  진보:"M12 44h8v-9h8v-9h8v-10", 높이다:"M24 44V16M15 25l9-9 9 9", 기여:"M16 24a8 8 0 1 1 16 0a8 8 0 1 1-16 0M24 32v12M16 44h16",
+  기본:"M17 23a7 7 0 1 0 14 0a7 7 0 1 0-14 0M11 35a7 7 0 1 0 14 0a7 7 0 1 0-14 0M23 35a7 7 0 1 0 14 0a7 7 0 1 0-14 0",
+  유연:"M12 22h8a4 4 0 1 1 8 0h8v8a4 4 0 1 0 0 8v6H12z", 몰입:"M14 34a10 10 0 1 0 20 0a10 10 0 1 0-20 0M24 38V14M18 20l6-6 6 6",
+  가치:"M10 44L24 24l14 20zM24 24v-10l7 3-7 3", 중요:"M24 14l3.5 10.5H38l-9 6.5 3.5 11L24 35.5 15.5 42l3.5-11-9-6.5h10.5z",
+  강조:"M14 25v10h6l14 8V17l-14 8z", 창출:"M24 16v28M12 30h24", 생각:"M15 27a9 9 0 1 0 18 0a9 9 0 1 0-18 0M20 41h8",
+  행동:"M12 44l8-14 6 6 10-20", 융합:"M10 30a9 9 0 1 0 18 0a9 9 0 1 0-18 0M20 30a9 9 0 1 0 18 0a9 9 0 1 0-18 0",
+  성장:"M24 44V26M24 32q-10 0-10-12M24 28q10 0 10-12", 가장:"M14 44v-10M24 44v-20M34 44v-30",
+  적시:"M12 30a12 12 0 1 0 24 0a12 12 0 1 0-24 0M24 22v8l6 4", 트렌드:"M8 34q8-16 16 0t16 0",
+  선도:"M12 18l10 12-10 12M26 18l10 12-10 12", 문제:"M17 22q0-8 7-8t7 7q0 5-7 8v4M24 41v2",
+  해결:"M12 30a6 6 0 1 0 12 0a6 6 0 1 0-12 0M24 30h14M34 30v6M30 30v4", 경험:"M14 20a4 7 0 1 0 8 0a4 7 0 1 0-8 0M26 36a4 7 0 1 0 8 0a4 7 0 1 0-8 0",
+  제공:"M10 30h18M22 24l6 6-6 6M34 18v24", 인재:"M20 14a4 4 0 1 0 8 0a4 4 0 1 0-8 0M16 26h16M24 22v12M24 34l-7 10M24 34l7 10M14 12l-3-3M34 12l3-3", 보석:"M16 18h16l6 8-14 18-14-18zM10 26h28", 비행기:"M10 30h28M24 30l-8-12M24 30l-8 12M36 26v8",
+};
+const MK = {n:'<path d="M16 7h16"/>', v:'<circle cx="24" cy="7" r="2.6" fill="currentColor" stroke="none"/>', a:'<path d="M20 10l8-6"/>', "":""};
+// 정답지 6줄 (단어:표시, *=빈칸)
+const LINES = {
+  c0:"기본* 중요 강조 혁신* 창출",
+  c1:"유연* 생각 행동 인재* 성장",
+  c2:"중요 몰입* 적시 트렌드 선도*",
+  c3:"문제* 해결 고객 가치* 제공",
+  m:"약물감시* 디지털 혁신* 진보 의약품* 안전성* 높이다 기여",
+  v:"세계* 데이터* 의약품* 안전성* 관리 컨트롤타워* 되다",
+};
+const ORDER = ["c0","c1","c2","c3","m","v"];
+const DECOYS = ["생각","트렌드","해결","관리"];
+// 그림마다 붙는 룬 문장 (그 그림의 단어 + 정답지 단어 1~3개). 풀이가 하나로만 정해지도록 검증함
+const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
+// 힌트지 칸 순서는 섞어서 배치 (고정 시드)
+const PANELS = shuffleFixed([
+  {img:"w01.jpg", w:"기본"},
+  {img:"w02.jpg", w:"중요"},
+  {img:"w03.jpg", w:"강조"},
+  {img:"w04.jpg", w:"혁신"},
+  {img:"w05.jpg", w:"창출"},
+  {img:"w06.jpg", w:"유연"},
+  {img:"w07.jpg", w:"생각"},
+  {img:"w08.jpg", w:"행동"},
+  {img:"w09.jpg", w:"인재"},
+  {img:"w10.jpg", w:"성장"},
+  {img:"w11.jpg", w:"몰입"},
+  {img:"w12.jpg", w:"적시"},
+  {img:"w13.jpg", w:"트렌드"},
+  {img:"w14.jpg", w:"선도"},
+  {img:"w15.jpg", w:"문제"},
+  {img:"w16.jpg", w:"해결"},
+  {img:"w17.jpg", w:"고객"},
+  {img:"w18.jpg", w:"가치"},
+  {img:"w19.jpg", w:"제공"},
+  {img:"w20.jpg", w:"약물감시"},
+  {img:"w21.jpg", w:"디지털"},
+  {img:"w22.jpg", w:"진보"},
+  {img:"w23.jpg", w:"의약품"},
+  {img:"w24.jpg", w:"안전성"},
+  {img:"w25.jpg", w:"높이다"},
+  {img:"w26.jpg", w:"기여"},
+  {img:"w27.jpg", w:"세계"},
+  {img:"w28.jpg", w:"데이터"},
+  {img:"w29.jpg", w:"관리"},
+  {img:"w30.jpg", w:"컨트롤타워"},
+  {img:"w31.jpg", w:"되다"}
+]);
+const panelNo = w => PANELS.findIndex(p=>p.w===w)+1;
+const HINTS = {
+  c0:"9번 빈칸의 룬은 힌트지 "+panelNo("약물감시")+"번 그림이에요.",
+  c1:"11번 빈칸의 룬은 힌트지 "+panelNo("의약품")+"번 그림이에요.",
+  c2:"12번 빈칸의 룬은 힌트지 "+panelNo("안전성")+"번 그림이에요.",
+  c3:"10번 빈칸에는 첫째 줄에 나온 룬이 한 번 더 들어가요.",
+  "m:0":"13번 빈칸의 룬은 힌트지 "+panelNo("세계")+"번 그림이에요.",
+  "m:2":"14번 빈칸의 룬은 힌트지 "+panelNo("데이터")+"번 그림이에요.",
+  "m:3":"17번 빈칸의 룬은 힌트지 "+panelNo("컨트롤타워")+"번 그림이에요.",
+};
+const HINT_LIST = [["c0","첫째 줄을 채우면"],["c1","둘째 줄을 채우면"],["c2","셋째 줄을 채우면"],["c3","넷째 줄을 채우면"],["m:0","9번 빈칸을 채우면"],["m:2","11번 빈칸을 채우면"],["m:3","12번 빈칸을 채우면"]];
+// ===============================================
+
+const NS="http://www.w3.org/2000/svg";
+const el=(t,c,txt)=>{const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e;};
+function runeSVG(id){ const [name,mk=""]=id.split(":"); const s=document.createElementNS(NS,"svg");
+  s.setAttribute("viewBox","0 0 48 48"); s.setAttribute("class","rune"); s.setAttribute("aria-hidden","true");
+  s.setAttribute("fill","none"); s.setAttribute("stroke","currentColor"); s.setAttribute("stroke-width","3.2"); s.setAttribute("stroke-linecap","round"); s.setAttribute("stroke-linejoin","round");
+  s.innerHTML=MK[mk]+'<path d="'+R[name]+'"/>'; return s; }
+function rw(id){ const d=el("div","rw"); d.append(runeSVG(id)); return d; }
+const toks = id => LINES[id].split(" ").map(t=>({id:t.replace("*",""), blank:t.endsWith("*")}));
+const blanks = id => toks(id).filter(t=>t.blank).map(t=>t.id);
+const SLOTS = ORDER.flatMap(l=>blanks(l).map((a,i)=>({key:l+":"+i, ans:a})));
+const ANS = Object.fromEntries(SLOTS.map(s=>[s.key,s.ans]));
+const TILES = PANELS.map(p=>p.w); // 힌트지의 룬 31개 전부. 써도 줄어들지 않음
+function logo(){ const s=document.createElementNS(NS,"svg"); s.setAttribute("viewBox","0 0 48 48"); s.setAttribute("class","rune"); s.innerHTML='<circle cx="24" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 9L6 42h36z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'; return s; }
+
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const clock=d=>new Date(d).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false,timeZone:"Asia/Seoul"});
+// Firebase: 익명 로그인 후 Firestore 사용. 실패하면 null (폰에만 기록)
+let fbP=null;
+const getFb=()=>fbP||(fbP=(async()=>{ try{
+  if(!window.firebase) return null;
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const cred=await firebase.auth().signInAnonymously();
+  return {db:firebase.firestore(), uid:cred.user.uid};
+}catch(e){ console.warn(e); return null; } })());
+function shuffle(a,seed){ let s=7; for(const ch of seed) s=(s*31+ch.charCodeAt(0))>>>0; const r=()=>((s=(s*1664525+1013904223)>>>0)/4294967296); const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
+
+// ===================== phone =====================
+let me=local.get("selta-me"), state=null, selected=null; const lockUntil={};
+let writing=false, pending=false;
+async function pushState(){
+  if(!me) return; if(writing){pending=true;return;} writing=true;
+  const fb=await getFb(), st=document.getElementById("syncStatus");
+  if(!fb||fb.uid!==me.id){ st.textContent="현황판 연결 안 됨 (이 폰에만 기록)"; st.className="status off"; writing=false; return; }
+  try{ await fb.db.collection(COL).doc(me.id).set({name:me.name, solved:state.solved, wrong:state.wrong||0, finished:state.finished||null, updatedAt:Date.now()});
+    st.textContent="현황판에 기록됨 · "+clock(Date.now()); st.className="status"; }
+  catch(e){ st.textContent="현황판 기록 실패 (이 폰에는 저장됨)"; st.className="status off"; }
+  writing=false; if(pending){pending=false;pushState();}
+}
+const saveLocal=()=>local.set("selta-state-"+me.id,state);
+const lineDone = l => blanks(l).every((_,i)=>state.solved[l+":"+i]);
+const usedCount = () => { const c={}; Object.keys(state.solved).forEach(k=>c[ANS[k]]=(c[ANS[k]]||0)+1); return c; };
+const msg = t => document.getElementById("msg").textContent=t;
+
+function place(key, tile){
+  if(!key||!tile||state.solved[key]) return;
+  if(lockUntil[key]&&Date.now()<lockUntil[key]) return;
+  selected=null;
+  if(ANS[key]===tile){
+    state.solved[key]=Date.now(); saveLocal(); pushState();
+    const l=key.split(":")[0];
+    msg((HINTS[key]||(lineDone(l)&&HINTS[l])) ? "새 힌트가 열렸어요. 힌트 버튼을 눌러 보세요." : "맞았어요.");
+    if(ORDER.every(lineDone)&&!state.finished){ state.finished=Date.now(); saveLocal(); pushState(); renderTeam(); showReveal(); return; }
+  } else { state.miss=state.miss||{}; const n=state.miss[key]=(state.miss[key]||0)+1; state.wrong=(state.wrong||0)+1; saveLocal(); pushState();
+    const sec=Math.min(60,LOCK_SEC*2**(n-1)); lockUntil[key]=Date.now()+sec*1000; msg("틀렸어요. 이 칸은 "+sec+"초 동안 잠겨요. 같은 칸을 또 틀리면 더 길어져요."); setTimeout(tickLocks,500); }
+  renderTeam();
+}
+let lockTimer=null;
+function tickLocks(){ clearTimeout(lockTimer); renderTablet(); if(Object.values(lockUntil).some(t=>t>Date.now())) lockTimer=setTimeout(tickLocks,500); }
+
+function renderTablet(){
+  const t=document.getElementById("tablet"); t.replaceChildren();
+  const lg=el("div","logo"); lg.append(logo()); t.append(lg, el("hr"));
+  let n=0;
+  ORDER.forEach(l=>{ const row=el("div","line"+(lineDone(l)?" done":"")); let bi=0;
+    toks(l).forEach(tk=>{
+      if(!tk.blank){ row.append(rw(tk.id)); return; }
+      const key=l+":"+bi++; n++; const s=el("button","slot"); s.type="button"; s.dataset.key=key; s.setAttribute("aria-label",n+"번 빈칸");
+      if(state.solved[key]){ s.classList.add("ok"); s.append(runeSVG(ANS[key])); s.disabled=true; }
+      else if(lockUntil[key]>Date.now()){ s.classList.add("bad"); s.append(document.createTextNode(Math.ceil((lockUntil[key]-Date.now())/1000))); }
+      s.append(el("span","n",String(n)));
+      s.onclick=()=>{ if(selected) place(key,selected); };
+      row.append(s); });
+    t.append(row); });
+  t.append(el("hr"));
+}
+function renderTray(){
+  const tr=document.getElementById("tray"); tr.replaceChildren(); 
+  shuffle(TILES, me.id).forEach(id=>{
+    const b=el("button","tile"+(selected===id?" sel":"")); b.type="button"; b.append(runeSVG(id)); b.setAttribute("aria-label","룬 조각");
+    attachDrag(b,id); tr.append(b); });
+}
+function attachDrag(b,id){
+  let sx=0,sy=0,drag=false,ghost=null,over=null,down=false;
+  b.addEventListener("pointerdown",e=>{ down=true; sx=e.clientX; sy=e.clientY; drag=false; try{b.setPointerCapture(e.pointerId);}catch(_){} });
+  b.addEventListener("pointermove",e=>{ if(!down) return;
+    if(!drag && Math.hypot(e.clientX-sx,e.clientY-sy)>6){ drag=true; ghost=el("div","dragghost"); ghost.append(runeSVG(id)); document.body.append(ghost); }
+    if(drag){ ghost.style.left=e.clientX+"px"; ghost.style.top=e.clientY+"px";
+      const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot"); if(over&&over!==t) over.classList.remove("target"); over=t; if(t&&!t.disabled) t.classList.add("target"); } });
+  b.addEventListener("pointerup",e=>{ if(!down) return; down=false; if(ghost){ghost.remove();ghost=null;} if(over) over.classList.remove("target");
+    if(drag){ const t=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot"); if(t) place(t.dataset.key,id); }
+    else { selected = selected===id? null : id; renderTray(); msg(selected? "이제 넣을 빈칸을 누르세요." : "조각을 빈칸에 끌어다 놓거나 차례로 누르세요. 틀리면 잠겨요."); }
+    drag=false; over=null; });
+  b.addEventListener("pointercancel",()=>{ down=false; if(ghost){ghost.remove();ghost=null;} drag=false; });
+}
+function renderHints(){
+  const h=document.getElementById("hints"); h.replaceChildren();
+  const head=el("div","bar"); head.append(el("b",null,"힌트")); const x=el("button","btn ghost","닫기"); x.type="button"; x.onclick=()=>h.hidden=true; head.append(x); h.append(head);
+  HINT_LIST.forEach(([k,cond])=>{ const open = k.includes(":")? !!state.solved[k] : lineDone(k); h.append(el("div","hint"+(open?"":" locked"), open? HINTS[k] : cond+" 열려요.")); });
+}
+function showReveal(){
+  const r=document.getElementById("reveal"); r.replaceChildren(); r.append(logo());
+  const v=el("div","v","Global Safety\nControl Tower"); v.style.whiteSpace="pre-line"; r.append(v);
+  r.append(el("p",null,"전 세계적으로 데이터를 통해 의약품의 안전성을 관리할 수 있는 컨트롤 타워가 됩니다."));
+  r.append(el("p",null,me.name+" 해독 완료 · "+clock(state.finished)));
+  const c=el("button","btn ghost","정답지 보기"); c.type="button"; c.onclick=()=>r.hidden=true; r.append(c); r.hidden=false;
+}
+function renderTeam(){ document.getElementById("teamName").textContent=me.name;
+  const opened=HINT_LIST.filter(([k])=>k.includes(":")?state.solved[k]:lineDone(k)).length;
+  document.getElementById("hintBtn").textContent="힌트 "+opened+"/"+HINT_LIST.length;
+  renderTablet(); renderTray(); if(!document.getElementById("hints").hidden) renderHints(); }
+function startTeam(){
+  document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
+  if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
+  state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
+}
+document.getElementById("joinBtn").onclick=()=>{ const name=document.getElementById("teamInput").value.trim().slice(0,20); if(!name) return;
+  const b=document.getElementById("joinBtn"); b.disabled=true; b.textContent="연결 중…";
+  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), name}; local.set("selta-me",me); b.disabled=false; b.textContent="입장"; startTeam(); }); };
+document.getElementById("teamInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("joinBtn").click();});
+document.getElementById("hintBtn").onclick=()=>{ const h=document.getElementById("hints"); h.hidden=!h.hidden; if(!h.hidden) renderHints(); };
+let leaveArmed=false;
+document.getElementById("leaveBtn").onclick=e=>{ if(!leaveArmed){leaveArmed=true;e.target.textContent="한 번 더";setTimeout(()=>{leaveArmed=false;e.target.textContent="나가기";},3000);return;}
+  local.del("selta-me"); me=null; leaveArmed=false; e.target.textContent="나가기"; startTeam(); };
+
+// ===================== board =====================
+function dots(n,total){const d=el("span","dots");for(let i=0;i<total;i++)d.append(el("i",i<n?"on":""));return d;}
+function renderBoard(rows){
+  const body=document.getElementById("boardBody"); body.replaceChildren(); document.getElementById("boardEmpty").hidden=rows.length>0;
+  const sc=rows.map(r=>{ const sv=r.solved||{}; const done=l=>blanks(l).every((_,i)=>sv[l+":"+i]);
+    return {name:String(r.name||"이름 없음"), core:["c0","c1","c2","c3"].filter(done).length, mis:blanks("m").filter((_,i)=>sv["m:"+i]).length,
+      vis:done("v"), score:SLOTS.filter(s=>sv[s.key]).length, last:Math.max(0,...Object.values(sv).map(Number).filter(Boolean)), fin:r.finished, wrong:Number(r.wrong)||0}; });
+  sc.sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:(b.score-a.score)||(a.last-b.last));
+  sc.forEach((r,i)=>{ const tr=el("tr"); tr.append(el("td","rank",String(i+1)), el("td","name",r.name));
+    const c=el("td"); c.append(dots(r.core,4)); const m=el("td"); m.append(dots(r.mis,blanks("m").length)); tr.append(c,m);
+    tr.append(el("td",r.vis?"fin":"", r.vis?"완료 "+clock(r.fin||r.last):"—"), el("td",null,String(r.wrong)), el("td",null,r.last?clock(r.last):"—")); body.append(tr); });
+}
+let boardStarted=false;
+async function startBoard(){
+  if(boardStarted) return; boardStarted=true;
+  try{ new QRCode(document.getElementById("qr"),{text:JOIN_URL,width:480,height:480,colorDark:"#121212",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M}); }
+  catch(e){ document.getElementById("qr").textContent=JOIN_URL; }
+  const st=document.getElementById("boardStatus"); const timer=setTimeout(()=>{st.textContent="아직 연결되지 않았어요. 잠시 기다려 주세요.";},10000);
+  const fb=await getFb();
+  if(!fb){ clearTimeout(timer); st.textContent="서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."; st.className="status off"; return; }
+  fb.db.collection(COL).onSnapshot(snap=>{ if(!snap.metadata.fromCache){clearTimeout(timer); st.textContent="실시간 · "+clock(Date.now()); st.className="status";}
+    renderBoard(snap.docs.map(d=>d.data()||{})); }, ()=>{ clearTimeout(timer); st.textContent="연결이 끊겼어요. 페이지를 다시 열어 주세요."; st.className="status off"; });
+  // 기록 초기화는 Firestore 콘솔에서 selta_teams 컬렉션을 지워서 해요.
+}
+
+// ===================== hint board =====================
+function startHint(){
+  const g=document.getElementById("hgrid"); if(g.childElementCount) return;
+  const panel=(p,i)=>{ const f=el("div","frame hp"); f.append(el("span","no",String(i+1)));
+    const im=el("img"); im.src=p.img; im.alt=""; f.append(im);
+    const tx=el("div","tx"); const tl=el("div","tl"); CAPS[p.w].forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
+  PANELS.forEach((p,i)=>g.append(panel(p,i)));
+  const c=el("div","frame hp center"); const cp=el("div","compass"); cp.append(el("div","ring"),el("div","ring2"));
+  [["기본",50,4],["유연",96,50],["몰입",50,96],["가치",4,50]].forEach(([n,x,y])=>{ const ic=el("div","ic"); ic.style.left=x+"%"; ic.style.top=y+"%"; ic.append(runeSVG(n+":")); cp.append(ic); });
+  const mid=el("div","ic"); mid.style.left="50%"; mid.style.top="50%"; mid.style.width="30%"; mid.append(logo()); cp.append(mid); c.append(cp); g.append(c);
+}
+
+// ===================== route =====================
+function route(){ const h=location.hash.replace("#","");
+  document.getElementById("vTeam").hidden = h==="board"||h==="hint";
+  document.getElementById("vBoard").hidden = h!=="board";
+  document.getElementById("vHint").hidden = h!=="hint";
+  document.documentElement.style.height = document.body.style.height = (h==="board"||h==="hint") ? "auto" : "";
+  if(h==="board") startBoard(); else if(h==="hint") startHint(); else startTeam(); }
+window.addEventListener("hashchange",route); route();
+</script>
+</body></html>
