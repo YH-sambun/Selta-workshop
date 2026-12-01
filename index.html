@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>셀타 해독 본부</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cinzel+Decorative:wght@700&family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -12,7 +12,7 @@
 :root{
   --bg:#121212; --stone:#1B1A19; --copper:#D98A4A; --copper-dim:#8A5A33; --copper-soft:rgba(217,138,74,.14);
   --text:#F1E4D6; --muted:#A8998A; --ok:#7CC48F; --bad:#E0675A;
-  --f-body:"Noto Sans KR",system-ui,sans-serif; --f-disp:"Cinzel","Noto Sans KR",serif;
+  --f-body:"Gowun Batang","Nanum Myeongjo",serif; --f-disp:"Cinzel","Song Myung",serif; --f-title:"Song Myung","Gowun Batang",serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -27,22 +27,33 @@ button{font:inherit;cursor:pointer}
 .eyebrow{font-family:var(--f-disp);color:var(--copper);font-size:12px;letter-spacing:.18em}
 .frame{border:1.5px solid var(--copper);border-radius:4px;background:var(--stone);position:relative}
 .frame::after{content:"";position:absolute;inset:4px;border:1px solid var(--copper-dim);pointer-events:none;border-radius:2px}
-.rune{display:block;width:100%;height:100%}
+.rune{display:block;width:100%;height:100%;filter:url(#rough)}
+
 
 /* ---------- phone ---------- */
 #vTeam{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:10px}
-.join{padding:22px 18px;display:flex;flex-direction:column;gap:14px;margin-top:18vh}
-.join h1{font-family:var(--f-disp);font-size:24px;margin:0;color:var(--copper);letter-spacing:.06em}
+.join{padding:16px 16px 20px;display:flex;flex-direction:column;gap:12px;margin-top:2vh}
+.ruleimg{width:100%;border-radius:4px;display:block}
+.bigstart{font:700 26px var(--f-title);padding:16px 56px;letter-spacing:.08em}
+.waitbox{padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.waitbox p{margin:0;color:var(--muted);font-size:15px}
+.pclock{font:700 15px var(--f-disp);color:var(--copper);font-variant-numeric:tabular-nums}
+.sheet .ruleimg{border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.hints .ruleimg{margin-bottom:4px}
+.join h1{font-family:var(--f-title);font-weight:400;font-size:24px;margin:0;color:var(--copper);letter-spacing:.06em}
 .join input{font:inherit;font-size:17px;width:100%;padding:12px;border:1.5px solid var(--copper-dim);border-radius:8px;background:#0e0e0e;color:var(--text)}
 .note{font-size:13px;color:var(--muted);margin:0;line-height:1.5}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bar>div:first-child{min-width:0}
-.bar b{font-size:16px}
+.bar b{font-size:18px;font-family:var(--f-title);font-weight:400}
 .status{font-size:11px;color:var(--muted)}
 .status.off{color:var(--bad)}
 .tablet{flex:0 0 auto;padding:12px 10px 16px;display:flex;flex-direction:column;align-items:center;gap:min(12px,1.4vh);
   --r:min(38px,4.6vh,calc((min(100vw,520px) - 24px - 24px - 7*4px)/8))}
-.tablet .logo{width:34px;height:34px;color:var(--copper)}
+.tablet .logo{width:min(60px,6.6vh);height:min(60px,6.6vh);color:var(--copper)}
+.bigtab .logo{width:min(80px,8vh);height:min(80px,8vh)}
+.sheet .bigtab>.line{width:calc(8*(var(--r) + 4px) + 56px);max-width:100%}
+.logo .rune path,.logo .rune circle{stroke-width:2.6}
 .tablet hr{width:100%;border:0;border-top:1.5px solid var(--copper);margin:0}
 .line{display:flex;gap:4px;justify-content:flex-start;align-items:center;width:100%}
 .line .rw{width:var(--r);height:var(--r);color:var(--copper)}
@@ -67,13 +78,59 @@ button{font:inherit;cursor:pointer}
 .reveal p{margin:0;color:var(--muted);font-size:14px;line-height:1.6;max-width:34ch}
 @media (prefers-reduced-motion:no-preference){.reveal{animation:fade .8s ease-out}@keyframes fade{from{opacity:0}to{opacity:1}}}
 
+/* ---------- rosetta stone slabs ---------- */
+.stone{--ink:#E9E1D1;background:#1a1a1a url(stone-tall.jpg) center/100% 100% no-repeat;border:0!important;border-radius:0}
+.stone::before,.stone::after{display:none}
+.stone.wide,.tray.stone{background-image:url(stone-wide.jpg)}
+.tablet.stone{padding:6% 6% 7%}
+.sheet .bigtab.stone{padding:4% 6% 4.5%}
+.dash .frame.stone{padding:13% 11% 10%!important}
+.sheet{padding:8px 4px}
+.hp{background:#1a1a1a url(stone-tall.jpg) center/100% 100% no-repeat;border:0;padding:16px 16px 14px}
+.hp::after{display:none}
+.hp img{border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.hp .tx{border-top-color:rgba(233,225,209,.45)}
+.hp .tl .rw,.hp .no{color:#E9E1D1!important}
+.hp .rune{filter:url(#carve)}
+.tray.stone{padding:5% 6%}
+.stone .rune,.stone .logo{color:var(--ink)!important}
+.stone .rune,.hp .rune{filter:url(#carve);stroke-width:4.4}
+.stone .line .rw{color:var(--ink)}
+.stone .line.done .rw{color:#F4D9A8}
+.stone hr{border-top-color:rgba(233,225,209,.55)!important}
+.stone .slot{border-color:rgba(233,225,209,.7);background:rgba(0,0,0,.35);color:var(--ink)}
+.stone .slot.ok{border-color:var(--ok);background:rgba(124,196,143,.16)}
+.stone .slot .n{color:#cfc6b6}
+.stone .tile{background:rgba(0,0,0,.45);border-color:rgba(233,225,209,.45);color:var(--ink)}
+.stone .tile.sel{border-color:#fff;box-shadow:0 0 0 2px var(--ink)}
+.stone .lab{color:#F4D9A8!important;text-shadow:0 1px 2px #000}
+
 /* ---------- board ---------- */
-.dash{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start;padding-block:12px}
-@media (max-width:820px){.dash{grid-template-columns:1fr}}
+.dash{max-width:1600px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start;padding-block:12px}
+@media (max-width:1000px){.dash{grid-template-columns:1fr}}
 .dash .frame{padding:24px}
-.dash h1{font-family:var(--f-disp);color:var(--copper);margin:4px 0 0;font-size:34px;letter-spacing:.05em}
+.side{display:flex;flex-direction:column;gap:20px}
+.sheet .bigtab{--r:min(62px,4.8vh,calc((100vw - 400px - 140px)/8.6));padding:28px 0 8px;gap:22px}
+.bigtab .line{gap:8px}
+.bigtab .slot{cursor:default}
+.clockbig{font:700 56px var(--f-disp);color:var(--copper);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.clockbig.warn{color:#F0B27A}.clockbig.end{color:var(--bad)}
+.bigtab .cell{display:flex;flex-direction:column;align-items:center;gap:4px;width:calc(var(--r) + 4px)}
+.bigtab .lab{font:700 13px var(--f-body);color:#F0B27A;white-space:nowrap;min-height:16px;opacity:0;transition:opacity .8s}
+.bigtab .lab.on{opacity:1}
+.bigtab .slot .lab{position:absolute;inset:auto 0 50% 0;transform:translateY(50%);text-align:center;font-size:12px;white-space:normal;line-height:1.15}
+.bigtab .line{align-items:flex-start}
+.bigtab .slot .n{font-size:13px;bottom:-17px}
+.teams table{font-size:17px}
+.teams td.rank{font-size:20px;width:40px}
+.prog{display:flex;align-items:center;gap:8px}
+.prog .bar{flex:1;height:8px;border-radius:4px;background:var(--copper-soft);overflow:hidden;min-width:60px}
+.prog .bar i{display:block;height:100%;background:var(--copper)}
+.prog.fin .bar i{background:var(--ok)}
+.prog span{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.dash h1{font-family:var(--f-title);font-weight:400;color:var(--copper);margin:4px 0 0;font-size:34px;letter-spacing:.05em}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#qr{background:#fff;padding:10px;border-radius:6px;width:240px;max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#111}
+#qr{background:#fff;padding:10px;border-radius:6px;width:260px;max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#111}
 #qr img,#qr canvas{width:100%!important;height:auto!important}
 .tbl-wrap{overflow-x:auto;margin-top:16px}
 table{border-collapse:collapse;width:100%;font-size:19px;font-variant-numeric:tabular-nums}
@@ -107,8 +164,38 @@ td.name{font-weight:900}
 
 <!-- ===== phone ===== -->
 </head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="7" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.5" result="mask"/>
+    <feComposite in="wob" in2="mask" operator="in"/>
+  </filter>
+  <filter id="carve" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="7" result="warp"/>
+    <feDisplacementMap in="SourceAlpha" in2="warp" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="a0"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" seed="5" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="gm"/>
+    <feComposite in="a0" in2="gm" operator="in" result="a"/>
+    <feFlood flood-color="#7d776d" result="c1"/><feComposite in="c1" in2="a" operator="in" result="groove"/>
+    <feOffset in="a" dx="1.1" dy="1.3" result="o1"/><feComposite in="a" in2="o1" operator="out" result="tl"/>
+    <feGaussianBlur in="tl" stdDeviation="0.35" result="tlb"/>
+    <feFlood flood-color="#000" flood-opacity="0.95" result="c2"/><feComposite in="c2" in2="tlb" operator="in" result="sh0"/><feComposite in="sh0" in2="a" operator="in" result="shadow"/>
+    <feOffset in="a" dx="-0.8" dy="-0.9" result="o2"/><feComposite in="a" in2="o2" operator="out" result="br"/>
+    <feFlood flood-color="#E9DFCB" flood-opacity="0.85" result="c3"/><feComposite in="c3" in2="br" operator="in" result="hl"/>
+    <feOffset in="a" dx="0.6" dy="0.7" result="o3"/><feComposite in="o3" in2="a" operator="out" result="lip0"/>
+    <feFlood flood-color="#F4EBD8" flood-opacity="0.35" result="c4"/><feComposite in="c4" in2="lip0" operator="in" result="lip"/>
+    <feMerge><feMergeNode in="lip"/><feMergeNode in="groove"/><feMergeNode in="shadow"/><feMergeNode in="hl"/></feMerge>
+  </filter>
+  <filter id="roughline" x="-2%" y="-20%" width="104%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="warp"/>
+    <feDisplacementMap in="SourceGraphic" in2="warp" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
 <div id="vTeam">
   <section id="join" class="frame join" hidden>
+    <img class="ruleimg" src="rule-intro.jpg" alt="셀타어 입문: 1. 그림마다 룬 문장이 붙어 있다 2. 그림의 뜻은 문장 속 룬 하나 3. 여러 그림에 겹치는 룬을 찾아 뜻을 하나씩 확정 4. 정답지 빈칸에 룬을 끌어다 넣기 5. 틀리면 잠김, 제한 시간 20분">
     <div class="eyebrow">2026 SELTA SQUARE</div>
     <h1>셀타 해독 본부</h1>
     <input id="teamInput" maxlength="20" placeholder="팀 이름" autocomplete="off" aria-label="팀 이름">
@@ -118,12 +205,13 @@ td.name{font-weight:900}
 
   <div id="play" hidden style="display:flex;flex-direction:column;gap:10px;height:100%">
     <div class="bar">
-      <div><b id="teamName"></b><div class="status" id="syncStatus">연결 중…</div></div>
+      <div><b id="teamName"></b> <span class="pclock" id="pClock"></span><div class="status" id="syncStatus">연결 중…</div></div>
       <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button">나가기</button></div>
     </div>
-    <div class="frame tablet" id="tablet"></div>
+    <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg" alt="해독법"><p>진행자가 시작하면 정답판이 열려요.</p></div>
+    <div class="frame tablet stone" id="tablet"></div>
     <p class="msg" id="msg">조각을 빈칸에 끌어다 놓거나 차례로 누르세요. 틀리면 잠겨요.</p>
-    <div class="frame tray" id="tray"></div>
+    <div class="frame tray stone" id="tray"></div>
   </div>
   <div class="hints" id="hints" hidden></div>
   <div class="reveal" id="reveal" hidden></div>
@@ -132,24 +220,29 @@ td.name{font-weight:900}
 <!-- ===== board ===== -->
 <div id="vBoard" hidden>
   <div class="dash">
-    <div class="frame">
-      <div class="bar"><div><div class="eyebrow">진행 현황판</div><h1>셀타 해독 본부</h1></div><div class="status" id="boardStatus">불러오는 중…</div></div>
-      <div class="tbl-wrap"><table>
-        <thead><tr><th>순위</th><th>팀</th><th>1~4째 줄</th><th>5째 줄</th><th>6째 줄</th><th>오답</th><th>최근 해독</th></tr></thead>
-        <tbody id="boardBody"></tbody>
-      </table></div>
-      <p class="note" id="boardEmpty" style="margin-top:12px">아직 입장한 팀이 없어요. 오른쪽 QR을 폰 카메라로 찍고 팀 이름을 넣으면 시작합니다.</p>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px"></div>
+    <div class="sheet">
+      <div class="bar"><div><div class="eyebrow">2026 SELTA SQUARE</div><h1>셀타 해독 본부</h1></div><div style="text-align:right"><div class="clockbig" id="gameClock">16:00</div><div style="display:flex;gap:6px;justify-content:flex-end;margin:4px 0"><button class="btn ghost" id="stopBtn" type="button" hidden>초기화</button></div><div class="status" id="boardStatus">불러오는 중…</div></div></div>
+      <div id="boardRule"><img class="ruleimg" src="rule-intro.jpg" alt=""><div style="text-align:center;margin-top:18px"><button class="btn bigstart" id="startBtn" type="button">해독 시작</button></div></div>
+      <div class="tablet bigtab stone wide" id="boardTablet"></div>
     </div>
-    <div class="frame qrbox" style="padding:24px">
-      <div class="eyebrow">ENTER</div>
-      <div id="qr"></div>
-      <b>폰 카메라로 찍고 팀 이름 입력</b>
+    <div class="side">
+      <div class="frame qrbox stone wide">
+        <div class="eyebrow">ENTER</div>
+        <div id="qr"></div>
+        <b>폰 카메라로 찍고 팀 이름 입력</b>
+      </div>
+      <div class="frame teams stone wide">
+        <div class="eyebrow">TEAMS</div>
+        <table>
+          <thead><tr><th>순위</th><th>팀</th><th>해독</th><th>오답</th></tr></thead>
+          <tbody id="boardBody"></tbody>
+        </table>
+        <p class="note" id="boardEmpty" style="margin-top:10px">아직 입장한 팀이 없어요.</p>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- ===== hint board (no Korean) ===== -->
 <div id="vHint" hidden><div class="hgrid" id="hgrid"></div></div>
 
 <script>
@@ -295,6 +388,7 @@ const msg = t => document.getElementById("msg").textContent=t;
 
 function place(key, tile){
   if(!key||!tile||state.solved[key]) return;
+  if(gameStart>0 && Date.now()>=gameEnd()){ msg("시간이 끝났어요."); return; }
   if(lockUntil[key]&&Date.now()<lockUntil[key]) return;
   selected=null;
   if(ANS[key]===tile){
@@ -347,6 +441,7 @@ function attachDrag(b,id){
 function renderHints(){
   const h=document.getElementById("hints"); h.replaceChildren();
   const head=el("div","bar"); head.append(el("b",null,"힌트")); const x=el("button","btn ghost","닫기"); x.type="button"; x.onclick=()=>h.hidden=true; head.append(x); h.append(head);
+  const ri=el("img","ruleimg"); ri.src="rule-intro.jpg"; ri.alt="해독법"; h.append(ri);
   HINT_LIST.forEach(([k,cond])=>{ const open = k.includes(":")? !!state.solved[k] : lineDone(k); h.append(el("div","hint"+(open?"":" locked"), open? HINTS[k] : cond+" 열려요.")); });
 }
 function showReveal(){
@@ -356,7 +451,13 @@ function showReveal(){
   r.append(el("p",null,me.name+" 해독 완료 · "+clock(state.finished)));
   const c=el("button","btn ghost","정답지 보기"); c.type="button"; c.onclick=()=>r.hidden=true; r.append(c); r.hidden=false;
 }
-function renderTeam(){ document.getElementById("teamName").textContent=me.name;
+function phoneGate(){ const live=gameStart>0 || gameFail; const ended=gameStart>0 && Date.now()>=gameEnd();
+  document.getElementById("wait").hidden=live; ["tablet","tray","msg","hintBtn"].forEach(i=>document.getElementById(i).hidden=!live);
+  const pc=document.getElementById("pClock");
+  if(gameStart>0){ const left=Math.max(0,gameEnd()-Date.now()), sec=Math.ceil(left/1000); pc.textContent=ended? "종료" : String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); } else pc.textContent="";
+  return {live,ended}; }
+let pTimer=null;
+function renderTeam(){ document.getElementById("teamName").textContent=me.name; phoneGate();
   const opened=HINT_LIST.filter(([k])=>k.includes(":")?state.solved[k]:lineDone(k)).length;
   document.getElementById("hintBtn").textContent="힌트 "+opened+"/"+HINT_LIST.length;
   renderTablet(); renderTray(); if(!document.getElementById("hints").hidden) renderHints(); }
@@ -364,6 +465,8 @@ function startTeam(){
   document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
   if(!me){ setTimeout(()=>document.getElementById("teamInput").focus(),50); return; }
   state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
+  if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me&&state) renderTeam(); }); } watchGame();
+  clearInterval(pTimer); pTimer=setInterval(()=>{ if(me&&state){ const g=phoneGate(); if(g.ended && !state.endShown){ state.endShown=true; msg("시간이 끝났어요. 수고하셨어요!"); } } },1000);
 }
 document.getElementById("joinBtn").onclick=()=>{ const name=document.getElementById("teamInput").value.trim().slice(0,20); if(!name) return;
   const b=document.getElementById("joinBtn"); b.disabled=true; b.textContent="연결 중…";
@@ -377,19 +480,63 @@ document.getElementById("leaveBtn").onclick=e=>{ if(!leaveArmed){leaveArmed=true
 // ===================== board =====================
 function dots(n,total){const d=el("span","dots");for(let i=0;i<total;i++)d.append(el("i",i<n?"on":""));return d;}
 function renderBoard(rows){
+  lastRows=rows; const cut=gameStart? gameEnd() : Infinity;
   const body=document.getElementById("boardBody"); body.replaceChildren(); document.getElementById("boardEmpty").hidden=rows.length>0;
-  const sc=rows.map(r=>{ const sv=r.solved||{}; const done=l=>blanks(l).every((_,i)=>sv[l+":"+i]);
-    return {name:String(r.name||"이름 없음"), core:["c0","c1","c2","c3"].filter(done).length, mis:blanks("m").filter((_,i)=>sv["m:"+i]).length,
-      vis:done("v"), score:SLOTS.filter(s=>sv[s.key]).length, last:Math.max(0,...Object.values(sv).map(Number).filter(Boolean)), fin:r.finished, wrong:Number(r.wrong)||0}; });
+  const sc=rows.map(r=>{ const sv=Object.fromEntries(Object.entries(r.solved||{}).filter(([,t])=>Number(t)<=cut));
+    return {name:String(r.name||"이름 없음"), score:SLOTS.filter(s=>sv[s.key]).length, last:Math.max(0,...Object.values(sv).map(Number).filter(Boolean)), fin:(r.finished&&r.finished<=cut)?r.finished:null, wrong:Number(r.wrong)||0}; });
   sc.sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:(b.score-a.score)||(a.last-b.last));
   sc.forEach((r,i)=>{ const tr=el("tr"); tr.append(el("td","rank",String(i+1)), el("td","name",r.name));
-    const c=el("td"); c.append(dots(r.core,4)); const m=el("td"); m.append(dots(r.mis,blanks("m").length)); tr.append(c,m);
-    tr.append(el("td",r.vis?"fin":"", r.vis?"완료 "+clock(r.fin||r.last):"—"), el("td",null,String(r.wrong)), el("td",null,r.last?clock(r.last):"—")); body.append(tr); });
+    const td=el("td"); const pg=el("div","prog"+(r.fin?" fin":"")); const bar=el("div","bar"); const fill=el("i"); fill.style.width=(r.score/SLOTS.length*100)+"%"; bar.append(fill);
+    pg.append(bar, el("span",null, r.fin? "완료 "+clock(r.fin) : r.score+"/"+SLOTS.length)); td.append(pg);
+    tr.append(td, el("td",null,String(r.wrong))); body.append(tr); });
+}
+const KO={창출:"창출한다",생각:"사고",성장:"성장한다",선도:"선도한다",제공:"제공한다",디지털:"디지털기술",진보:"진보시키다",기여:"기여한다",세계:"세계적",관리:"관리하다"};
+const ko=w=>KO[w]||w;
+const GAME_MIN=16, STAGES=[[5],[8],[11],[13]];
+let gameStart=0;
+// 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
+const gameListeners=[]; let gameKnown=false, gameFail=false;
+function setGameStart(v){ gameStart=Number(v)||0; gameKnown=true; gameListeners.forEach(f=>f()); }
+let gameWatching=false;
+async function watchGame(){ if(gameWatching) return; gameWatching=true; const fb=await getFb();
+  if(!fb){ gameFail=true; setGameStart(local.get("selta-start")||0); return; }
+  fb.db.collection("selta_game").doc("state").onSnapshot(d=>setGameStart(d.exists? d.data().startedAt : 0), e=>{ console.warn(e); gameFail=true; setGameStart(local.get("selta-start")||0); }); }
+async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
+  if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
+const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
+const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
+function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
+  if(!tk.blank) return core? m>=5 : m>=8;
+  return m>=13 || (m>=11 && bi===0); }
+function renderBoardTablet(){
+  const t=document.getElementById("boardTablet"); t.replaceChildren();
+  document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
+  const lg=el("div","logo"); lg.append(logo()); t.append(lg, el("hr"));
+  let n=0;
+  ORDER.forEach(l=>{ const row=el("div","line"); let bi=0;
+    toks(l).forEach(tk=>{ const cell=el("div","cell");
+      if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), ko(tk.id))); row.append(cell); return; }
+      n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), ko(tk.id))); bi++; cell.append(s); row.append(cell); });
+    t.append(row); });
+  t.append(el("hr"));
+}
+let lastStage=-1, lastRows=[];
+function tickClock(){
+  const c=document.getElementById("gameClock"); const left=gameStart? Math.max(0,gameEnd()-Date.now()) : GAME_MIN*60000;
+  const sec=Math.ceil(left/1000); c.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+  c.className="clockbig"+(gameStart&&left===0?" end":gameStart&&left<180000?" warn":"");
+  document.getElementById("stopBtn").hidden=!gameStart;
+  const stage=gameStart? STAGES.filter(([k])=>elapsedMin()>=k).length+(left===0?1:0) : -1;
+  if(stage!==lastStage){ lastStage=stage; renderBoardTablet(); renderBoard(lastRows); }
 }
 let boardStarted=false;
 async function startBoard(){
-  if(boardStarted) return; boardStarted=true;
-  try{ new QRCode(document.getElementById("qr"),{text:JOIN_URL,width:480,height:480,colorDark:"#121212",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M}); }
+  if(boardStarted) return; boardStarted=true; renderBoardTablet(); tickClock(); setInterval(tickClock,500);
+  gameListeners.push(()=>{ lastStage=-2; tickClock(); }); watchGame();
+  document.getElementById("startBtn").onclick=()=>{ writeGame(Date.now()); };
+  let stopArmed=false; document.getElementById("stopBtn").onclick=e=>{ if(!stopArmed){stopArmed=true;e.target.textContent="정말 초기화?";setTimeout(()=>{stopArmed=false;e.target.textContent="초기화";},3000);return;}
+    stopArmed=false; e.target.textContent="초기화"; local.del("selta-start"); writeGame(0); };
+  try{ new QRCode(document.getElementById("qr"),{text:JOIN_URL,width:520,height:520,colorDark:"#121212",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M}); }
   catch(e){ document.getElementById("qr").textContent=JOIN_URL; }
   const st=document.getElementById("boardStatus"); const timer=setTimeout(()=>{st.textContent="아직 연결되지 않았어요. 잠시 기다려 주세요.";},10000);
   const fb=await getFb();

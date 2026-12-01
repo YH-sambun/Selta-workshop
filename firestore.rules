@@ -17,5 +17,15 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 20;
     }
+
+    // 진행자 시작 시각 (현황판의 "해독 시작"/"초기화")
+    match /selta_game/state {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['startedAt'])
+        && request.resource.data.startedAt is int;
+    }
   }
 }
