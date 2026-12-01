@@ -37,7 +37,19 @@ button{font:inherit;cursor:pointer}
 .bigstart{font:700 26px var(--f-title);padding:16px 56px;letter-spacing:.08em}
 .waitbox{padding:14px;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
 .waitbox p{margin:0;color:var(--muted);font-size:15px}
-.pclock{font:700 15px var(--f-disp);color:var(--copper);font-variant-numeric:tabular-nums}
+.pclock{font:700 22px var(--f-disp);color:var(--copper);font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:-2px}
+.pclock.warn{color:#F0B27A}.pclock.end{color:var(--bad)}
+.coreblock{display:flex;width:100%;align-items:center;gap:4px}
+.corelines{display:flex;flex-direction:column;gap:inherit;flex:0 0 auto;gap:min(12px,1.4vh)}
+.corecomp{flex:1 1 auto;display:grid;place-items:center;min-width:0}
+.corecomp .compass{width:min(100%,calc(4*var(--r) + 40px))}
+.corecomp .compass .ic{background:transparent;color:var(--ink,var(--copper))}
+.corecomp .compass .ring{border-color:rgba(233,225,209,.55)}
+.corecomp .compass .ring2{border-color:rgba(233,225,209,.3)}
+.sheet .bigtab>.coreblock{width:calc(8*(var(--r) + 4px) + 56px);max-width:100%}
+.bigtab .corelines{gap:22px}
+.bigtab .coreblock{gap:48px}
+.bigtab .corecomp .compass{width:min(100%,calc(4.4*var(--r) + 80px))}
 .sheet .ruleimg{border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .hints .ruleimg{margin-bottom:4px}
 .join h1{font-family:var(--f-title);font-weight:400;font-size:24px;margin:0;color:var(--copper);letter-spacing:.06em}
@@ -406,8 +418,7 @@ function tickLocks(){ clearTimeout(lockTimer); renderTablet(); if(Object.values(
 
 function renderTablet(){
   const t=document.getElementById("tablet"); t.replaceChildren();
-  const lg=el("div","logo"); lg.append(logo()); t.append(lg, el("hr"));
-  let n=0;
+  const cl=coreWrap(t); let n=0;
   ORDER.forEach(l=>{ const row=el("div","line"+(lineDone(l)?" done":"")); let bi=0;
     toks(l).forEach(tk=>{
       if(!tk.blank){ row.append(rw(tk.id)); return; }
@@ -417,8 +428,7 @@ function renderTablet(){
       s.append(el("span","n",String(n)));
       s.onclick=()=>{ if(selected) place(key,selected); };
       row.append(s); });
-    t.append(row); });
-  t.append(el("hr"));
+    (l[0]==="c"?cl:t).append(row); });
 }
 function renderTray(){
   const tr=document.getElementById("tray"); tr.replaceChildren(); 
@@ -455,7 +465,7 @@ function showReveal(){
 function phoneGate(){ const live=gameStart>0 || gameFail; const ended=gameStart>0 && Date.now()>=gameEnd();
   document.getElementById("wait").hidden=live; ["tablet","tray","msg","hintBtn"].forEach(i=>document.getElementById(i).hidden=!live);
   const pc=document.getElementById("pClock");
-  if(gameStart>0){ const left=Math.max(0,gameEnd()-Date.now()), sec=Math.ceil(left/1000); pc.textContent=ended? "종료" : String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); } else pc.textContent="";
+  if(gameStart>0){ const left=Math.max(0,gameEnd()-Date.now()), sec=Math.ceil(left/1000); pc.textContent=ended? "종료" : String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0"); pc.className="pclock"+(ended?" end":left<180000?" warn":""); } else pc.textContent="";
   return {live,ended}; }
 let pTimer=null;
 function renderTeam(){ document.getElementById("teamName").textContent=me.name; phoneGate();
@@ -512,14 +522,12 @@ function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; co
 function renderBoardTablet(){
   const t=document.getElementById("boardTablet"); t.replaceChildren();
   document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
-  const lg=el("div","logo"); lg.append(logo()); t.append(lg, el("hr"));
-  let n=0;
+  const cl=coreWrap(t); let n=0;
   ORDER.forEach(l=>{ const row=el("div","line"); let bi=0;
     toks(l).forEach(tk=>{ const cell=el("div","cell");
       if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), ko(tk.id))); row.append(cell); return; }
       n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), ko(tk.id))); bi++; cell.append(s); row.append(cell); });
-    t.append(row); });
-  t.append(el("hr"));
+    (l[0]==="c"?cl:t).append(row); });
 }
 let lastStage=-1, lastRows=[];
 function tickClock(){
@@ -548,15 +556,17 @@ async function startBoard(){
 }
 
 // ===================== hint board =====================
+function compass(){ const cp=el("div","compass"); cp.append(el("div","ring"),el("div","ring2"));
+  [["기본",50,4],["유연",96,50],["몰입",50,96],["가치",4,50]].forEach(([n,x,y])=>{ const ic=el("div","ic"); ic.style.left=x+"%"; ic.style.top=y+"%"; ic.append(runeSVG(n+":")); cp.append(ic); });
+  const mid=el("div","ic"); mid.style.left="50%"; mid.style.top="50%"; mid.style.width="30%"; mid.append(logo()); cp.append(mid); return cp; }
+function coreWrap(t){ const w=el("div","coreblock"), ls=el("div","corelines"), cb=el("div","corecomp"); cb.append(compass()); w.append(ls,cb); t.append(w); return ls; }
 function startHint(){
   const g=document.getElementById("hgrid"); if(g.childElementCount) return;
   const panel=(p,i)=>{ const f=el("div","frame hp"); f.append(el("span","no",String(i+1)));
     const im=el("img"); im.src=p.img; im.alt=""; f.append(im);
     const tx=el("div","tx"); const tl=el("div","tl"); CAPS[p.w].forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
   PANELS.forEach((p,i)=>g.append(panel(p,i)));
-  const c=el("div","frame hp center"); const cp=el("div","compass"); cp.append(el("div","ring"),el("div","ring2"));
-  [["기본",50,4],["유연",96,50],["몰입",50,96],["가치",4,50]].forEach(([n,x,y])=>{ const ic=el("div","ic"); ic.style.left=x+"%"; ic.style.top=y+"%"; ic.append(runeSVG(n+":")); cp.append(ic); });
-  const mid=el("div","ic"); mid.style.left="50%"; mid.style.top="50%"; mid.style.width="30%"; mid.append(logo()); cp.append(mid); c.append(cp); g.append(c);
+  const c=el("div","frame hp center"); c.append(compass()); g.append(c);
 }
 
 // ===================== route =====================
