@@ -155,7 +155,7 @@ button{font:inherit;cursor:pointer}
 #qr{background:#fff;padding:10px;border-radius:6px;width:260px;max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#111}
 #qr img,#qr canvas{width:100%!important;height:auto!important}
 /* ---------- lobby (screensaver, company-site look) ---------- */
-#vLobby{--lb:#3D74F2;--ln:#111827;--lg:#6B7280;position:fixed;inset:0;z-index:5;background:#fff;color:var(--ln);font-family:"Noto Sans KR",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
+#vLobby{--lb:#3D74F2;--ln:#111827;--lg:#6B7280;position:fixed;inset:0;z-index:5;background:#fff;color:var(--ln);font-family:"Noto Sans KR",sans-serif;display:grid;grid-template-columns:1fr;overflow:hidden}
 .lstage{position:relative;display:flex;align-items:center;justify-content:center;padding:6vh 6vw}
 .lslide{width:100%;max-width:1400px}
 .lhead{position:absolute;top:4.5vh;left:0;right:0;text-align:center;font:700 clamp(20px,3.2vh,40px) "Noto Sans KR",sans-serif;color:var(--ln);letter-spacing:.02em}
@@ -270,7 +270,7 @@ td.name{font-weight:900}
       <input id="teamInput" maxlength="20" placeholder="팀 이름" autocomplete="off">
       <button class="btn" id="joinBtn" type="button">이 이름으로 입장</button>
     </div>
-    <p class="note" id="joinNote">팀 이름은 오늘 행사 내내 쓰여요. 팀원 누구나 정하거나 바꿀 수 있어요.</p>
+    <p class="note" id="joinNote">우리 팀 번호를 누르면 바로 입장해요. 게임 때는 팀당 폰 한 대로 풀어 주세요.</p>
   </section>
 
   <section id="thanks" class="frame join" hidden style="text-align:center;align-items:center">
@@ -286,7 +286,7 @@ td.name{font-weight:900}
       <div><b id="teamName"></b> <span class="pclock" id="pClock"></span><div class="status" id="syncStatus">연결 중…</div></div>
       <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button">나가기</button></div>
     </div>
-    <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg" alt="해독법"><p>팀 이름이 등록됐어요. 셀타 해독 게임은 진행자가 시작하면 이 화면에서 열려요. 게임 때는 팀당 폰 한 대로 풀어 주세요.</p></div>
+    <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg" alt="해독법"><p>입장했어요. 진행자가 시작하면 이 화면에서 정답판이 열려요.</p></div>
     <div class="frame tablet stone" id="tablet"></div>
     <p class="msg" id="msg">조각을 빈칸에 끌어다 놓거나 차례로 누르세요. 틀리면 잠겨요.</p>
     <div class="frame tray stone" id="tray"></div>
@@ -323,12 +323,7 @@ td.name{font-weight:900}
 </div>
 
 <div id="vLobby" hidden>
-  <button id="nameWipe" class="wipe" type="button">팀 이름 초기화</button>
   <div class="lstage"><div class="lhead"><span>2026</span> SeltaSquare 워크샵</div><div class="lslide" id="lMain"></div><div class="ldots" id="lDots"></div></div>
-  <aside class="lside">
-    <div class="lqr"><div class="llabel">TEAM NAME</div><div id="qr2"></div><b>QR 찍고<br>팀이름 등록 부탁드려요</b></div>
-    <div class="lteams"><div class="llabel">TEAMS</div><ol id="lTeams"></ol></div>
-  </aside>
 </div>
 
 <div id="vHint" hidden><div class="hgrid" id="hgrid"></div></div>
@@ -350,10 +345,10 @@ const TEAM_N=6; let NAMES={}, namesDay=""; const nameListeners=[];
 // 하루 단위 자동 초기화 (한국 시간 자정 기준)
 const kstDay=t=>new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
 const dayStart=()=>Date.parse(kstDay()+"T00:00:00+09:00");
-const tName=n=>String(NAMES["t"+n]||"").trim();
+const tName=n=>""; // 팀 이름 설정 없이 1~6팀으로 고정
 const teamLabel=n=>tName(n)||(n+"팀");
 let namesWatching=false;
-async function watchNames(){ if(namesWatching) return; namesWatching=true; const fb=await getFb();
+async function watchNames(){ return; if(namesWatching) return; namesWatching=true; const fb=await getFb();
   const fire=()=>nameListeners.forEach(f=>f());
   if(!fb){ NAMES=local.get("selta-names")||{}; fire(); return; }
   fb.db.collection("selta_game").doc("names").onSnapshot(d=>{ const x=d.exists? d.data()||{} : {}; namesDay=String(x.d||""); NAMES= namesDay===kstDay()? x : {}; fire(); }, e=>{ console.warn(e); NAMES=local.get("selta-names")||{}; fire(); }); }
@@ -564,10 +559,10 @@ window._warm=["stone-tall.jpg","stone-wide.jpg"].map(u=>{ const i=new Image(); i
 let pickedTeam=0;
 function renderPick(){ const g=document.getElementById("teamPick"); g.replaceChildren();
   for(let n=1;n<=TEAM_N;n++){ const b=el("button",(tName(n)?"":"none")+(pickedTeam===n?" on":"")); b.type="button";
-    b.append(el("b",null,n+"팀"), el("span",null,tName(n)||"이름 미정")); b.onclick=()=>pickTeam(n); g.append(b); } }
-function pickTeam(n){ pickedTeam=n; renderPick(); const box=document.getElementById("nameBox"); box.hidden=false;
-  document.getElementById("nameLbl").textContent=tName(n)? n+"팀 이름이에요. 그대로 입장하거나 고쳐서 입장하세요." : n+"팀 이름을 정해 주세요.";
-  const i=document.getElementById("teamInput"); i.value=tName(n); setTimeout(()=>i.focus(),50); }
+    b.append(el("b",null,n+"팀"), el("span",null,"입장")); b.onclick=()=>pickTeam(n); g.append(b); } }
+function pickTeam(n){ pickedTeam=n; renderPick();
+  getFb().then(fb=>{ me={id: fb? fb.uid : "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), team:n, name:n+"팀", joinedAt:Date.now()};
+    local.set("selta-me",me); local.del("selta-state-"+me.id); startTeam(); }); }
 function startTeam(){
   if(me && (!me.team || kstDay(me.joinedAt)!==kstDay())){ local.del("selta-me"); me=null; }
   if(!window._namesHooked){ window._namesHooked=true; nameListeners.push(()=>{ if(!document.getElementById("join").hidden) renderPick(); if(me) document.getElementById("teamName").textContent=teamLabel(me.team); }); watchNames(); }
@@ -707,15 +702,11 @@ function showSlide(i){ slideI=(i+SLIDES.length)%SLIDES.length; const d=SLIDES[sl
 function renderLobbyTeams(){ const ol=document.getElementById("lTeams"); ol.replaceChildren();
   for(let n=1;n<=TEAM_N;n++){ const li=el("li",tName(n)?"":"none"); li.append(el("b",null,String(n)), el("span",null,tName(n)||"이름 미정")); ol.append(li); } }
 let lobbyStarted=false;
-function startLobby(){ if(lobbyStarted) return; lobbyStarted=true; ["lv-mission.png","lv-vision.png"].concat(CORE.map(c=>c[1])).forEach(u=>{ const i=new Image(); i.src=u; }); showSlide(0); renderLobbyTeams(); nameListeners.push(renderLobbyTeams); watchNames();
-  try{ new QRCode(document.getElementById("qr2"),{text:JOIN_URL+"#name",width:520,height:520,colorDark:"#121212",colorLight:"#FFFFFF",correctLevel:QRCode.CorrectLevel.M}); }
-  catch(e){ document.getElementById("qr2").textContent=JOIN_URL; }
-  let armed=0; const wipe=()=>{ const w=document.getElementById("nameWipe"); if(Date.now()-armed>3000){ armed=Date.now(); w.textContent="한 번 더 누르면 팀 이름 전부 삭제"; w.classList.add("armed"); setTimeout(()=>{ w.textContent="팀 이름 초기화"; w.classList.remove("armed"); },3000); return; }
-    armed=0; w.textContent="팀 이름 초기화"; w.classList.remove("armed"); const o={}; for(let n=1;n<=TEAM_N;n++) o["t"+n]=""; saveNames(o); };
-  document.getElementById("nameWipe").onclick=wipe;
+function startLobby(){ if(lobbyStarted) return; lobbyStarted=true; ["lv-mission.png","lv-vision.png"].concat(CORE.map(c=>c[1])).forEach(u=>{ const i=new Image(); i.src=u; }); showSlide(0);
+
   document.addEventListener("keydown",e=>{ if(location.hash!=="#lobby") return;
     if(e.key==="ArrowRight"||e.key===" ") showSlide(slideI+1); else if(e.key==="ArrowLeft") showSlide(slideI-1);
-    else if(e.shiftKey && !e.ctrlKey && !e.metaKey && (e.key==="N"||e.key==="n")) wipe(); }); }
+     }); }
 
 // ===================== route =====================
 function startName(){
@@ -730,7 +721,7 @@ function route(){ const h=location.hash.replace("#","");
   document.getElementById("vBoard").hidden = h!=="board";
   document.getElementById("vHint").hidden = h!=="hint";
   document.documentElement.style.height = document.body.style.height = (h==="board"||h==="hint"||h==="lobby") ? "auto" : "";
-  if(h==="lobby") startLobby(); else if(h==="board") startBoard(); else if(h==="hint") startHint(); else if(h==="name") startName(); else { document.getElementById("thanks").hidden=true; document.getElementById("joinTitle").textContent="셀타 해독 · 우리 팀 고르기"; document.getElementById("joinBtn").textContent="이 이름으로 입장"; startTeam(); } }
+  if(h==="lobby") startLobby(); else if(h==="board") startBoard(); else if(h==="hint") startHint(); else { document.getElementById("thanks").hidden=true; document.getElementById("joinTitle").textContent="셀타 해독 · 우리 팀 고르기"; startTeam(); } }
 window.addEventListener("hashchange",route); route();
 </script>
 </body></html>
