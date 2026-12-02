@@ -78,6 +78,12 @@ input:focus{border-color:var(--blue)}
 .wait .bigqr #qrBig{display:inline-block;background:#fff;padding:12px;border:1px solid var(--line);border-radius:16px}
 .wait .bigqr #qrBig img,.wait .bigqr #qrBig canvas{width:260px!important;height:260px!important}
 .podium .rk{font-size:30px;padding:18px 22px}
+.aw{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;min-height:0}
+.aw .box{background:var(--soft);border-radius:18px;padding:18px 20px;overflow:auto}
+.aw h4{margin:0 0 4px;font-size:22px} .aw .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+.aw .li{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:18px;line-height:1.4}
+.aw .li b{color:var(--blue)} .aw .li small{color:var(--mute);display:block;font-size:14px}
+.aw .win{background:#FFF6D6;outline:3px solid #F2B705;font-size:22px}
 </style>
 </head>
 <body>
@@ -114,6 +120,7 @@ input:focus{border-color:var(--blue)}
     <button id="cClose">지금 마감</button>
     <button id="cPrev">이전 문제로</button>
     <button id="cEnd">최종 순위</button>
+    <button id="cAw">결과 분석</button>
     <button id="cReset">기록 초기화</button>
     <span class="k">Space: 다음 단계</span>
   </div>
@@ -244,7 +251,7 @@ function renderPhone(){
   if(key === lastKey) return; lastKey = key;
   const c = $("pCard"); c.innerHTML = "";
   if(ph === "wait" || q < 0){ c.append(el("div","eb","대기 중"), el("div","q","곧 시작해요"), el("div","mute","진행자가 문제를 열면 이 화면에 바로 나와요.")); return; }
-  if(ph === "end"){ const r = ranks(), mineR = r.findIndex(x => x.t===me.team)+1; c.append(el("div","eb","최종 결과"), el("div","big", mineR+"위"), el("div","mute", me.team+"팀 "+(S.scores[me.team]||0)+"점")); return; }
+  if(ph === "end" || ph === "awards"){ const r = ranks(), mineR = r.findIndex(x => x.t===me.team)+1; c.append(el("div","eb","최종 결과"), el("div","big", mineR+"위"), el("div","mute", me.team+"팀 "+(S.scores[me.team]||0)+"점")); return; }
   const Q = QUESTIONS[q] || ["",""];
   c.append(el("div","eb","Q"+(q+1)+" / "+QUESTIONS.length), el("div","q",Q[2]||"둘 중 하나만 고른다면?"));
   const opts = el("div","opts");
@@ -270,14 +277,15 @@ async function setState(patch){
 function curVotes(){ return votes.filter(p => p.day===kstDay() && (p.round||0)===S.resetAt); }
 function totals(){ // 결과 공개한 문제까지 누적
   const sc = {}; for(let t=1;t<=6;t++) sc[t]=0;
-  const upto = S.phase==="result"||S.phase==="end" ? S.q : S.q-1;
+  const upto = S.phase==="result"||S.phase==="end"||S.phase==="awards" ? S.q : S.q-1;
   for(let q=0;q<=upto && q<QUESTIONS.length;q++){ const r = scoreQuestion(q, curVotes()); for(let t=1;t<=6;t++) sc[t]+=r.teams[t].pts; }
   return sc;
 }
 function closeVote(){ const r = scoreQuestion(S.q, curVotes()); S.phase="result"; const sc = totals(); setState({phase:"result", res:{q:S.q, A:r.A, B:r.B, teams:r.teams}, scores:sc}); }
 function next(){
   if(S.phase==="vote") return closeVote();
-  if(S.phase==="end") return;
+  if(S.phase==="end") return setState({phase:"awards"});
+  if(S.phase==="awards") return;
   if(S.q >= QUESTIONS.length-1 && S.phase==="result") return setState({phase:"end", scores: totals()});
   setState({q: S.phase==="wait" && S.q>=0 ? S.q : S.q+1, phase:"vote", qAt: Date.now(), res:null});
 }
@@ -289,6 +297,7 @@ function startHost(){
   $("cClose").onclick = () => { if(S.phase==="vote") closeVote(); };
   $("cPrev").onclick = () => { if(S.q>0) setState({q:S.q-1, phase:"result", res:(()=>{ const r=scoreQuestion(S.q-1,curVotes()); return {q:S.q-1,A:r.A,B:r.B,teams:r.teams}; })()}); };
   $("cEnd").onclick = () => setState({phase:"end", scores: totals()});
+  $("cAw").onclick = () => setState({phase:"awards", scores: totals()});
   $("cReset").onclick = () => { if(Date.now()-resetArm > 4000){ resetArm = Date.now(); $("cReset").textContent = "한 번 더 누르면 초기화"; setTimeout(()=>$("cReset").textContent="기록 초기화", 4000); return; }
     resetArm = 0; $("cReset").textContent = "기록 초기화"; setState({q:-1, phase:"wait", qAt:0, resetAt: Date.now(), res:null, scores:{}}); };
   addEventListener("keydown", e => { if(e.code==="Space" && e.target.tagName!=="INPUT"){ e.preventDefault(); next(); } });
@@ -310,7 +319,7 @@ function renderHost(){
   if(key === hKey) return; hKey = key;
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
-  $("cNext").textContent = S.phase==="vote" ? "마감하고 결과 보기" : (S.phase==="wait" ? (q>=0 ? "투표 다시 열기" : "첫 문제 시작") : (q>=QUESTIONS.length-1 ? "최종 순위 보기" : "다음 문제"));
+  $("cNext").textContent = S.phase==="end" ? "결과 분석 보기" : S.phase==="awards" ? "—" : S.phase==="vote" ? "마감하고 결과 보기" : (S.phase==="wait" ? (q>=0 ? "투표 다시 열기" : "첫 문제 시작") : (q>=QUESTIONS.length-1 ? "최종 순위 보기" : "다음 문제"));
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
@@ -322,6 +331,7 @@ function renderHost(){
     m.appendChild(el("div","status","접속 "+vs.length+"명"));
     return;
   }
+  if(S.phase==="awards"){ renderAwards(m); return; }
   if(S.phase==="end"){
     const w = el("div","podium"); w.appendChild(el("div","hq","최종 순위"));
     ranks().forEach((r,i) => { const d = el("div","rk"); d.style.marginBottom="10px"; d.append(el("span",null,(i+1)+"위  "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); w.appendChild(d); });
@@ -342,6 +352,40 @@ function renderHost(){
     for(let t=1;t<=6;t++){ const r = res.teams[t]; const c = el("div","tc"+(r.tag==="만장일치"?" u":"")); c.append(el("div","n",t+"팀"), el("div","s", r.a+" : "+r.b), el("div","p","+"+r.pts)); if(r.tag) c.appendChild(el("span","tag",r.tag)); g.appendChild(c); }
     m.appendChild(g);
   }
+}
+
+// 결과 분석: 만장일치 문제·팀, 팀 다수를 가장 많이 맞힌 사람, 혼자 반대쪽을 가장 많이 고른 사람
+function analyze(){
+  const vs = curVotes(), last = Math.min(S.q, QUESTIONS.length-1), uni = [], ppl = new Map();
+  vs.forEach(p => ppl.set(p, {name:p.name, team:p.team, major:0, alone:0}));
+  for(let q=0;q<=last;q++){
+    const r = scoreQuestion(q, vs);
+    for(let t=1;t<=6;t++){
+      const x = r.teams[t]; if(x.tag==="만장일치") uni.push({q, t, side: x.a ? "A" : "B"});
+      if(x.a===x.b) continue;
+      const maj = x.a > x.b ? "A" : "B", lone = (x.a===1 && x.b>=2) ? "A" : (x.b===1 && x.a>=2) ? "B" : null;
+      vs.forEach(p => { if(p.team!==t || !p.v) return; const c = p.v[q]; if(c===maj) ppl.get(p).major++; if(lone && c===lone) ppl.get(p).alone++; });
+    }
+  }
+  const arr = [...ppl.values()];
+  const top = k => { const mx = Math.max(0, ...arr.map(a => a[k])); return mx ? {n:mx, who: arr.filter(a => a[k]===mx)} : {n:0, who:[]}; };
+  const list = k => arr.filter(a => a[k]>0).sort((a,b) => b[k]-a[k]).slice(0,5);
+  return {uni, major: top("major"), alone: top("alone"), majorList: list("major"), aloneList: list("alone"), asked: last+1};
+}
+function renderAwards(m){
+  const A = analyze(); m.appendChild(el("div","hq","결과 분석"));
+  const g = el("div","aw");
+  const b1 = el("div","box"); b1.append(el("h4",null,"만장일치 🎉"), el("div","sub", A.uni.length ? A.uni.length+"번 나왔어요" : "아쉽게도 만장일치는 없었어요"));
+  A.uni.forEach(u => { const Q = QUESTIONS[u.q], d = el("div","li"); d.append(el("b",null,u.t+"팀 "), document.createTextNode("Q"+(u.q+1)+" "+(u.side==="A"?Q[0]:Q[1]))); d.appendChild(el("small",null,(Q[2]||"")+" "+Q[0]+" vs "+Q[1])); b1.appendChild(d); });
+  const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title), el("div","sub",sub));
+    if(!top.n){ b.appendChild(el("div","li","해당자가 없어요")); return b; }
+    top.who.forEach(w => { const d = el("div","li win"); d.append(el("b",null,w.name), document.createTextNode(" · "+w.team+"팀")); d.appendChild(el("small",null, top.n+unit)); b.appendChild(d); });
+    lst.filter(a => a[k] < top.n).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
+    return b; };
+  g.append(b1,
+    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
+    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람", A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
+  m.appendChild(g);
 }
 
 // ===================== 라우팅 =====================
