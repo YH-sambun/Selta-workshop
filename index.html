@@ -158,7 +158,11 @@ button{font:inherit;cursor:pointer}
 #vLobby{--lb:#3D74F2;--ln:#111827;--lg:#6B7280;position:fixed;inset:0;z-index:5;background:#fff;color:var(--ln);font-family:"Noto Sans KR",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
 .lstage{position:relative;display:flex;align-items:center;justify-content:center;padding:6vh 6vw}
 .lslide{width:100%;max-width:1400px}
-@media (prefers-reduced-motion:no-preference){.lfade{animation:lf 1.2s ease-out}@keyframes lf{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+.lslide{display:grid}
+.lslide>div{grid-area:1/1;align-self:center}
+.lin{animation:lin 1.1s ease-out .7s both}.lout{animation:lout .7s ease-in both;pointer-events:none}
+@keyframes lin{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:none}}
+@keyframes lout{from{opacity:1}to{opacity:0;transform:scale(.99)}}
 .lmv{display:grid;grid-template-columns:38vh minmax(0,1fr);gap:6vw;align-items:center}
 .lmv img{width:38vh;height:38vh;object-fit:contain}
 .llabel{font:700 clamp(16px,2.4vh,28px) "Noto Sans KR",sans-serif;color:var(--lb);letter-spacing:.08em;margin-bottom:2vh}
@@ -676,10 +680,10 @@ const SLIDES=[
 ];
 const SLIDE_SEC=30; let slideI=0, slideT=null;
 const img=src=>{ const i=el("img"); i.src=src; i.alt=""; return i; };
-function showSlide(i){ slideI=(i+SLIDES.length)%SLIDES.length; const d=SLIDES[slideI], m=document.getElementById("lMain"); m.replaceChildren();
+function showSlide(i){ slideI=(i+SLIDES.length)%SLIDES.length; const d=SLIDES[slideI], m=document.getElementById("lMain"); [...m.children].forEach(o=>{ if(o.classList.contains("lout")) o.remove(); else { o.classList.remove("lin"); o.classList.add("lout"); setTimeout(()=>o.remove(),750); } });
   let box;
-  if(d.k==="mv"){ box=el("div","lmv lfade"); const tx=el("div"); tx.append(el("div","llabel",d.label), el("h2",null,d.t), el("p",null,d.s)); box.append(img(d.img), tx); }
-  else { box=el("div","lcore lfade"); const g=el("div","grid"); CORE.forEach(([t,src,sn])=>{ const c=el("div","cv"); c.append(img(src), el("h3",null,t), el("p",null,sn)); g.append(c); }); box.append(el("div","llabel",d.label), g); }
+  if(d.k==="mv"){ box=el("div","lmv lin"); const tx=el("div"); tx.append(el("div","llabel",d.label), el("h2",null,d.t), el("p",null,d.s)); box.append(img(d.img), tx); }
+  else { box=el("div","lcore lin"); const g=el("div","grid"); CORE.forEach(([t,src,sn])=>{ const c=el("div","cv"); c.append(img(src), el("h3",null,t), el("p",null,sn)); g.append(c); }); box.append(el("div","llabel",d.label), g); }
   m.append(box);
   const dots=document.getElementById("lDots"); dots.replaceChildren(); SLIDES.forEach((_,k)=>dots.append(el("i",k===slideI?"on":"")));
   clearTimeout(slideT); slideT=setTimeout(()=>showSlide(slideI+1),SLIDE_SEC*1000); }
