@@ -44,5 +44,27 @@ service cloud.firestore {
         && request.resource.data.startedAt is int
         && (!('resetAt' in request.resource.data) || request.resource.data.resetAt is int);
     }
+      // 밸런스 게임 진행 상태 (balance.html#host)
+    match /selta_bal/state {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['q','phase','qAt','resetAt','day','res','scores']);
+    }
+
+    // 밸런스 게임 개인 투표 (본인 문서만 쓰기)
+    match /selta_bal_votes/{uid} {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['team','name','v','round','day','updatedAt'])
+        && request.resource.data.team is int
+        && request.resource.data.team >= 1 && request.resource.data.team <= 6
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20;
+    }
   }
 }
