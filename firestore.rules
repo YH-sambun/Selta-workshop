@@ -44,7 +44,8 @@ service cloud.firestore {
         && request.resource.data.startedAt is int
         && (!('resetAt' in request.resource.data) || request.resource.data.resetAt is int);
     }
-      // 밸런스 게임 진행 상태 (balance.html#host)
+
+    // 밸런스 게임 진행 상태 (balance.html#host)
     match /selta_bal/state {
       allow read: if request.auth != null
         && request.time < timestamp.date(2026, 12, 13);
