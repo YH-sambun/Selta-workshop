@@ -336,15 +336,20 @@ const firebaseConfig = {
 };
 const COL = "selta_teams";
 // 팀 1~6 이름 (selta_game/names: t1..t6). 행사 내내 공통으로 씀
-const TEAM_N=6; let NAMES={}; const nameListeners=[];
+const TEAM_N=6; let NAMES={}, namesDay=""; const nameListeners=[];
+// 하루 단위 자동 초기화 (한국 시간 자정 기준)
+const kstDay=t=>new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const dayStart=()=>Date.parse(kstDay()+"T00:00:00+09:00");
 const tName=n=>String(NAMES["t"+n]||"").trim();
 const teamLabel=n=>tName(n)||(n+"팀");
 let namesWatching=false;
 async function watchNames(){ if(namesWatching) return; namesWatching=true; const fb=await getFb();
   const fire=()=>nameListeners.forEach(f=>f());
   if(!fb){ NAMES=local.get("selta-names")||{}; fire(); return; }
-  fb.db.collection("selta_game").doc("names").onSnapshot(d=>{ NAMES=d.exists? d.data()||{} : {}; fire(); }, e=>{ console.warn(e); NAMES=local.get("selta-names")||{}; fire(); }); }
-async function saveNames(obj){ Object.assign(NAMES,obj); local.set("selta-names",NAMES); nameListeners.forEach(f=>f()); const fb=await getFb();
+  fb.db.collection("selta_game").doc("names").onSnapshot(d=>{ const x=d.exists? d.data()||{} : {}; namesDay=String(x.d||""); NAMES= namesDay===kstDay()? x : {}; fire(); }, e=>{ console.warn(e); NAMES=local.get("selta-names")||{}; fire(); }); }
+async function saveNames(obj){ const today=kstDay();
+  if(namesDay!==today){ const blank={}; for(let n=1;n<=TEAM_N;n++) blank["t"+n]=""; obj=Object.assign(blank,obj); NAMES={}; namesDay=today; }
+  obj.d=today; Object.assign(NAMES,obj); local.set("selta-names",NAMES); nameListeners.forEach(f=>f()); const fb=await getFb();
   if(!fb) return true;
   try{ await fb.db.collection("selta_game").doc("names").set(obj,{merge:true}); return true; }catch(e){ console.warn(e); return false; } }
 const LOCK_SEC = 10;
@@ -554,7 +559,7 @@ function pickTeam(n){ pickedTeam=n; renderPick(); const box=document.getElementB
   document.getElementById("nameLbl").textContent=tName(n)? n+"팀 이름이에요. 그대로 입장하거나 고쳐서 입장하세요." : n+"팀 이름을 정해 주세요.";
   const i=document.getElementById("teamInput"); i.value=tName(n); setTimeout(()=>i.focus(),50); }
 function startTeam(){
-  if(me && !me.team){ local.del("selta-me"); me=null; }
+  if(me && (!me.team || kstDay(me.joinedAt)!==kstDay())){ local.del("selta-me"); me=null; }
   if(!window._namesHooked){ window._namesHooked=true; nameListeners.push(()=>{ if(!document.getElementById("join").hidden) renderPick(); if(me) document.getElementById("teamName").textContent=teamLabel(me.team); }); watchNames(); }
   document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
   if(!me){ pickedTeam=0; document.getElementById("nameBox").hidden=true; renderPick(); return; }
@@ -584,7 +589,7 @@ async function resetAll(){ const now=Date.now(); local.del("selta-start"); const
   try{ await fb.db.collection("selta_game").doc("state").set({startedAt:0, resetAt:now},{merge:true}); st.textContent="팀 기록을 초기화했어요."; st.className="status"; }
   catch(e){ console.warn(e); st.textContent="초기화 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; st.className="status off"; } }
 function renderBoard(rows){
-  lastRows=rows; rows=rows.filter(r=>!gameReset || Number(r.updatedAt)>=gameReset); const cut=gameStart? gameEnd() : Infinity;
+  lastRows=rows; rows=rows.filter(r=>Number(r.updatedAt)>=Math.max(gameReset||0,dayStart())); const cut=gameStart? gameEnd() : Infinity;
   const body=document.getElementById("boardBody"); body.replaceChildren(); document.getElementById("boardEmpty").hidden=true;
   const all=rows.map(r=>{ const sv=Object.fromEntries(Object.entries(r.solved||{}).filter(([,t])=>Number(t)<=cut));
     return {team:Number(r.team)||0, score:SLOTS.filter(s=>sv[s.key]).length, last:Math.max(0,...Object.values(sv).map(Number).filter(Boolean)), fin:(r.finished&&r.finished<=cut)?r.finished:null, wrong:Number(r.wrong)||0}; });
@@ -604,7 +609,7 @@ let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
 const gameListeners=[]; let gameKnown=false, gameFail=false;
 let gameReset=0;
-function setGameStart(v,r){ gameStart=Number(v)||0; if(r!==undefined) gameReset=Number(r)||0; gameKnown=true; gameListeners.forEach(f=>f()); }
+function setGameStart(v,r){ gameStart=Number(v)||0; if(gameStart && gameStart<dayStart()) gameStart=0; if(r!==undefined) gameReset=Number(r)||0; gameKnown=true; gameListeners.forEach(f=>f()); }
 let gameWatching=false;
 async function watchGame(){ if(gameWatching) return; gameWatching=true; const fb=await getFb();
   if(!fb){ gameFail=true; setGameStart(local.get("selta-start")||0); return; }

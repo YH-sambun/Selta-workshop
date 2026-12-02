@@ -24,7 +24,8 @@ service cloud.firestore {
         && request.time < timestamp.date(2026, 12, 13);
       allow create, update: if request.auth != null
         && request.time < timestamp.date(2026, 12, 13)
-        && request.resource.data.keys().hasOnly(['t1','t2','t3','t4','t5','t6'])
+        && request.resource.data.keys().hasOnly(['t1','t2','t3','t4','t5','t6','d'])
+        && (!('d' in request.resource.data) || request.resource.data.d is string)
         && (!('t1' in request.resource.data) || (request.resource.data.t1 is string && request.resource.data.t1.size() <= 20))
         && (!('t2' in request.resource.data) || (request.resource.data.t2 is string && request.resource.data.t2.size() <= 20))
         && (!('t3' in request.resource.data) || (request.resource.data.t3 is string && request.resource.data.t3.size() <= 20))
