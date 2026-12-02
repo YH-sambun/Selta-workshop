@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="score.js"></script>
 <style>
 /* Layout: phone = one fixed screen (bar, answer tablet of 6 rune lines, tile tray). #board = laptop scoreboard + QR. #hint = A3 hint board of fresco panels, no Korean. Committed single dark look: black stone + burnt copper. */
 :root{
@@ -189,6 +190,16 @@ button{font:inherit;cursor:pointer}
 .lteams li b{color:var(--lb);width:22px;flex:0 0 auto}
 .lteams li.none span{color:#9CA3AF;font-weight:500;font-size:17px}
 #vLobby .wipe{color:#9CA3AF}
+.lscore .llabel{text-align:center;margin-bottom:3.5vh}
+.lscore table{width:100%;border-collapse:separate;border-spacing:0 1.1vh;font-family:"Noto Sans KR",sans-serif}
+.lscore th{font:600 clamp(13px,2vh,24px) "Noto Sans KR",sans-serif;color:var(--lg);padding:0 1vw;text-align:center}
+.lscore th,.lscore td{border:0!important}
+.lscore td{background:#F3F6FD;padding:1.5vh 1vw;text-align:center;font:600 clamp(16px,2.8vh,36px) "Noto Sans KR",sans-serif;color:#374151}
+.lscore td:first-child{border-radius:14px 0 0 14px;color:var(--lb);font-weight:900;width:8%}
+.lscore td:last-child{border-radius:0 14px 14px 0;font-weight:900;color:var(--ln);font-size:clamp(20px,3.6vh,46px)}
+.lscore td.tm{font-weight:900;color:var(--ln);text-align:left}
+.lscore tr.top td{background:#E3ECFF}
+.lscore .nd{color:#C3C9D4}
 /* team picker (phone) */
 .tpick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tpick button{border:1.5px solid var(--copper-dim);border-radius:8px;background:#0e0e0e;color:var(--text);padding:12px 10px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:64px}
@@ -697,23 +708,40 @@ const SLIDES=[
   {k:"mv",label:"Mission",img:"lv-mission.png",t:"Leading PV-wave for Healthy Life",s:"약물감시 업무를 디지털 기술을 통해 혁신적인 방식으로 진보시켜 의약품의 안전성을 높이는데 기여합니다."},
   {k:"mv",label:"Vision",img:"lv-vision.png",t:"Global Safety Control Tower",s:"전 세계적으로 데이터를 통해 의약품의 안전성을 관리할 수 있는 컨트롤 타워가 됩니다."},
   {k:"core",label:"Core Value"},
+  {k:"score",label:"종합 순위"},
 ];
+// 종합 순위 (score.js): 자동 = 밸런스 게임·셀타 해독, 수동 = score.html 에서 입력
+let scManual={}, scW15=false, scBal=null, scRows=[], scWatching=false;
+function scoreData(){ return SCORE.compute(scManual, {balance:scBal, selta:SCORE.seltaRaw(scRows, gameStart, gameReset, GAME_MIN)}, scW15); }
+function hasScore(){ return window.SCORE && scoreData().games.some(g=>g.done); }
+function scoreBox(){ const r=scoreData(), box=el("div","lscore"); box.append(el("div","llabel","종합 순위"));
+  const tb=el("table"), hr=el("tr"); hr.append(el("th",null,"순위"), el("th",null,"팀")); r.games.forEach(g=>hr.append(el("th",null,g.name))); hr.append(el("th",null,"합계")); tb.append(hr);
+  r.order.forEach(t=>{ const tr=el("tr", r.place[t]===1?"top":""); tr.append(el("td",null,r.place[t]+"위"), el("td","tm",t+"팀"));
+    r.games.forEach(g=>tr.append(el("td", g.done?"":"nd", g.done? String(g.pts[t]) : "-"))); tr.append(el("td",null,String(r.total[t]))); tb.append(tr); });
+  box.append(tb); return box; }
+async function watchScore(){ if(scWatching) return; scWatching=true; const fb=await getFb(); if(!fb) return;
+  const upd=()=>{ if(SLIDES[slideI].k==="score"){ const m=document.getElementById("lMain"), cur=[...m.children].find(o=>!o.classList.contains("lout")); if(cur){ const b=scoreBox(); cur.replaceChildren(...b.childNodes); } } };
+  fb.db.collection("selta_game").doc("score").onSnapshot(d=>{ const x=d.exists?d.data():{}; if(x.day===kstDay()){ scManual=x.m||{}; scW15=!!x.w15; } else { scManual={}; scW15=false; } upd(); }, e=>console.warn(e));
+  fb.db.collection("selta_bal").doc("state").onSnapshot(d=>{ const x=d.exists?d.data():{}; scBal=(x.day===kstDay()&&x.scores&&Object.keys(x.scores).length)?x.scores:null; upd(); }, e=>console.warn(e));
+  fb.db.collection(COL).onSnapshot(s=>{ scRows=s.docs.map(d=>d.data()); upd(); }, e=>console.warn(e));
+  gameListeners.push(upd); watchGame(); }
 const SLIDE_SEC=30; let slideI=0, slideT=null;
 const img=src=>{ const i=el("img"); i.src=src; i.alt=""; return i; };
-function showSlide(i){ slideI=(i+SLIDES.length)%SLIDES.length; const d=SLIDES[slideI], m=document.getElementById("lMain"); [...m.children].forEach(o=>{ if(o.classList.contains("lout")) o.remove(); else { o.classList.remove("lin"); o.classList.add("lout"); setTimeout(()=>o.remove(),750); } });
+function showSlide(i,dir){ dir=dir||1; slideI=(i+SLIDES.length)%SLIDES.length; if(SLIDES[slideI].k==="score" && !hasScore()) return showSlide(slideI+dir,dir); const d=SLIDES[slideI], m=document.getElementById("lMain"); [...m.children].forEach(o=>{ if(o.classList.contains("lout")) o.remove(); else { o.classList.remove("lin"); o.classList.add("lout"); setTimeout(()=>o.remove(),750); } });
   let box;
   if(d.k==="mv"){ box=el("div","lmv lin"); const tx=el("div"); tx.append(el("div","llabel",d.label), el("h2",null,d.t), el("p",null,d.s)); box.append(img(d.img), tx); }
+  else if(d.k==="score"){ box=scoreBox(); box.classList.add("lin"); }
   else { box=el("div","lcore lin"); const g=el("div","grid"); CORE.forEach(([t,src,sn])=>{ const c=el("div","cv"); c.append(img(src), el("h3",null,t), el("p",null,sn)); g.append(c); }); box.append(el("div","llabel",d.label), g); }
   m.append(box);
-  const dots=document.getElementById("lDots"); dots.replaceChildren(); SLIDES.forEach((_,k)=>dots.append(el("i",k===slideI?"on":"")));
+  const dots=document.getElementById("lDots"); dots.replaceChildren(); SLIDES.forEach((x,k)=>{ if(x.k!=="score"||hasScore()) dots.append(el("i",k===slideI?"on":"")); });
   clearTimeout(slideT); slideT=setTimeout(()=>showSlide(slideI+1),SLIDE_SEC*1000); }
 function renderLobbyTeams(){ const ol=document.getElementById("lTeams"); ol.replaceChildren();
   for(let n=1;n<=TEAM_N;n++){ const li=el("li",tName(n)?"":"none"); li.append(el("b",null,String(n)), el("span",null,tName(n)||"이름 미정")); ol.append(li); } }
 let lobbyStarted=false;
-function startLobby(){ if(lobbyStarted) return; lobbyStarted=true; ["lv-mission.png","lv-vision.png"].concat(CORE.map(c=>c[1])).forEach(u=>{ const i=new Image(); i.src=u; }); showSlide(0);
+function startLobby(){ if(lobbyStarted) return; lobbyStarted=true; ["lv-mission.png","lv-vision.png"].concat(CORE.map(c=>c[1])).forEach(u=>{ const i=new Image(); i.src=u; }); showSlide(0); watchScore();
 
   document.addEventListener("keydown",e=>{ if(location.hash!=="#lobby") return;
-    if(e.key==="ArrowRight"||e.key===" ") showSlide(slideI+1); else if(e.key==="ArrowLeft") showSlide(slideI-1);
+    if(e.key==="ArrowRight"||e.key===" ") showSlide(slideI+1); else if(e.key==="ArrowLeft") showSlide(slideI-1,-1);
      }); }
 
 // ===================== route =====================

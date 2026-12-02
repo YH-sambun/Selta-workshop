@@ -45,6 +45,15 @@ service cloud.firestore {
         && (!('resetAt' in request.resource.data) || request.resource.data.resetAt is int);
     }
 
+    // 종합 점수 수동 입력 (score.html)
+    match /selta_game/score {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['day','m','w15','updatedAt']);
+    }
+
     // 밸런스 게임 진행 상태 (balance.html#host)
     match /selta_bal/state {
       allow read: if request.auth != null

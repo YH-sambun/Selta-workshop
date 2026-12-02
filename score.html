@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>종합 점수 입력</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="score.js"></script>
+<style>
+:root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:24px 16px 60px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px} .mute{color:var(--mute);font-size:14px;line-height:1.6}
+.st{font-size:13px;color:var(--mute);margin:8px 0 16px} .st.ok{color:#17A66A} .st.bad{color:#D33}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:center;vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.g{text-align:left;min-width:170px} td.g b{display:block;font-size:16px} td.g small{color:var(--mute);font-size:12px}
+.tag{display:inline-block;font-size:11px;border-radius:99px;padding:2px 8px;margin-left:6px;background:var(--soft);color:var(--mute);vertical-align:middle}
+.tag.auto{background:#E8F0FF;color:var(--blue)} .tag.man{background:#FFF1EC;color:#C2410C}
+input{width:72px;font:inherit;font-size:16px;padding:8px;border:1.5px solid var(--line);border-radius:8px;text-align:center}
+input:focus{outline:none;border-color:var(--blue)}
+.p{display:block;font-size:12px;color:var(--blue);margin-top:4px;min-height:16px;font-weight:700}
+tr.sum td{font-weight:800;font-size:20px;background:var(--soft)} tr.place td{font-weight:800;color:var(--blue);font-size:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+button,a.btn{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--text);text-decoration:none}
+label{font-size:14px;display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body><div class="wrap">
+  <h1>종합 점수 입력</h1>
+  <p class="mute">게임마다 팀별 원점수를 입력하면 1~6위로 바꿔 10·8·6·4·3·2점을 줘요(동점은 같은 점수). <b>밸런스 게임과 셀타 해독은 자동</b>으로 들어오고, 칸에 숫자를 직접 넣으면 자동 값 대신 그 숫자를 써요. 입력은 바로 저장되고 화면보호기(#lobby)의 종합 순위에 반영돼요.</p>
+  <div class="st" id="st">연결 중…</div>
+  <div class="tw"><table><thead><tr id="hd"><th>게임</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="bar">
+    <label><input type="checkbox" id="w15" style="width:auto"> 셀타 해독 1.5배</label>
+    <a class="btn" href="index.html#lobby" target="_blank">화면보호기 열기</a>
+    <button id="reset">수동 점수 모두 지우기</button>
+  </div>
+</div>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const GAME_MIN = 15;
+const {GAMES, kstDay, seltaRaw, compute} = window.SCORE;
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let manual = {}, w15 = false, bal = null, rows = [], gStart = 0, gReset = 0, db = null;
+
+for(let t=1;t<=6;t++) $("hd").appendChild(el("th",null,t+"팀"));
+const inputs = {};
+GAMES.forEach(g => { const tr = el("tr"); const td = el("td","g"); const b = el("b",null,g.name); const tg = el("span","tag"+(g.auto?" auto":""), g.auto?"자동":"수동"); tg.id = "tag_"+g.k; b.appendChild(tg); td.append(b, el("small",null,g.hint)); tr.appendChild(td);
+  for(let t=1;t<=6;t++){ const c = el("td"), i = el("input"); i.type = "number"; i.inputMode = "decimal"; i.oninput = () => { (manual[g.k] = manual[g.k] || {})[t] = i.value; save(); render(); }; inputs[g.k+t] = i; c.append(i, el("span","p")); tr.appendChild(c); }
+  $("tb").appendChild(tr); });
+const sum = el("tr","sum"), plc = el("tr","place"); sum.appendChild(el("td","g","합계")); plc.appendChild(el("td","g","종합 순위"));
+for(let t=1;t<=6;t++){ sum.appendChild(el("td")); plc.appendChild(el("td")); } $("tb").append(sum, plc);
+$("w15").onchange = () => { w15 = $("w15").checked; save(); render(); };
+let arm = 0; $("reset").onclick = () => { if(Date.now()-arm > 4000){ arm = Date.now(); $("reset").textContent = "한 번 더 누르면 지워요"; setTimeout(() => $("reset").textContent = "수동 점수 모두 지우기", 4000); return; } arm = 0; manual = {}; save(); fill(); render(); };
+
+function autoData(){ return {balance: bal, selta: seltaRaw(rows, gStart, gReset, GAME_MIN)}; }
+function render(){
+  const r = compute(manual, autoData(), w15), a = autoData();
+  r.games.forEach((g,gi) => { const tag = $("tag_"+g.k); if(GAMES[gi].auto){ tag.textContent = g.src==="수동" ? "수동 덮어쓰기" : "자동"; tag.className = "tag "+(g.src==="수동"?"man":"auto"); }
+    for(let t=1;t<=6;t++){ const i = inputs[g.k+t];
+      if(GAMES[gi].auto){ const av = g.k==="balance" ? (a.balance ? a.balance[t] : "") : (a.selta ? a.selta.label[t]||"0줄" : ""); i.placeholder = av===undefined||av===null ? "" : String(av); }
+      i.nextSibling.textContent = g.done ? g.rank[t]+"위 · "+g.pts[t]+"점" : ""; } });
+  for(let t=1;t<=6;t++){ sum.children[t].textContent = r.total[t]; plc.children[t].textContent = r.place[t]+"위"; }
+}
+function fill(){ GAMES.forEach(g => { for(let t=1;t<=6;t++){ const i = inputs[g.k+t]; if(document.activeElement!==i) i.value = (manual[g.k]||{})[t] ?? ""; } }); $("w15").checked = w15; }
+let saveT = null;
+function save(){ clearTimeout(saveT); saveT = setTimeout(async () => { if(!db) return; try{ await db.collection("selta_game").doc("score").set({day: kstDay(), m: manual, w15, updatedAt: Date.now()}); $("st").textContent = "저장됨 · "+new Date().toLocaleTimeString("ko-KR"); $("st").className = "st ok"; }catch(e){ console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; } }, 500); }
+
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
+  db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ manual = x.m || {}; w15 = !!x.w15; } else { manual = {}; w15 = false; } fill(); render(); }, e => { $("st").textContent = "점수 읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
+  db.collection("selta_bal").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; bal = (x.day===kstDay() && x.scores && Object.keys(x.scores).length) ? x.scores : null; render(); }, e => console.warn(e));
+  db.collection("selta_game").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; gStart = Number(x.startedAt)||0; if(gStart && gStart < SCORE.dayStart()) gStart = 0; gReset = Number(x.resetAt)||0; render(); }, e => console.warn(e));
+  db.collection("selta_teams").onSnapshot(s => { rows = s.docs.map(d => d.data()); render(); }, e => console.warn(e));
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; render(); } })();
+render();
+</script>
+</body>
+</html>
