@@ -158,6 +158,8 @@ button{font:inherit;cursor:pointer}
 #vLobby{--lb:#3D74F2;--ln:#111827;--lg:#6B7280;position:fixed;inset:0;z-index:5;background:#fff;color:var(--ln);font-family:"Noto Sans KR",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;overflow:hidden}
 .lstage{position:relative;display:flex;align-items:center;justify-content:center;padding:6vh 6vw}
 .lslide{width:100%;max-width:1400px}
+.lhead{position:absolute;top:4.5vh;left:0;right:0;text-align:center;font:700 clamp(20px,3.2vh,40px) "Noto Sans KR",sans-serif;color:var(--ln);letter-spacing:.02em}
+.lhead span{color:var(--lb)}
 .lslide{display:grid}
 .lslide>div{grid-area:1/1;align-self:center}
 .lin{animation:lin 1.1s ease-out .7s both}.lout{animation:lout .7s ease-in both;pointer-events:none}
@@ -322,7 +324,7 @@ td.name{font-weight:900}
 
 <div id="vLobby" hidden>
   <button id="nameWipe" class="wipe" type="button">팀 이름 초기화</button>
-  <div class="lstage"><div class="lslide" id="lMain"></div><div class="ldots" id="lDots"></div></div>
+  <div class="lstage"><div class="lhead"><span>2026</span> SeltaSquare 워크샵</div><div class="lslide" id="lMain"></div><div class="ldots" id="lDots"></div></div>
   <aside class="lside">
     <div class="lqr"><div class="llabel">TEAM NAME</div><div id="qr2"></div><b>QR 찍고<br>팀이름 등록 부탁드려요</b></div>
     <div class="lteams"><div class="llabel">TEAMS</div><ol id="lTeams"></ol></div>
