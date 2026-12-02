@@ -621,6 +621,14 @@ let gameWatching=false;
 async function watchGame(){ if(gameWatching) return; gameWatching=true; const fb=await getFb();
   if(!fb){ gameFail=true; setGameStart(local.get("selta-start")||0); return; }
   fb.db.collection("selta_game").doc("state").onSnapshot(d=>{ const x=d.exists? d.data()||{} : {}; setGameStart(x.startedAt||0, x.resetAt||0); }, e=>{ console.warn(e); gameFail=true; setGameStart(local.get("selta-start")||0); }); }
+// 폰이 잠금·백그라운드에서 돌아오면 Firestore 재연결이 최대 1분까지 늦어질 수 있어 즉시 재연결 + 서버에서 직접 읽기
+function pullGame(){ getFb().then(fb=>{ if(!fb) return; fb.db.collection("selta_game").doc("state").get({source:"server"}).then(d=>{ const x=d.exists? d.data()||{} : {}; if((Number(x.startedAt)||0)!==gameStart || (Number(x.resetAt)||0)!==gameReset) setGameStart(x.startedAt||0, x.resetAt||0); }).catch(()=>{}); }); }
+let lastKick=0;
+function kickNet(){ if(Date.now()-lastKick<3000) return; lastKick=Date.now(); getFb().then(fb=>{ if(!fb) return; fb.db.disableNetwork().then(()=>fb.db.enableNetwork()).catch(()=>{}); pullGame(); }); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) kickNet(); });
+window.addEventListener("online",kickNet); window.addEventListener("pageshow",kickNet);
+// 대기 화면에서는 6초마다 시작 여부를 서버에서 한 번 더 확인 (실시간 연결이 늦어도 6초 안에 열림)
+setInterval(()=>{ if(gameWatching && me && !gameStart && !document.hidden) pullGame(); },6000);
 async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
   if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v},{merge:true}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
