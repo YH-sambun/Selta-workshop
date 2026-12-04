@@ -152,7 +152,12 @@ const QUESTIONS = [  // [A, B, 질문 문구(생략하면 DEFAULT_Q)]
 const DEFAULT_Q = "더 좋은 것은?";
 const RULE = "더 좋은 것을 고르세요. 둘 다 싫으면 덜 싫은 것!";
 const imgSrc = (q,k) => "bal/q"+String(q+1).padStart(2,"0")+k.toLowerCase()+".jpg";
-function img(q,k,cls){ const i = document.createElement("img"); i.className = cls; i.alt = ""; i.src = imgSrc(q,k); i.onerror = () => i.remove(); return i; }
+// 그림은 한 번만 확인해서 있을 때만 넣는다 (없는 그림을 매번 넣었다 빼면 화면이 깜빡임)
+const imgOk = {};
+function img(q,k,cls){ const src = imgSrc(q,k);
+  if(!(src in imgOk)){ imgOk[src] = null; const t = new Image(); t.onload = () => { imgOk[src] = true; lastKey = ""; hKey = ""; }; t.onerror = () => { imgOk[src] = false; }; t.src = src; }
+  if(imgOk[src] !== true) return "";
+  const i = document.createElement("img"); i.className = cls; i.alt = ""; i.src = src; return i; }
 const VOTE_SEC = 15, GRACE_SEC = 3;            // 투표 15초 + 마감 여유 3초
 const PTS = [10, 5, 3];                        // 만장일치 / 1명 다름 / 2명 다름
 const PTS_MAJOR = 1;                           // 그 외 과반
@@ -255,7 +260,9 @@ function renderPhone(){
   if(!me || $("pPlay").classList.contains("hide")) return;
   const q = S.q, ph = S.phase, mine = myVotes[q];
   const left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
-  const key = [ph, q, mine, ph==="vote" ? left : "", JSON.stringify(S.res||""), JSON.stringify(S.scores)].join("|");
+  const cdTxt = left>0 ? left+"초 남음" : "곧 마감돼요";
+  const key = [ph, q, mine, ph==="vote" ? (left>0) : "", JSON.stringify(S.res||""), JSON.stringify(S.scores)].join("|");
+  if(key === lastKey){ const cd = document.getElementById("pCd"); if(cd && ph==="vote") cd.textContent = cdTxt; return; }
   if(key === lastKey) return; lastKey = key;
   const c = $("pCard"); c.innerHTML = "";
   if(ph === "wait" || q < 0){ c.append(el("div","eb","대기 중"), el("div","q","곧 시작해요"), el("div","mute","진행자가 문제를 열면 이 화면에 바로 나와요.")); return; }
@@ -267,7 +274,7 @@ function renderPhone(){
     b.onclick = () => { if(S.phase!=="vote") return; myVotes[q] = k; local.set("bal-votes", myVotes); push(); lastKey=""; renderPhone(); }; opts.appendChild(b); });
   c.appendChild(opts);
   if(ph === "vote"){
-    c.append(el("div","done", mine ? "투표 완료 ✓ 마감 전까지 바꿀 수 있어요" : ""), el("div","cd", left>0 ? left+"초 남음" : "곧 마감돼요"));
+    c.append(el("div","done", mine ? "투표 완료 ✓ 마감 전까지 바꿀 수 있어요" : ""), (()=>{ const d = el("div","cd", cdTxt); d.id = "pCd"; return d; })());
   } else if(ph === "result" && S.res && S.res.q === q){
     const t = S.res.teams[me.team] || {a:0,b:0,pts:0,tag:""};
     c.append(el("div","done", "우리 팀 "+t.a+" : "+t.b+(t.tag?" · "+t.tag:"")+"  +"+t.pts+"점"), el("div","cd","전체 A "+S.res.A+"명 · B "+S.res.B+"명 · 누적 "+(S.scores[me.team]||0)+"점"));
@@ -323,7 +330,8 @@ function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const vs = curVotes(), q = S.q, left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
-  const key = [S.phase, q, vs.length, voted, S.phase==="vote"?left:"", JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
+  const key = [S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
+  if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b) b.textContent = left>0 ? left+"초" : "…"; if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; return; }
   if(key === hKey) return; hKey = key;
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
@@ -334,8 +342,7 @@ function renderHost(){
   const m = $("hMain"); m.innerHTML = "";
   if(S.phase==="wait" && q<0){
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍고 팀과 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
-    const bq = el("div","bigqr"); const qb = el("div"); qb.id="qrBig"; bq.appendChild(qb); w.appendChild(bq); m.appendChild(w);
-    if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400});
+    const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
     m.appendChild(el("div","status","접속 "+vs.length+"명"));
     return;
   }
@@ -354,7 +361,7 @@ function renderHost(){
     ho.appendChild(c); });
   m.appendChild(ho);
   if(S.phase==="vote"){
-    const s = el("div","status"); s.append(document.createTextNode(left>0 ? "남은 시간" : "마감 중")); s.appendChild(el("b",null, left>0 ? left+"초" : "…")); s.append(document.createTextNode("투표 "+voted+" / "+vs.length+"명")); m.appendChild(s);
+    const s = el("div","status"); s.append(document.createTextNode(left>0 ? "남은 시간" : "마감 중")); const cb = el("b",null, left>0 ? left+"초" : "…"); cb.id = "hCd"; s.appendChild(cb); const vt = el("span",null,"투표 "+voted+" / "+vs.length+"명"); vt.id = "hVoted"; s.append(vt); m.appendChild(s);
   } else if(res){
     const g = el("div","tgrid");
     for(let t=1;t<=6;t++){ const r = res.teams[t]; const c = el("div","tc"+(r.tag==="만장일치"?" u":"")); c.append(el("div","n",t+"팀"), el("div","s", r.a+" : "+r.b), el("div","p","+"+r.pts)); if(r.tag) c.appendChild(el("span","tag",r.tag)); g.appendChild(c); }
