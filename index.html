@@ -242,6 +242,18 @@ td.name{font-weight:900}
 .compass .ring{position:absolute;inset:4%;border:1.5px solid var(--copper);border-radius:50%}
 .compass .ring2{position:absolute;inset:24%;border:1px dashed var(--copper-dim);border-radius:50%}
 .compass .ic{position:absolute;width:22%;aspect-ratio:1;color:var(--copper);transform:translate(-50%,-50%);background:var(--stone)}
+/* 인쇄용 흰 배경 힌트판 (#hintw = A3 한 장, #hintw2 = A4 두 장) */
+body.light{--bg:#fff;--stone:#fff;--copper:#9A4C18;--copper-dim:#D2B49C;--text:#222;--ink:#9A4C18;color-scheme:light;background:#fff}
+body.light .hp{background:#fff!important;background-image:none!important;border:1.2px solid #9A4C18!important;border-radius:6px}
+body.light .hp img{box-shadow:none}
+body.light .hp .tx{border-top-color:#C9A68A}
+body.light .hp .tl .rw{color:#5A2A0A!important}
+body.light .hp .no{color:#9A4C18!important;font-size:13px}
+body.light .hp .rune{filter:none}
+body.light .compass .ic{background:#fff}
+body.light.a4 .hgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body.light.a4 #hgrid{break-after:page;margin-bottom:12px}
+@media print{ body.light{padding:0} body.light #vHint{padding:0;max-width:none!important} body.light .hgrid{gap:3mm} body.light .hp{break-inside:avoid} }
 </style>
 
 <!-- ===== phone ===== -->
@@ -702,10 +714,12 @@ function coreWrap(t){ const w=el("div","coreblock"), ls=el("div","corelines"), c
 function startHint(){
   const g=document.getElementById("hgrid"); if(g.childElementCount) return;
   const panel=(p,i)=>{ const f=el("div","frame hp"); f.append(el("span","no",String(i+1)));
-    const im=el("img"); im.src=p.img; im.alt=""; f.append(im); if(p.d) f.append(el("div","pd",p.d));
+    const im=el("img"); im.src=(document.body.classList.contains("light")?"pr/":"")+p.img; im.alt=""; f.append(im); if(p.d) f.append(el("div","pd",p.d));
     const tx=el("div","tx"); const tl=el("div","tl"); p.ws.forEach(id=>tl.append(rw(id))); tx.append(tl); f.append(tx); return f; };
-  PANELS.forEach((p,i)=>g.append(panel(p,i)));
-  const c=el("div","frame hp center"); c.append(compass()); g.append(c);
+  const a4=document.body.classList.contains("a4"); let g2=null;
+  if(a4){ g2=el("div","hgrid"); g2.id="hgrid2"; g.after(g2); }   // A4 두 장: 앞 14칸 / 뒤 14칸
+  PANELS.forEach((p,i)=>(a4&&i>=14?g2:g).append(panel(p,i)));
+  const c=el("div","frame hp center"); c.append(compass()); (a4?g2:g).append(c);
 
 }
 
@@ -758,7 +772,8 @@ function startName(){
   document.getElementById("joinTitle").textContent="팀 이름 등록"; document.getElementById("joinBtn").textContent="등록하기";
   pickedTeam=0; document.getElementById("nameBox").hidden=true; renderPick(); }
 document.getElementById("renameBtn").onclick=startName;
-function route(){ const h=location.hash.replace("#","");
+function route(){ let h=location.hash.replace("#","");
+  const light=h==="hintw"||h==="hintw2"; document.body.classList.toggle("light",light); document.body.classList.toggle("a4",h==="hintw2"); document.documentElement.style.background=light?"#fff":""; document.documentElement.style.colorScheme=light?"light":""; if(light) h="hint";
   document.getElementById("vTeam").hidden = h==="board"||h==="hint"||h==="lobby";
   document.getElementById("vLobby").hidden = h!=="lobby";
   document.getElementById("vBoard").hidden = h!=="board";
