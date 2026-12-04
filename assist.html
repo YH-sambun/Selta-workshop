@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>보조 진행</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="quiz-data.js"></script>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A;--gold:#FFF4C2}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.hide{display:none!important}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 12px 0;max-width:1100px;margin:0 auto}
+.tabs button{font:inherit;font-size:15px;font-weight:700;border:0;background:none;padding:10px 14px;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tabs .st{margin-left:auto;align-self:center;font-size:12px;color:var(--mute)} .tabs .st.ok{color:var(--ok)} .tabs .st.bad{color:#D33}
+.pane{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+iframe{width:100%;height:calc(100vh - 60px);border:0;display:block}
+.now{background:var(--soft);border-radius:16px;padding:14px 16px}
+.now .where{font-size:13px;color:var(--blue);font-weight:700}
+.now h2{font-size:24px;margin:4px 0 6px}
+.now .sub{font-size:14px;color:var(--mute)}
+.now .emo{font-size:40px;margin:4px 0}
+.now .hint{font-size:14px;line-height:1.5;margin-top:6px;padding:6px 10px;background:#fff;border-radius:10px}
+.now .hint.off{color:var(--mute);opacity:.6}
+.now .pts{display:inline-block;background:var(--gold);color:#8A5A00;font-weight:800;border-radius:99px;padding:2px 10px;font-size:13px;margin-left:6px}
+.ctl{display:flex;gap:8px;margin:12px 0}
+.ctl button{flex:1;font:inherit;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;cursor:pointer}
+.ctl button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctl button:disabled{opacity:.35}
+h3{font-size:14px;color:var(--mute);margin:16px 0 8px}
+.teams{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.teams button{font:inherit;font-size:17px;font-weight:800;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 0;cursor:pointer}
+.teams button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.teams button:disabled{opacity:.3}
+.pp{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.pp button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;cursor:pointer}
+.pp button.on{background:var(--gold);border-color:#E8C55A;color:#8A5A00;font-weight:800}
+.pp .clr{margin-left:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.l{text-align:left}
+tr.cur td{background:var(--blue2)}
+tr.tot td{font-weight:800;font-size:16px;background:var(--soft)}
+td .mk{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:1px 7px;font-weight:700}
+.sync{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+.sync a{color:var(--blue)}
+@media (max-width:560px){ .teams{grid-template-columns:repeat(3,1fr)} .tabs button{padding:10px 8px;font-size:14px} }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="on" data-p="pQuiz">퀴즈 진행</button>
+  <button data-p="pScore">점수 입력</button>
+  <button data-p="pTeam">팀 명단</button>
+  <span class="st" id="st">연결 중…</span>
+</div>
+<div id="pQuiz" class="pane">
+  <div class="now" id="now"></div>
+  <div class="ctl">
+    <button id="bPrev">◀ 이전</button>
+    <button id="bAns">정답 공개</button>
+    <button class="pri" id="bNext">다음 ▶</button>
+  </div>
+  <div id="markBox">
+    <h3>맞힌 팀 (다시 누르면 취소)</h3>
+    <div class="teams" id="teams"></div>
+    <div class="pp" id="pp"></div>
+  </div>
+  <h3>퀴즈 집계</h3>
+  <div style="overflow-x:auto"><table id="tally"></table></div>
+  <div class="sync"><label><input type="checkbox" id="auto" checked> 점수표 '퀴즈' 줄에 자동 반영</label> <span id="syncSt"></span></div>
+  <div class="sync">TV 화면: <a href="quiz.html" target="_blank">퀴즈 quiz.html</a> · 여기서 넘기면 TV도 같이 넘어가요. · <a href="draw.html" target="_blank">이어 그리기 제시어 draw.html</a></div>
+</div>
+<div id="pScore" class="hide"><iframe data-src="score.html" title="점수 입력"></iframe></div>
+<div id="pTeam" class="hide"><iframe data-src="team.html" title="팀 명단"></iframe></div>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const {SONGS, MOVIES, steps, SONG_PTS, keyOf, totals, DOC} = window.QUIZ;
+const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let db = null, cur = 0, marks = {}, pickP = null;
+
+// 탭 (점수 입력·팀 명단은 처음 열 때 불러옴)
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x===b));
+  ["pQuiz","pScore","pTeam"].forEach(id => $(id).classList.toggle("hide", id!==b.dataset.p));
+  const f = $(b.dataset.p).querySelector("iframe"); if(f && !f.src) f.src = f.dataset.src; });
+
+for(let t=1;t<=6;t++){ const b = el("button",null,t+"팀"); b.onclick = () => mark(t); $("teams").appendChild(b); }
+
+const qOf = st => st.k==="song" ? SONGS[st.i] : st.k==="movie" ? MOVIES[st.i] : null;
+const stagePts = st => st.k==="song" ? SONG_PTS : st.k==="movie" ? (st.h<3 ? 3-st.h : 1) : 0;
+
+function render(){
+  const st = steps[cur], q = qOf(st), now = $("now"); now.textContent = "";
+  if(st.k==="cover"){ now.append(el("div","where",(cur+1)+"/"+steps.length), el("h2",null, st.part==="song"?"🎵 노래 퀴즈 시작 화면":st.part==="movie"?"🎬 이모지 영화 퀴즈 시작 화면":"퀴즈 끝"));
+    now.append(el("div","sub", st.part==="end" ? "점수는 아래 집계를 확인하세요." : "다음을 누르면 1번 문제가 나와요.")); }
+  else if(st.k==="song"){ now.append(el("div","where","노래 "+(st.i+1)+"/"+SONGS.length+(st.ans?" · TV에 정답 공개 중":" · TV에 그림 표시 중")+"  ("+(cur+1)+"/"+steps.length+")"));
+    const h = el("h2",null,"정답: "+q.title); h.appendChild(el("span","pts","맞히면 "+SONG_PTS+"점")); now.append(h, el("div","sub",q.sub)); }
+  else { now.append(el("div","where","영화 "+(st.i+1)+"/"+MOVIES.length+" · TV: "+["메인 이모지","힌트 1까지","힌트 2까지","정답 공개"][st.h]+"  ("+(cur+1)+"/"+steps.length+")"));
+    const h = el("h2",null,"정답: "+q.title); if(st.h<3) h.appendChild(el("span","pts","지금 맞히면 "+(3-st.h)+"점")); now.append(h);
+    if(q.sub) now.append(el("div","sub",q.sub)); now.append(el("div","emo",q.emo));
+    now.append(el("div","hint"+(st.h>=1?"":" off"),"힌트 1 "+(st.h>=1?"(공개됨)":"(아직)")+" · "+q.h1), el("div","hint"+(st.h>=2?"":" off"),"힌트 2 "+(st.h>=2?"(공개됨)":"(아직)")+" · "+q.h2)); }
+  $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;
+  $("bAns").disabled = !((st.k==="song" && !st.ans) || (st.k==="movie" && st.h<3));
+  $("bNext").textContent = st.k==="movie" && st.h<2 ? "힌트 "+(st.h+1)+" ▶" : "다음 ▶";
+  // 맞힌 팀
+  const k = keyOf(st), mk = k ? marks[k] : null;
+  $("markBox").classList.toggle("hide", !k);
+  [...$("teams").children].forEach((b,i) => b.classList.toggle("on", !!mk && mk.t===i+1));
+  const pp = $("pp"); pp.textContent = "";
+  if(k){ if(st.k==="movie"){ pp.append("점수 "); const sel = mk ? mk.p : (pickP ?? stagePts(st));
+      [3,2,1].forEach(v => { const b = el("button", v===sel?"on":null, v+"점"); b.onclick = () => { pickP = v; if(mk) save(k, {t: mk.t, p: v}); else render(); }; pp.appendChild(b); }); }
+    else pp.append("노래는 1곡당 "+SONG_PTS+"점");
+    const c = el("button","clr","아무도 못 맞힘"); c.onclick = () => save(k, null); pp.appendChild(c); }
+  renderTally();
+}
+function renderTally(){
+  const tb = $("tally"); tb.textContent = ""; const hr = el("tr"); hr.append(el("th",null,"문제"), el("th",null,"정답")); for(let t=1;t<=6;t++) hr.append(el("th",null,t+"팀")); tb.appendChild(hr);
+  const curKey = keyOf(steps[cur]);
+  const row = (k, label, ans) => { const tr = el("tr", k===curKey?"cur":null); tr.append(el("td","l",label), el("td","l",ans)); const mk = marks[k];
+    for(let t=1;t<=6;t++){ const td = el("td"); if(mk && mk.t===t) td.appendChild(el("span","mk","+"+mk.p)); tr.appendChild(td); } tb.appendChild(tr); };
+  SONGS.forEach((s,i) => row("s"+i, "노래 "+(i+1), s.title)); MOVIES.forEach((m,i) => row("m"+i, "영화 "+(i+1), m.title));
+  const tot = totals(marks), tr = el("tr","tot"); tr.append(el("td","l","합계"), el("td")); for(let t=1;t<=6;t++) tr.append(el("td",null,tot[t])); tb.appendChild(tr);
+}
+
+const ref = () => db.collection(DOC[0]).doc(DOC[1]);
+function setStep(n){ cur = Math.max(0, Math.min(steps.length-1, n)); pickP = null; render(); if(db) ref().set({day: kstDay(), step: cur, updatedAt: Date.now()}, {merge: true}).catch(err); }
+function mark(t){ const st = steps[cur], k = keyOf(st); if(!k) return; const mk = marks[k];
+  if(mk && mk.t===t) return save(k, null);
+  save(k, {t, p: st.k==="song" ? SONG_PTS : (mk ? mk.p : (pickP ?? stagePts(st)))}); }
+async function save(k, v){
+  if(v) marks[k] = v; else delete marks[k]; pickP = null; render();
+  if(!db) return;
+  try{ const d = await ref().get(); const x = d.exists ? d.data() : {};
+    const base = x.day===kstDay() ? (x.marks||{}) : {}; if(v) base[k] = v; else delete base[k];
+    await ref().set({day: kstDay(), marks: base, updatedAt: Date.now()}, {merge: true}); syncScore(); }catch(e){ err(e); }
+}
+// 점수표(selta_game/score)의 '퀴즈' 줄에 팀별 합계를 넣는다. 다른 게임 칸은 건드리지 않는다.
+async function syncScore(){
+  if(!db || !$("auto").checked) return;
+  const tot = totals(marks), any = Object.keys(marks).length, sref = db.collection("selta_game").doc("score");
+  try{ const d = await sref.get(); const x = d.exists ? d.data() : {};
+    const today = x.day===kstDay(), m = today ? (x.m||{}) : {};
+    if(any){ m.quiz = {}; for(let t=1;t<=6;t++) m.quiz[t] = String(tot[t]); } else delete m.quiz;
+    await sref.set({day: kstDay(), m, w15: today ? !!x.w15 : false, updatedAt: Date.now()});
+    $("syncSt").textContent = "반영됨 · "+new Date().toLocaleTimeString("ko-KR"); }
+  catch(e){ console.warn(e); $("syncSt").textContent = "점수표 반영 실패"; }
+}
+$("auto").onchange = syncScore;
+function err(e){ console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; }
+
+$("bPrev").onclick = () => setStep(cur-1);
+$("bNext").onclick = () => setStep(cur+1);
+$("bAns").onclick = () => { const st = steps[cur]; for(let j=cur+1;j<steps.length;j++){ const x = steps[j]; if(x.k!==st.k || x.i!==st.i) break; if(x.ans || x.h===3) return setStep(j); } };
+render();
+
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
+  $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
+  ref().onSnapshot(d => { const x = d.exists ? d.data() : {};
+    if(x.day !== kstDay()){ marks = {}; render(); return; }
+    marks = x.marks || {}; const n = Number(x.step); if(Number.isInteger(n) && n>=0 && n<steps.length && n!==cur){ cur = n; pickP = null; } render(); }, err);
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
+</script>
+</body>
+</html>

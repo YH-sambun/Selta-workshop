@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퀴즈 출제</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="quiz-data.js"></script>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#F5B400}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow:hidden}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.hide{display:none!important}
+/* 표지 */
+.cover{text-align:center}
+.cover .eb{color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:1.6vw}
+.cover h1{font-size:7vw;margin:1.2vw 0 1vw}
+.cover p{font-size:2vw;color:var(--mute);margin:.4vw 0}
+.cover p b{color:var(--text)}
+/* 노래 */
+.song{position:absolute;inset:0;background:#fff}
+.song img{width:100%;height:100%;object-fit:contain;display:block}
+.badge{position:absolute;top:1.6vw;left:1.8vw;background:var(--blue);color:#fff;font-weight:800;font-size:1.6vw;border-radius:99px;padding:.4vw 1.2vw;z-index:3}
+.ans{position:absolute;left:50%;bottom:6vw;transform:translateX(-50%);background:rgba(26,34,51,.92);color:#fff;border-radius:1.4vw;padding:1.4vw 3vw;text-align:center;z-index:4;box-shadow:0 1vw 3vw rgba(0,0,0,.3);animation:pop .35s ease-out}
+.ans b{display:block;font-size:4.4vw;line-height:1.2}
+.ans small{display:block;font-size:1.7vw;color:#C9D3E6;margin-top:.4vw}
+.ans .who{margin-top:.8vw;font-size:2.2vw;font-weight:800;color:#FFD34D}
+@keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+/* 이모지 영화 */
+.movie{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vw 6vw 8vw}
+.movie .emo{font-size:13vw;line-height:1.15;letter-spacing:.06em;text-align:center}
+.pts{position:absolute;top:1.6vw;right:1.8vw;background:#FFF4C2;color:#8A5A00;font-weight:800;font-size:1.8vw;border-radius:99px;padding:.4vw 1.3vw}
+.hints{margin-top:2.4vw;display:flex;flex-direction:column;gap:1vw;width:min(84vw,1500px)}
+.hint{background:var(--soft);border-radius:1.2vw;padding:1.1vw 1.8vw;font-size:2.4vw;line-height:1.45;display:flex;gap:1.2vw;align-items:baseline;animation:fade .35s ease-out}
+.hint i{font-style:normal;flex-shrink:0;color:var(--blue);font-weight:800;font-size:1.6vw}
+@keyframes fade{from{opacity:0;transform:translateY(.6vw)}to{opacity:1;transform:none}}
+.movie .ans{bottom:3vw}
+/* 진행자 조작 */
+.ctl{position:fixed;left:50%;bottom:1vw;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:14px;padding:6px 8px;z-index:9;opacity:.15;transition:opacity .25s}
+.ctl:hover{opacity:1}
+.ctl button{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}
+.ctl button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctl .where{font-size:13px;color:var(--mute);padding:0 6px;white-space:nowrap}
+.help{position:fixed;right:1vw;bottom:1vw;font-size:12px;color:#AAB3C2;z-index:8}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="ctl">
+  <button id="bPrev">◀ 이전</button>
+  <span class="where" id="where"></span>
+  <button id="bAns">정답 보기</button>
+  <button class="pri" id="bNext">다음 ▶</button>
+  <button id="bFull">전체 화면</button>
+</div>
+<div class="help">→·Space 다음 · ← 이전 · A 정답 · F 전체 화면</div>
+<script>
+const {SONGS, MOVIES, steps, keyOf, DOC} = window.QUIZ;
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+let db = null, marks = {};
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let cur = 0;
+try{ const v = Number(sessionStorage.getItem("quiz-step")); if(v>0 && v<steps.length) cur = v; }catch(e){}
+// 그림 미리 불러오기(넘길 때 깜빡이지 않게)
+window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; });
+
+function render(){
+  const st = steps[cur], g = $("stage"); g.textContent = "";
+  try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
+  if(st.k==="cover"){
+    const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));
+    if(st.part==="song"){ c.appendChild(el("h1",null,"🎵 AI 그림 노래 제목 맞히기"));
+      const p1 = el("p"); p1.append("AI 4개가 노래 가사로 그린 그림을 보고 ", el("b",null,"노래 제목"), "을 맞혀 주세요"); c.appendChild(p1);
+      c.appendChild(el("p",null,"정답을 알면 손 들고 발표 · 1곡당 2점 · 모두 "+SONGS.length+"곡")); }
+    else if(st.part==="movie"){ c.appendChild(el("h1",null,"🎬 이모지 영화 제목 맞히기"));
+      const p1 = el("p"); p1.append("이모지를 보고 ", el("b",null,"영화 제목"), "을 맞혀 주세요"); c.appendChild(p1);
+      c.appendChild(el("p",null,"힌트 없이 3점 · 힌트 1 뒤 2점 · 힌트 2 뒤 1점 · 손 들고 발표")); }
+    else { c.appendChild(el("h1",null,"퀴즈 끝! 👏")); c.appendChild(el("p",null,"점수는 팀별로 합산해서 종합 순위에 반영돼요")); }
+    g.appendChild(c);
+  } else if(st.k==="song"){
+    const s = SONGS[st.i], w = el("div","song"); const im = el("img"); im.src = s.img; im.alt = "";
+    w.append(el("div","badge","노래 "+(st.i+1)+" / "+SONGS.length), im);
+    if(st.ans){ const a = el("div","ans"); a.append(el("b",null,s.title), el("small",null,s.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
+    g.appendChild(w);
+  } else {
+    const m = MOVIES[st.i], w = el("div","movie");
+    w.appendChild(el("div","badge","영화 "+(st.i+1)+" / "+MOVIES.length));
+    if(st.h<3) w.appendChild(el("div","pts","지금 맞히면 "+(3-st.h)+"점"));
+    w.appendChild(el("div","emo",m.emo));
+    const hs = el("div","hints");
+    if(st.h>=1){ const h = el("div","hint"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
+    if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2"), el("span",null,m.h2)); hs.appendChild(h); }
+    w.appendChild(hs);
+    if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
+    g.appendChild(w);
+  }
+  // 조작 바
+  const where = st.k==="cover" ? (st.part==="song"?"노래 시작":st.part==="movie"?"영화 시작":"끝")
+    : st.k==="song" ? "노래 "+(st.i+1)+(st.ans?" · 정답":"")
+    : "영화 "+(st.i+1)+" · "+["메인","힌트 1","힌트 2","정답"][st.h];
+  $("where").textContent = where+"  ("+(cur+1)+"/"+steps.length+")";
+  const canAns = (st.k==="song" && !st.ans) || (st.k==="movie" && st.h<3);
+  $("bAns").disabled = !canAns; $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;
+  $("bNext").textContent = st.k==="movie" && st.h<2 ? "힌트 "+(st.h+1)+" ▶" : "다음 ▶";
+}
+// 보조 진행 화면(assist.html)과 단계 공유: 여기서 넘기면 저장, 저쪽에서 넘기면 따라감
+function push(){ if(db) db.collection(DOC[0]).doc(DOC[1]).set({day: kstDay(), step: cur, updatedAt: Date.now()}, {merge: true}).catch(e => console.warn(e)); }
+const go = d => { cur = Math.max(0, Math.min(steps.length-1, cur+d)); render(); push(); };
+// 정답 바로 보기: 같은 문제의 정답 단계로 이동
+function toAns(){ const st = steps[cur]; for(let j=cur+1;j<steps.length;j++){ const x = steps[j]; if(x.k!==st.k || x.i!==st.i) break; if(x.ans || x.h===3){ cur = j; render(); push(); return; } } }
+$("bNext").onclick = () => go(1); $("bPrev").onclick = () => go(-1); $("bAns").onclick = toAns;
+const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+$("bFull").onclick = full;
+document.addEventListener("keydown", e => {
+  if(e.key==="ArrowRight" || e.key===" " || e.key==="PageDown" || e.key==="Enter"){ e.preventDefault(); go(1); }
+  else if(e.key==="ArrowLeft" || e.key==="PageUp" || e.key==="Backspace"){ e.preventDefault(); go(-1); }
+  else if(e.key==="a" || e.key==="A"){ toAns(); }
+  else if(e.key==="f" || e.key==="F"){ full(); }
+  else if(e.key==="Home"){ cur = 0; render(); push(); }
+});
+render();
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
+  db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) { marks = {}; render(); return; }
+    marks = x.marks || {}; const n = Number(x.step); if(Number.isInteger(n) && n>=0 && n<steps.length) cur = n; render(); }, e => console.warn(e));
+}catch(e){ console.warn(e); } })();
+</script>
+</body>
+</html>

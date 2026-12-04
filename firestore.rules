@@ -38,6 +38,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['day','m','w15','updatedAt']);
     }
 
+    // 퀴즈 출제 화면(quiz.html)과 보조 진행 화면(assist.html)이 공유하는 단계·맞힌 팀
+    match /selta_game/quiz {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['day','step','marks','updatedAt']);
+    }
+
     // 밸런스 게임 진행 상태 (balance.html#host)
     match /selta_bal/state {
       allow read: if request.auth != null
