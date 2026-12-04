@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="people.js"></script>
 <style>
 :root{--bg:#fff;--soft:#F3F6FB;--line:#E1E7F0;--text:#1A2233;--mute:#6B7689;--blue:#1E5BD8;--blue2:#E8F0FF;--a:#1E5BD8;--b:#F0643C;--ok:#17A66A}
 *{box-sizing:border-box}
@@ -235,10 +236,13 @@ function startPhone(){
   for(let t=1;t<=6;t++){ const b = el("button", null, t+"팀"); b.onclick = () => { pickT=t; [...tb.children].forEach((x,i)=>x.classList.toggle("on", i+1===t)); chk(); }; tb.appendChild(b); }
   const chk = () => $("pGo").disabled = !(pickT && $("pName").value.trim());
   $("pName").oninput = chk;
-  const joinAs = async (team, name) => {
+  const joinAs = async (team, name, fromProfile) => {
     const fb = await getFb();
     me = {id: fb ? fb.uid : "local", team, name: String(name).slice(0,12), day: kstDay(), round: S.resetAt};
-    local.set("bal-me", me); local.set("selta-profile", {team, name: me.name, day: kstDay()}); myVotes = {}; local.set("bal-votes", {}); push(); showPlay();
+    const pf0 = local.get("selta-profile"), srv = !!(fromProfile && pf0 && pf0.srv);
+    local.set("bal-me", me); local.set("selta-profile", {team, name: me.name, day: kstDay(), srv}); myVotes = {}; local.set("bal-votes", {}); push(); showPlay();
+    // 착석 명단(팀 안 번호)에도 반영. me.html 에서 이미 서버에 올린 등록은 다시 쓰지 않는다(진행자가 지운 중복이 되살아나지 않게).
+    if(fb && window.PEOPLE && !srv) PEOPLE.upsert(fb.db, fb.uid, team, me.name).then(() => local.set("selta-profile", {team, name: me.name, day: kstDay(), srv: true})).catch(e => console.warn(e));
   };
   $("pGo").onclick = () => joinAs(pickT, $("pName").value.trim());
   $("pRe").onclick = () => { $("pPlay").classList.add("hide"); $("pJoin").classList.remove("hide"); if(me){ $("pName").value = me.name; tb.children[me.team-1].click(); } };
@@ -249,7 +253,7 @@ function startPhone(){
   if(me && me.day !== kstDay()) me = null;
   const pf = local.get("selta-profile"); // 착석 때 me.html 에서 등록한 팀·이름
   if(me){ myVotes = local.get("bal-votes") || {}; showPlay(); }
-  else if(pf && pf.day === kstDay() && pf.team && pf.name) joinAs(pf.team, pf.name);
+  else if(pf && pf.day === kstDay() && pf.team && pf.name) joinAs(pf.team, pf.name, true);
   watchState(); setInterval(renderPhone, 500);
   // 대기·결과 화면에서는 8초마다 서버에서 다음 단계 여부를 직접 확인
   // 실시간 연결이 멈춰도 다음 단계로 넘어가도록 서버에서 직접 확인한다.

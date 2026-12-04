@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>팀 명단</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="people.js"></script>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--warn:#C2410C;--warn2:#FFF1EC}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding:24px 16px 60px}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px} .mute{color:var(--mute);font-size:14px;line-height:1.6}
+.st{font-size:13px;color:var(--mute);margin:8px 0 14px} .st.ok{color:#17A66A} .st.bad{color:#D33}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.bar label{font-size:14px;display:flex;gap:6px;align-items:center}
+select,button,a.btn{font:inherit;font-size:14px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;color:var(--text);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;break-inside:avoid}
+.card h2{font-size:20px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.card h2 small{font-size:13px;color:var(--mute);font-weight:600}
+.card h3{font-size:13px;color:var(--mute);margin:14px 0 6px}
+ol.ppl{list-style:none;margin:0;padding:0;font-size:16px}
+ol.ppl li{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--soft)}
+ol.ppl b{display:inline-block;min-width:30px;color:var(--blue)}
+ol.ppl .nm{flex:1}
+ol.ppl .dup{font-size:11px;background:var(--warn2);color:var(--warn);border-radius:99px;padding:1px 8px}
+ol.ppl button{padding:2px 8px;font-size:12px;color:var(--mute)}
+ol.ppl button.arm{border-color:#D33;color:#D33}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid var(--line);padding:5px 6px;text-align:center}
+th{background:var(--soft);font-weight:600;color:var(--mute)}
+td.l{text-align:left}
+.bingo{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.bingo div{border:1px solid var(--line);border-radius:8px;padding:6px 4px;text-align:center;font-size:13px;min-height:44px}
+.bingo div i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+@media print{ .bar,.st,ol.ppl button{display:none} body{padding:0} .grid{grid-template-columns:1fr 1fr} }
+</style>
+</head>
+<body><div class="wrap">
+  <h1>팀 명단 · 팀 안 번호</h1>
+  <p class="mute">착석 때 이름 등록(me.html)한 순서대로 팀 안 번호가 매겨져요. 이름만 고치면 번호가 그대로고, 팀을 옮기면 남은 사람 번호가 당겨지고 옮긴 사람은 새 팀의 마지막 번호가 돼요. 같은 사람이 다른 브라우저로 또 등록하면 <span style="color:var(--warn)">이름 중복</span>으로 표시되니 늦게 등록된 쪽을 지워 주세요(두 번 눌러야 지워져요).</p>
+  <div class="st" id="st">연결 중…</div>
+  <div class="bar">
+    <label>이어 그리기 라운드 <select id="rounds"></select></label>
+    <button onclick="print()">인쇄</button>
+    <a class="btn" href="me.html" target="_blank">등록 화면 열기</a>
+    <a class="btn" href="score.html" target="_blank">점수 입력</a>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const {COL, numbered, drawPlan, bingoPlan, DRAW_ROUNDS} = window.PEOPLE;
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let teams = null, db = null, rounds = DRAW_ROUNDS, armed = {};
+for(let r=1;r<=8;r++){ const o = el("option",null,r+"라운드"); o.value = r; if(r===rounds) o.selected = true; $("rounds").appendChild(o); }
+$("rounds").onchange = () => { rounds = Number($("rounds").value); render(); };
+
+function render(){
+  const g = $("grid"); g.textContent = "";
+  if(!teams) return;
+  const names = {}; for(let t=1;t<=6;t++) teams[t].forEach(p => { const k = p.name.replace(/\s/g,""); names[k] = (names[k]||0)+1; });
+  for(let t=1;t<=6;t++){ const list = teams[t], n = list.length, card = el("div","card");
+    const h = el("h2",null,t+"팀"); h.appendChild(el("small",null,n+"명")); card.appendChild(h);
+    if(!n){ card.appendChild(el("div","empty","아직 등록한 사람이 없어요")); g.appendChild(card); continue; }
+    const ol = el("ol","ppl");
+    list.forEach(p => { const li = el("li"); li.appendChild(el("b",null,p.no+"번")); li.appendChild(el("span","nm",p.name));
+      if(names[p.name.replace(/\s/g,"")] > 1) li.appendChild(el("span","dup","이름 중복"));
+      const b = el("button", armed[p.id] ? "arm" : null, armed[p.id] ? "한 번 더" : "지우기");
+      b.onclick = () => { if(!armed[p.id]){ armed[p.id] = Date.now(); render(); setTimeout(() => { delete armed[p.id]; render(); }, 4000); return; }
+        delete armed[p.id]; db && db.collection(COL).doc(p.id).delete().catch(e => { console.warn(e); $("st").textContent = "지우기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; }); };
+      li.appendChild(b); ol.appendChild(li); });
+    card.appendChild(ol);
+    const nm = no => (list[no-1] ? no+" "+list[no-1].name : no+"");
+    card.appendChild(el("h3",null,"이어 그리기 (맞히는 사람 → 그리는 순서)"));
+    if(n < 2) card.appendChild(el("div","empty","2명 이상이어야 해요"));
+    else { const tb = el("table"), hr = el("tr"); ["라운드","맞히는 사람","그리는 순서(번호)"].forEach(x => hr.appendChild(el("th",null,x))); tb.appendChild(hr);
+      drawPlan(n, rounds).forEach(r => { const tr = el("tr"); tr.appendChild(el("td",null,r.round)); tr.appendChild(el("td",null,nm(r.guess))); tr.appendChild(el("td","l",r.order.join(" → "))); tb.appendChild(tr); });
+      card.appendChild(tb); }
+    card.appendChild(el("h3",null,"빙고 칸 담당 (왼쪽 위부터 1~9번 칸)"));
+    const bg = el("div","bingo"); bingoPlan(n).forEach((no,i) => { const c = el("div",null,nm(no)); c.prepend(el("i",null,(i+1)+"번 칸")); bg.appendChild(c); });
+    card.appendChild(bg);
+    g.appendChild(card); }
+}
+
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  db.collection(COL).onSnapshot(s => { teams = numbered(s.docs); let total = 0; for(let t=1;t<=6;t++) total += teams[t].length;
+    $("st").textContent = "실시간 연결됨 · 오늘 등록 "+total+"명"; $("st").className = "st ok"; render(); },
+    e => { console.warn(e); $("st").textContent = "명단 읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
+</script>
+</body>
+</html>

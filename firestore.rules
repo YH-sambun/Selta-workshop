@@ -60,5 +60,19 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 20;
     }
+
+    // 착석 이름 등록 명단 (me.html 본인 문서만 쓰기, 진행자 team.html 에서 중복 지우기)
+    match /selta_people/{uid} {
+      allow read, delete: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['team','name','day','teamAt','updatedAt'])
+        && request.resource.data.team is int
+        && request.resource.data.team >= 1 && request.resource.data.team <= 6
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 20;
+    }
   }
 }
