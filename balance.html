@@ -158,7 +158,7 @@ function img(q,k,cls){ const src = imgSrc(q,k);
   if(!(src in imgOk)){ imgOk[src] = null; const t = new Image(); t.onload = () => { imgOk[src] = true; lastKey = ""; hKey = ""; }; t.onerror = () => { imgOk[src] = false; }; t.src = src; }
   if(imgOk[src] !== true) return "";
   const i = document.createElement("img"); i.className = cls; i.alt = ""; i.src = src; return i; }
-const VOTE_SEC = 15, GRACE_SEC = 3;            // 투표 15초 + 마감 여유 3초
+const VOTE_SEC = 15, GRACE_SEC = 3;            // (사용 안 함) 투표는 진행자가 직접 마감
 const PTS = [10, 5, 3];                        // 만장일치 / 1명 다름 / 2명 다름
 const PTS_MAJOR = 1;                           // 그 외 과반
 const MIN_VOTERS = 2;                          // 팀에서 이 인원 이상 투표해야 점수·만장일치 인정 (1명 팀은 무조건 만장일치가 되므로)
@@ -252,7 +252,7 @@ function startPhone(){
   // 투표 중에는 4초마다(진행자가 일찍 마감할 수 있어서), 대기·결과 화면은 6초마다, 투표 시간이 끝났는데 아직 투표 화면이면 2초마다.
   let lastPull = 0;
   setInterval(() => { if(!me || document.hidden) return;
-    const voteOver = S.phase==="vote" && Date.now() > S.qAt + (VOTE_SEC+1)*1000;
+    const voteOver = false;
     const every = S.phase!=="vote" ? 6000 : voteOver ? 2000 : 4000;
     if(every && Date.now()-lastPull >= every){ lastPull = Date.now(); pullState(); } }, 1000);
 }
@@ -275,8 +275,8 @@ let lastKey = "";
 function renderPhone(){
   if(!me || $("pPlay").classList.contains("hide")) return;
   const q = S.q, ph = S.phase, mine = myVotes[q];
-  const left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
-  const cdTxt = left>0 ? left+"초 남음" : "곧 마감돼요";
+  const left = 1; // 카운트다운 없음: 진행자가 마감
+  const cdTxt = "진행자가 마감하면 결과가 나와요";
   const key = [ph, q, mine, ph==="vote" ? (left>0) : "", JSON.stringify(S.res||""), JSON.stringify(S.scores)].join("|");
   if(key === lastKey){ const cd = document.getElementById("pCd"); if(cd && ph==="vote") cd.textContent = cdTxt; return; }
   if(key === lastKey) return; lastKey = key;
@@ -342,17 +342,16 @@ function startHost(){
     fb.db.collection(VOTES).onSnapshot(s => { votes = s.docs.map(d => d.data()); renderHost(); }, e => console.warn(e)); });
   watchState();
   setInterval(() => { // 자동 마감 + 카운트다운
-    if(S.phase==="vote" && Date.now() > S.qAt + (VOTE_SEC+GRACE_SEC)*1000) closeVote();
     renderHost();
   }, 250);
 }
 let hKey = "";
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
-  const q = S.q, vs = liveVotes(S.q), left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
+  const q = S.q, vs = liveVotes(S.q), left = 1;
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
   const key = [S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
-  if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b) b.textContent = left>0 ? left+"초" : "…"; if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
+  if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b){ const all = vs.length>0 && voted>=vs.length; b.textContent = all ? "모두 완료 ✓" : "진행 중"; b.style.color = all ? "#17A66A" : ""; } if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
   if(key === hKey) return; hKey = key;
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
@@ -382,7 +381,7 @@ function renderHost(){
     ho.appendChild(c); });
   m.appendChild(ho);
   if(S.phase==="vote"){
-    const s = el("div","status"); s.append(document.createTextNode(left>0 ? "남은 시간" : "마감 중")); const cb = el("b",null, left>0 ? left+"초" : "…"); cb.id = "hCd"; s.appendChild(cb); const vt = el("span",null,"투표 "+voted+" / "+vs.length+"명"); vt.id = "hVoted"; s.append(vt); m.appendChild(s);
+    const s = el("div","status"); const all0 = vs.length>0 && voted>=vs.length; const cb = el("b",null, all0 ? "모두 완료 ✓" : "진행 중"); if(all0) cb.style.color = "#17A66A"; cb.id = "hCd"; s.appendChild(cb); const vt = el("span",null,"투표 "+voted+" / "+vs.length+"명"); vt.id = "hVoted"; s.append(vt); m.appendChild(s);
     const g = el("div","tgrid"); const tv = teamVoted(vs, q);
     for(let t=1;t<=6;t++){ const c = el("div","tc"); const n = el("div","s", tv[t].v+" / "+tv[t].m); n.id = "tv"+t; c.append(el("div","n",t+"팀"), n, el("div","mute","명 투표")); g.appendChild(c); }
     m.appendChild(g);
