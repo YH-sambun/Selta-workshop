@@ -211,7 +211,7 @@ function scoreQuestion(q, votes){
   const members = {}, cnt = {};
   for(let t=1;t<=6;t++){ members[t]=0; cnt[t]={A:0,B:0}; }
   let A=0, B=0;
-  votes.forEach(p => { if(!members.hasOwnProperty(p.team)) return; members[p.team]++; const c = p.v && p.v[q]; if(c==="A"||c==="B"){ cnt[p.team][c]++; c==="A"?A++:B++; } });
+  votes.forEach(p => { if(!members.hasOwnProperty(p.team)) return; const c = p.v && p.v[q]; if(!(c==="A"||c==="B") && !isActive(p)) return; members[p.team]++; if(c==="A"||c==="B"){ cnt[p.team][c]++; c==="A"?A++:B++; } });
   const teams = {};
   for(let t=1;t<=6;t++){
     const a=cnt[t].A, b=cnt[t].B, n=a+b, diff=Math.min(a,b); let pts=0, tag="";
@@ -255,11 +255,14 @@ function syncMark(){ const e = $("pSync"); if(e){ e.textContent = synced ? "✓ 
 async function push(){
   if(!me) return; if(writing){ again=true; return; } writing = true;
   const fb = await getFb(); let ok = false;
-  if(fb){ try{ await fb.db.collection(VOTES).doc(fb.uid).set({team: me.team, name: me.name, v: myVotes, round: S.resetAt, day: kstDay(), updatedAt: Date.now()}); ok = true; }catch(e){ console.warn(e); } }
+  if(fb){ try{ await fb.db.collection(VOTES).doc(fb.uid).set({team: me.team, name: me.name, v: myVotes, round: S.resetAt, day: kstDay(), updatedAt: (firebase.firestore && firebase.firestore.FieldValue) ? firebase.firestore.FieldValue.serverTimestamp() : Date.now()}); ok = true; }catch(e){ console.warn(e); } }
   synced = ok; syncMark();
   writing = false; if(again){ again=false; push(); }
 }
 setInterval(() => { if(me && !synced && !$("pPlay").classList.contains("hide")) push(); }, 5000);
+// 접속 신호: 화면을 보고 있는 동안 45초마다, 다시 켤 때 바로
+setInterval(() => { if(me && !document.hidden && !$("pPlay").classList.contains("hide")) push(); }, 45000);
+document.addEventListener("visibilitychange", () => { if(me && !document.hidden && !$("pPlay").classList.contains("hide")) push(); });
 let lastKey = "";
 function renderPhone(){
   if(!me || $("pPlay").classList.contains("hide")) return;
@@ -295,6 +298,11 @@ async function setState(patch){
   if(hostFb){ try{ await hostFb.db.collection(ST[0]).doc(ST[1]).set(next); }catch(e){ console.warn(e); } }
 }
 function curVotes(){ return votes.filter(p => p.day===kstDay() && (p.round||0)===S.resetAt); }
+// 지금 화면을 열어 둔 사람: 폰이 45초마다 신호를 보내고, 2분 넘게 신호가 없으면 접속자에서 뺀다 (이미 낸 표는 그대로 인정)
+const ACTIVE_MS = 120000;
+const tsOf = p => { const u = p.updatedAt; return u && u.toMillis ? u.toMillis() : Number(u)||0; };
+const isActive = p => Date.now() - tsOf(p) < ACTIVE_MS;
+function liveVotes(q){ return curVotes().filter(p => isActive(p) || (q>=0 && p.v && (p.v[q]==="A"||p.v[q]==="B"))); }
 function totals(){ // 결과 공개한 문제까지 누적
   const sc = {}; for(let t=1;t<=6;t++) sc[t]=0;
   const upto = S.phase==="result"||S.phase==="end"||S.phase==="awards" ? S.q : S.q-1;
@@ -333,7 +341,7 @@ function startHost(){
 let hKey = "";
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
-  const vs = curVotes(), q = S.q, left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
+  const q = S.q, vs = liveVotes(S.q), left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
   const key = [S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
   if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b) b.textContent = left>0 ? left+"초" : "…"; if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
