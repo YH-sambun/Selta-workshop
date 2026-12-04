@@ -106,7 +106,7 @@ function render(){
   else { now.append(el("div","where","영화 "+(st.i+1)+"/"+MOVIES.length+" · TV: "+["메인 이모지","힌트 1까지","힌트 2까지","정답 공개"][st.h]+"  ("+(cur+1)+"/"+steps.length+")"));
     const h = el("h2",null,"정답: "+q.title); if(st.h<3) h.appendChild(el("span","pts","지금 맞히면 "+(3-st.h)+"점")); now.append(h);
     if(q.sub) now.append(el("div","sub",q.sub)); now.append(el("div","emo",q.emo));
-    now.append(el("div","hint"+(st.h>=1?"":" off"),"힌트 1 "+(st.h>=1?"(공개됨)":"(아직)")+" · "+q.h1), el("div","hint"+(st.h>=2?"":" off"),"힌트 2 "+(st.h>=2?"(공개됨)":"(아직)")+" · "+q.h2)); }
+    now.append(el("div","hint"+(st.h>=1?"":" off"),"힌트 1 TV 그림 "+(st.h>=1?"(공개됨)":"(아직)")+" · "+q.h1), el("div","hint"+(st.h>=2?"":" off"),"힌트 2 사회자 멘트 "+(st.h>=2?"(지금 말하기)":"(아직)")+" · "+q.h2)); }
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;
   $("bAns").disabled = !((st.k==="song" && !st.ans) || (st.k==="movie" && st.h<3));
   $("bNext").textContent = st.k==="movie" && st.h<2 ? "힌트 "+(st.h+1)+" ▶" : "다음 ▶";

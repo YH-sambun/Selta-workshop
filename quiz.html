@@ -36,6 +36,11 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 .hints{margin-top:2.4vw;display:flex;flex-direction:column;gap:1vw;width:min(84vw,1500px)}
 .hint{background:var(--soft);border-radius:1.2vw;padding:1.1vw 1.8vw;font-size:2.4vw;line-height:1.45;display:flex;gap:1.2vw;align-items:baseline;animation:fade .35s ease-out}
 .hint i{font-style:normal;flex-shrink:0;color:var(--blue);font-weight:800;font-size:1.6vw}
+.hint.emo1{justify-content:center;align-items:center}
+.hint.emo1 span{font-size:6vw;line-height:1.2}
+.hint .say{color:var(--mute)}
+.hints{align-items:center}
+.hint{width:100%;justify-content:center}
 @keyframes fade{from{opacity:0;transform:translateY(.6vw)}to{opacity:1;transform:none}}
 .movie .ans{bottom:3vw}
 /* 진행자 조작 */
@@ -93,8 +98,8 @@ function render(){
     if(st.h<3) w.appendChild(el("div","pts","지금 맞히면 "+(3-st.h)+"점"));
     w.appendChild(el("div","emo",m.emo));
     const hs = el("div","hints");
-    if(st.h>=1){ const h = el("div","hint"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
-    if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2"), el("span",null,m.h2)); hs.appendChild(h); }
+    if(st.h>=1){ const h = el("div","hint emo1"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
+    if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2"), el("span","say","🎤 사회자 설명을 들어 보세요")); hs.appendChild(h); }
     w.appendChild(hs);
     if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
     g.appendChild(w);
