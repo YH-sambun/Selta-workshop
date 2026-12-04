@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>등록 현황</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -17,15 +16,14 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 .top{display:flex;align-items:center;gap:2.4vw;margin-bottom:1.6vw}
 .top .t{flex:1}
 .eb{color:var(--blue);font-size:1vw;font-weight:700;letter-spacing:.14em}
-h1{font-size:2.8vw;margin:.3vw 0 .4vw}
+h1{font-size:3.4vw;margin:.4vw 0 .6vw}
 .sub{color:var(--mute);font-size:1.35vw;line-height:1.5}
 .sub b{color:var(--text)}
 .cnt{font-size:1.2vw;color:var(--mute);margin-top:.5vw}
 .qr{display:flex;align-items:center;gap:1.2vw;background:var(--soft);border-radius:1.2vw;padding:1vw 1.4vw}
 .qr{flex-shrink:0}
-.qr #qr{background:#fff;padding:.6vw;border-radius:.6vw;line-height:0;width:9.7vw;min-height:9.7vw;word-break:break-all;font-size:.7vw}
-.qr #qr img,.qr #qr canvas{width:8.5vw!important;height:8.5vw!important}
-.qr p{margin:0;font-size:1.25vw;line-height:1.5}
+.qr #qr{display:block;width:15vw;height:15vw;background:#fff;border-radius:.8vw;padding:.5vw}
+.qr p{margin:0;font-size:1.6vw;line-height:1.5}
 .qr p small{display:block;color:var(--mute);font-size:1vw}
 .grid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:1vw;min-height:0}
 .col{border:.15vw solid var(--line);border-radius:1.2vw;padding:1vw 1vw .6vw;display:flex;flex-direction:column;min-height:0}
@@ -43,11 +41,10 @@ li.new{background:var(--new)}
   <div class="top">
     <div class="t">
       <div class="eb">2026 SELTASQUARE 워크샵</div>
-      <h1>팀·이름 확인해 주세요</h1>
-      <div class="sub">아직 안 했다면 오른쪽 QR로 <b>팀과 이름을 등록</b>해 주세요. 틀렸다면 같은 QR을 다시 찍고 <b>"팀이나 이름 바꾸기"</b>를 누르면 바로 고쳐져요.<br>번호는 팀에 등록한 순서예요. 이어 그리기 순서와 빙고 담당 칸에 쓰여요.</div>
+      <h1>팀에 맞게 입력했는지 확인해 주세요</h1>
       <div class="cnt" id="cnt"></div>
     </div>
-    <div class="qr"><div id="qr"></div><p>이름 등록<small>휴대폰 기본 카메라로 찍어 주세요</small></p></div>
+    <div class="qr"><img id="qr" src="qr-me.svg" alt="이름 등록 QR"><p><b>이름 등록 QR</b><small>휴대폰 기본 카메라로<br>찍어 주세요</small></p></div>
   </div>
   <div class="grid" id="grid"></div>
 </div>
@@ -57,8 +54,6 @@ const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDo
 const {COL, numbered} = window.PEOPLE;
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
-const regUrl = new URL("me.html", location.href).href;
-try{ new QRCode($("qr"), {text: regUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M}); }catch(e){ $("qr").textContent = regUrl; }
 
 // 팀마다 칸을 미리 만들어 두고 내용만 바꾼다(깜빡임 방지)
 const cols = {};
