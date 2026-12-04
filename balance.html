@@ -432,13 +432,12 @@ function renderAwards(m){
   A.uni.forEach(u => { const Q = QUESTIONS[u.q], d = el("div","li"); d.append(el("b",null,u.t+"팀 "), document.createTextNode("Q"+(u.q+1)+" "+(u.side==="A"?Q[0]:Q[1]))); d.appendChild(el("small",null,(Q[2]||"")+" "+Q[0]+" vs "+Q[1])); b1.appendChild(d); });
   const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title), el("div","sub",sub));
     if(!top.n){ b.appendChild(el("div","li","해당자가 없어요")); return b; }
-    if(top.rps) b.appendChild(el("div","prize","동점 · 가위바위보로 한 명"));
     top.who.forEach(w => { const d = el("div","li win"); d.append(el("b",null,w.name), document.createTextNode(" · "+w.team+"팀")); d.appendChild(el("small",null, top.n+unit)); b.appendChild(d); });
     lst.filter(a => !top.who.includes(a)).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
     return b; };
   g.append(b1,
-    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)"+(A.major.tie&&!A.major.rps?" · 동점은 혼자 반대쪽이 적은 사람":""), A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
-    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람"+(A.alone.tie&&!A.alone.rps?" · 동점은 팀 다수와 같았던 횟수가 적은 사람":""), A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
+    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
+    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람", A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
   m.appendChild(g);
 }
 
