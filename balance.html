@@ -102,7 +102,7 @@ input:focus{border-color:var(--blue)}
     <button class="go" id="pGo" disabled>입장</button>
   </div>
   <div id="pPlay" class="hide">
-    <div class="chip"><span id="pMe"></span><a id="pRe">다시 입장</a></div>
+    <div class="chip"><span id="pMe"></span><span id="pSync" style="font-weight:600"></span><a id="pRe">다시 입장</a></div>
     <div class="card" id="pCard"></div>
   </div>
 </section>
@@ -248,14 +248,18 @@ function startPhone(){
   // 대기·결과 화면에서는 8초마다 서버에서 다음 단계 여부를 직접 확인
   setInterval(() => { if(me && !document.hidden && S.phase !== "vote") pullState(); }, 8000);
 }
-function showPlay(){ $("pJoin").classList.add("hide"); $("pPlay").classList.remove("hide"); $("pMe").textContent = me.team+"팀 · "+me.name; renderPhone(); }
-let writing=false, again=false;
+function showPlay(){ $("pJoin").classList.add("hide"); $("pPlay").classList.remove("hide"); $("pMe").textContent = me.team+"팀 · "+me.name; syncMark(); if(!synced) push(); renderPhone(); }
+let writing=false, again=false, synced=false;
+// 서버에 내 칸이 실제로 저장됐는지 표시하고, 실패하면 5초마다 다시 보낸다 (입장만 하고 저장이 안 되면 접속 인원에서 빠짐)
+function syncMark(){ const e = $("pSync"); if(e){ e.textContent = synced ? "✓ 접속됨" : "연결 중…"; e.style.color = synced ? "#17A66A" : "#D33"; } }
 async function push(){
   if(!me) return; if(writing){ again=true; return; } writing = true;
-  const fb = await getFb();
-  if(fb){ try{ await fb.db.collection(VOTES).doc(fb.uid).set({team: me.team, name: me.name, v: myVotes, round: S.resetAt, day: kstDay(), updatedAt: Date.now()}); }catch(e){ console.warn(e); } }
+  const fb = await getFb(); let ok = false;
+  if(fb){ try{ await fb.db.collection(VOTES).doc(fb.uid).set({team: me.team, name: me.name, v: myVotes, round: S.resetAt, day: kstDay(), updatedAt: Date.now()}); ok = true; }catch(e){ console.warn(e); } }
+  synced = ok; syncMark();
   writing = false; if(again){ again=false; push(); }
 }
+setInterval(() => { if(me && !synced && !$("pPlay").classList.contains("hide")) push(); }, 5000);
 let lastKey = "";
 function renderPhone(){
   if(!me || $("pPlay").classList.contains("hide")) return;
