@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이름 등록</title>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.ph{max-width:480px;margin:0 auto;padding:24px 16px 40px}
+.eb{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.12em}
+h1{font-size:24px;margin:6px 0 4px}
+.mute{color:var(--mute);font-size:14px;line-height:1.6}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.teams button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:14px 0;font-size:17px;font-weight:700;cursor:pointer}
+.teams button.on{border-color:var(--blue);background:var(--blue2);color:var(--blue)}
+input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;outline:none}
+input:focus{border-color:var(--blue)}
+.go{width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.go:disabled{opacity:.35}
+.done{background:var(--soft);border-radius:16px;padding:24px;text-align:center;margin-top:18px}
+.done .big{font-size:30px;font-weight:800;margin:8px 0}
+.done .ok{color:var(--ok);font-weight:700}
+.link{display:inline-block;margin-top:14px;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px}
+.hide{display:none}
+</style>
+</head>
+<body><div class="ph">
+  <div class="eb">2026 SELTASQUARE 워크샵</div>
+  <div id="form">
+    <h1>이름 등록</h1>
+    <p class="mute">우리 팀 번호를 고르고 이름을 입력해 주세요. 한 번만 등록하면 밸런스 게임과 셀타 해독 때 QR을 찍으면 바로 들어가져요.</p>
+    <div class="teams" id="teams"></div>
+    <input id="name" maxlength="12" placeholder="이름 (예: 홍길동)" autocomplete="off">
+    <button class="go" id="go" disabled>등록하기</button>
+  </div>
+  <div id="ok" class="hide">
+    <div class="done">
+      <div class="ok">✓ 등록됐어요</div>
+      <div class="big" id="who"></div>
+      <div class="mute">이 화면은 닫아도 돼요. 게임 때 QR을 찍으면 이 정보로 바로 입장해요.<br>QR은 오늘 이 폰의 같은 브라우저로 열어 주세요.</div>
+    </div>
+    <a class="link" id="edit">팀이나 이름 바꾸기</a>
+  </div>
+</div>
+<script>
+// 같은 사이트(GitHub Pages)의 balance.html, index.html 이 이 등록 정보를 읽어 바로 입장한다
+const KEY = "selta-profile";
+const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const get = () => { try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } };
+const set = v => { try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} };
+const $ = id => document.getElementById(id);
+let pick = 0;
+for(let t=1;t<=6;t++){ const b = document.createElement("button"); b.textContent = t+"팀"; b.onclick = () => { pick = t; [...$("teams").children].forEach((x,i) => x.classList.toggle("on", i+1===t)); chk(); }; $("teams").appendChild(b); }
+const chk = () => $("go").disabled = !(pick && $("name").value.trim());
+$("name").oninput = chk;
+function show(){ const p = get(); if(p && p.day===kstDay() && p.team && p.name){ $("who").textContent = p.team+"팀 · "+p.name; $("form").classList.add("hide"); $("ok").classList.remove("hide"); } else { $("form").classList.remove("hide"); $("ok").classList.add("hide"); } }
+$("go").onclick = () => { set({team: pick, name: $("name").value.trim().slice(0,12), day: kstDay()}); show(); };
+$("edit").onclick = () => { const p = get(); if(p){ $("name").value = p.name; $("teams").children[p.team-1].click(); } $("form").classList.remove("hide"); $("ok").classList.add("hide"); };
+show();
+</script>
+</body>
+</html>

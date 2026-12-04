@@ -235,17 +235,21 @@ function startPhone(){
   for(let t=1;t<=6;t++){ const b = el("button", null, t+"팀"); b.onclick = () => { pickT=t; [...tb.children].forEach((x,i)=>x.classList.toggle("on", i+1===t)); chk(); }; tb.appendChild(b); }
   const chk = () => $("pGo").disabled = !(pickT && $("pName").value.trim());
   $("pName").oninput = chk;
-  $("pGo").onclick = async () => {
+  const joinAs = async (team, name) => {
     const fb = await getFb();
-    me = {id: fb ? fb.uid : "local", team: pickT, name: $("pName").value.trim().slice(0,12), day: kstDay(), round: S.resetAt};
-    local.set("bal-me", me); myVotes = {}; local.set("bal-votes", {}); push(); showPlay();
+    me = {id: fb ? fb.uid : "local", team, name: String(name).slice(0,12), day: kstDay(), round: S.resetAt};
+    local.set("bal-me", me); local.set("selta-profile", {team, name: me.name, day: kstDay()}); myVotes = {}; local.set("bal-votes", {}); push(); showPlay();
   };
+  $("pGo").onclick = () => joinAs(pickT, $("pName").value.trim());
   $("pRe").onclick = () => { $("pPlay").classList.add("hide"); $("pJoin").classList.remove("hide"); if(me){ $("pName").value = me.name; tb.children[me.team-1].click(); } };
   stListeners.push(() => {
     if(me && (me.day !== kstDay() || (me.round||0) !== S.resetAt)){ me.day = kstDay(); me.round = S.resetAt; myVotes = {}; local.set("bal-me", me); local.set("bal-votes", {}); push(); }
     renderPhone();
   });
-  if(me && me.day === kstDay()){ myVotes = local.get("bal-votes") || {}; showPlay(); }
+  if(me && me.day !== kstDay()) me = null;
+  const pf = local.get("selta-profile"); // 착석 때 me.html 에서 등록한 팀·이름
+  if(me){ myVotes = local.get("bal-votes") || {}; showPlay(); }
+  else if(pf && pf.day === kstDay() && pf.team && pf.name) joinAs(pf.team, pf.name);
   watchState(); setInterval(renderPhone, 500);
   // 대기·결과 화면에서는 8초마다 서버에서 다음 단계 여부를 직접 확인
   // 실시간 연결이 멈춰도 다음 단계로 넘어가도록 서버에서 직접 확인한다.
