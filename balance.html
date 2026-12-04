@@ -432,7 +432,7 @@ function renderAwards(m){
   A.uni.forEach(u => { const Q = QUESTIONS[u.q], d = el("div","li"); d.append(el("b",null,u.t+"팀 "), document.createTextNode("Q"+(u.q+1)+" "+(u.side==="A"?Q[0]:Q[1]))); d.appendChild(el("small",null,(Q[2]||"")+" "+Q[0]+" vs "+Q[1])); b1.appendChild(d); });
   const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title), el("div","sub",sub));
     if(!top.n){ b.appendChild(el("div","li","해당자가 없어요")); return b; }
-    b.appendChild(el("div","prize","🎁 만원권 1장"+(top.rps ? " · 동점이라 가위바위보로 한 명" : "")));
+    if(top.rps) b.appendChild(el("div","prize","동점 · 가위바위보로 한 명"));
     top.who.forEach(w => { const d = el("div","li win"); d.append(el("b",null,w.name), document.createTextNode(" · "+w.team+"팀")); d.appendChild(el("small",null, top.n+unit)); b.appendChild(d); });
     lst.filter(a => !top.who.includes(a)).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
     return b; };
