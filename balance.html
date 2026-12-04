@@ -84,6 +84,7 @@ input:focus{border-color:var(--blue)}
 .podium .rk{font-size:30px;padding:18px 22px}
 .aw{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;min-height:0}
 .aw .box{background:var(--soft);border-radius:18px;padding:18px 20px;overflow:auto}
+.aw .prize{display:inline-block;background:#FFF4C2;color:#8A5A00;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px;margin:2px 0 8px}
 .aw h4{margin:0 0 4px;font-size:22px} .aw .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
 .aw .li{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:18px;line-height:1.4}
 .aw .li b{color:var(--blue)} .aw .li small{color:var(--mute);display:block;font-size:14px}
@@ -417,9 +418,12 @@ function analyze(){
     }
   }
   const arr = [...ppl.values()];
-  const top = k => { const mx = Math.max(0, ...arr.map(a => a[k])); return mx ? {n:mx, who: arr.filter(a => a[k]===mx)} : {n:0, who:[]}; };
+  // 상품(만원권 1장)은 한 명이라 동점이면 2차 기준으로 가린다: MVP는 혼자 반대쪽이 적은 사람, 소신파는 팀 다수와 같았던 횟수가 적은 사람
+  const top = (k, k2) => { const mx = Math.max(0, ...arr.map(a => a[k])); if(!mx) return {n:0, who:[]};
+    let who = arr.filter(a => a[k]===mx); const mn = Math.min(...who.map(a => a[k2])); const tie = who.length > 1;
+    who = who.filter(a => a[k2]===mn); return {n:mx, who, tie, rps: who.length > 1}; };
   const list = k => arr.filter(a => a[k]>0).sort((a,b) => b[k]-a[k]).slice(0,5);
-  return {uni, major: top("major"), alone: top("alone"), majorList: list("major"), aloneList: list("alone"), asked: last+1};
+  return {uni, major: top("major","alone"), alone: top("alone","major"), majorList: list("major"), aloneList: list("alone"), asked: last+1};
 }
 function renderAwards(m){
   const A = analyze(); m.appendChild(el("div","hq","결과 분석"));
@@ -428,12 +432,13 @@ function renderAwards(m){
   A.uni.forEach(u => { const Q = QUESTIONS[u.q], d = el("div","li"); d.append(el("b",null,u.t+"팀 "), document.createTextNode("Q"+(u.q+1)+" "+(u.side==="A"?Q[0]:Q[1]))); d.appendChild(el("small",null,(Q[2]||"")+" "+Q[0]+" vs "+Q[1])); b1.appendChild(d); });
   const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title), el("div","sub",sub));
     if(!top.n){ b.appendChild(el("div","li","해당자가 없어요")); return b; }
+    b.appendChild(el("div","prize","🎁 만원권 1장"+(top.rps ? " · 동점이라 가위바위보로 한 명" : "")));
     top.who.forEach(w => { const d = el("div","li win"); d.append(el("b",null,w.name), document.createTextNode(" · "+w.team+"팀")); d.appendChild(el("small",null, top.n+unit)); b.appendChild(d); });
-    lst.filter(a => a[k] < top.n).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
+    lst.filter(a => !top.who.includes(a)).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
     return b; };
   g.append(b1,
-    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
-    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람", A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
+    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)"+(A.major.tie&&!A.major.rps?" · 동점은 혼자 반대쪽이 적은 사람":""), A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
+    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람"+(A.alone.tie&&!A.alone.rps?" · 동점은 팀 다수와 같았던 횟수가 적은 사람":""), A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
   m.appendChild(g);
 }
 
