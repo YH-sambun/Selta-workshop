@@ -25,16 +25,10 @@ function numbered(docs){
   return out;
 }
 
-// 이어 그리기: r라운드는 r번이 맞히고, 그다음 번호부터 차례로 그린다.
-function drawPlan(n, rounds){
-  const out = []; if(n < 2) return out;
-  for(let r=1;r<=rounds;r++){ const g = ((r-1)%n)+1, order = [];
-    for(let k=1;k<n;k++) order.push(((g-1+k)%n)+1);
-    out.push({round: r, guess: g, order}); }
-  return out;
-}
+// 이어 그리기: 마지막 번호가 맞히는 사람(따로 대기), 나머지는 1번부터 번호 순서대로 그린다. 제시어 3개를 같은 순서로 이어 그린다.
+function drawPlan(n){ if(n < 2) return null; const order = []; for(let k=1;k<n;k++) order.push(k); return {guess: n, order}; }
 // 빙고: 칸 번호(왼쪽 위부터 1~9) → 담당 번호. 팀원이 9명보다 적으면 1번부터 한 칸씩 더 맡는다.
 function bingoPlan(n){ const cells = []; for(let k=1;k<=9;k++) cells.push(n ? ((k-1)%n)+1 : 0); return cells; }
 
-window.PEOPLE = {COL, kstDay, upsert, numbered, drawPlan, bingoPlan, DRAW_ROUNDS: 4};
+window.PEOPLE = {COL, kstDay, upsert, numbered, drawPlan, bingoPlan, DRAW_WORDS: 3};
 })();
