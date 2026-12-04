@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>등록 현황</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="people.js"></script>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--new:#FFF4C2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.page{height:100vh;display:flex;flex-direction:column;padding:2.2vw 2.6vw 2vw}
+.top{display:flex;align-items:center;gap:2.4vw;margin-bottom:1.6vw}
+.top .t{flex:1}
+.eb{color:var(--blue);font-size:1vw;font-weight:700;letter-spacing:.14em}
+h1{font-size:2.8vw;margin:.3vw 0 .4vw}
+.sub{color:var(--mute);font-size:1.35vw;line-height:1.5}
+.sub b{color:var(--text)}
+.cnt{font-size:1.2vw;color:var(--mute);margin-top:.5vw}
+.qr{display:flex;align-items:center;gap:1.2vw;background:var(--soft);border-radius:1.2vw;padding:1vw 1.4vw}
+.qr{flex-shrink:0}
+.qr #qr{background:#fff;padding:.6vw;border-radius:.6vw;line-height:0;width:9.7vw;min-height:9.7vw;word-break:break-all;font-size:.7vw}
+.qr #qr img,.qr #qr canvas{width:8.5vw!important;height:8.5vw!important}
+.qr p{margin:0;font-size:1.25vw;line-height:1.5}
+.qr p small{display:block;color:var(--mute);font-size:1vw}
+.grid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:1vw;min-height:0}
+.col{border:.15vw solid var(--line);border-radius:1.2vw;padding:1vw 1vw .6vw;display:flex;flex-direction:column;min-height:0}
+.col h2{margin:0 0 .6vw;font-size:2vw;display:flex;justify-content:space-between;align-items:baseline}
+.col h2 small{font-size:1.15vw;color:var(--mute);font-weight:600}
+ol{list-style:none;margin:0;padding:0;overflow:hidden}
+li{display:flex;align-items:center;gap:.6vw;font-size:var(--fs,1.75vw);padding:.35em .3em;border-radius:.5vw;border-bottom:1px solid var(--soft);transition:background 1.2s}
+li b{min-width:2.2em;color:var(--blue);font-size:.8em}
+li.new{background:var(--new)}
+.empty{color:var(--mute);font-size:1.3vw;padding:.4vw .2vw}
+.st{position:fixed;right:1vw;bottom:.6vw;font-size:.9vw;color:var(--mute)} .st.bad{color:#D33}
+</style>
+</head>
+<body><div class="page">
+  <div class="top">
+    <div class="t">
+      <div class="eb">2026 SELTASQUARE 워크샵</div>
+      <h1>팀·이름 확인해 주세요</h1>
+      <div class="sub">아직 안 했다면 오른쪽 QR로 <b>팀과 이름을 등록</b>해 주세요. 틀렸다면 같은 QR을 다시 찍고 <b>"팀이나 이름 바꾸기"</b>를 누르면 바로 고쳐져요.<br>번호는 팀에 등록한 순서예요. 이어 그리기 순서와 빙고 담당 칸에 쓰여요.</div>
+      <div class="cnt" id="cnt"></div>
+    </div>
+    <div class="qr"><div id="qr"></div><p>이름 등록<small>휴대폰 기본 카메라로 찍어 주세요</small></p></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="st" id="st">연결 중…</div>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const {COL, numbered} = window.PEOPLE;
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+const regUrl = new URL("me.html", location.href).href;
+try{ new QRCode($("qr"), {text: regUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M}); }catch(e){ $("qr").textContent = regUrl; }
+
+// 팀마다 칸을 미리 만들어 두고 내용만 바꾼다(깜빡임 방지)
+const cols = {};
+for(let t=1;t<=6;t++){ const c = el("div","col"), h = el("h2",null,t+"팀"), s = el("small"); h.appendChild(s); const ol = el("ol"); c.append(h, ol); $("grid").appendChild(c); cols[t] = {s, ol, c}; }
+let seen = null; // 처음 화면 이후 새로 들어오거나 바뀐 사람만 잠깐 강조
+function render(teams){
+  const now = {}; let total = 0;
+  for(let t=1;t<=6;t++){ const list = teams[t], {s, ol, c} = cols[t]; total += list.length;
+    s.textContent = list.length+"명"; ol.textContent = "";
+    if(!list.length) ol.appendChild(el("div","empty","아직 없어요"));
+    // 인원이 많으면 글자를 줄여 한 화면에 다 들어가게
+    const fs = list.length > 12 ? 1.25 : list.length > 10 ? 1.45 : 1.75; c.style.setProperty("--fs", fs+"vw");
+    list.forEach(p => { const key = t+"|"+p.name, li = el("li"); li.append(el("b",null,p.no+"번"), el("span",null,p.name));
+      now[p.id] = key; if(seen && seen[p.id] !== key){ li.classList.add("new"); setTimeout(() => li.classList.remove("new"), 4000); }
+      ol.appendChild(li); }); }
+  seen = now;
+  $("cnt").textContent = "지금까지 "+total+"명 등록";
+}
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); const db = firebase.firestore();
+  db.collection(COL).onSnapshot(s => { render(numbered(s.docs)); $("st").textContent = "실시간 연결됨"; $("st").className = "st"; },
+    e => { console.warn(e); $("st").textContent = "명단 읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
+</script>
+</body>
+</html>
