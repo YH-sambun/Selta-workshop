@@ -469,7 +469,9 @@ const getFb=()=>fbP||(fbP=(async()=>{ try{
   if(!window.firebase) return null;
   if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const cred=await firebase.auth().signInAnonymously();
-  return {db:firebase.firestore(), uid:cred.user.uid};
+  // iPhone(비공개 릴레이 등)에서는 실시간 스트림이 멈추는 경우가 있어 롱폴링으로 고정
+  const db = firebase.firestore(); try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent) && db.settings) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){ console.warn(e); }
+  return {db, uid: cred.user.uid};
 }catch(e){ console.warn(e); return null; } })());
 function shuffle(a,seed){ let s=7; for(const ch of seed) s=(s*31+ch.charCodeAt(0))>>>0; const r=()=>((s=(s*1664525+1013904223)>>>0)/4294967296); const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
 

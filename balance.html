@@ -180,7 +180,9 @@ const getFb = () => fbP || (fbP = (async () => { try{
   if(!window.firebase) return null;
   if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const cred = await firebase.auth().signInAnonymously();
-  return {db: firebase.firestore(), uid: cred.user.uid};
+  // iPhone(비공개 릴레이 등)에서는 실시간 스트림이 멈추는 경우가 있어 롱폴링으로 고정
+  const db = firebase.firestore(); try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent) && db.settings) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){ console.warn(e); }
+  return {db, uid: cred.user.uid};
 }catch(e){ console.warn(e); return null; } })());
 
 // 공유 상태: {q, phase: wait|vote|result|end, qAt, resetAt, day, res, scores}
