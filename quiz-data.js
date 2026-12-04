@@ -7,7 +7,7 @@ const SONGS = [
   {img:"quiz/song2.jpg", title:"빨간 맛", sub:"레드벨벳 (2017)"},
   {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)"},
   {img:"quiz/song4.jpg", title:"아로하", sub:"쿨 (2001) · 조정석 (2020)"},
-  {img:"quiz/song5.jpg", title:"바보 (제목 확인 필요)", sub:"\"이 바보야 진짜 아니야…\""},
+  {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)"},
 ];
 // 이모지 영화: 메인 이모지 → 힌트 1(이모지만 TV에) → 힌트 2(사회자가 말로 설명, TV엔 안 나옴) → 정답. 빨리 맞힐수록 3·2·1점.
 // 3~5번은 영화를 정하면 같은 형식으로 추가하면 돼요.
