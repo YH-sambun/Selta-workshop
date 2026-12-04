@@ -161,6 +161,7 @@ function img(q,k,cls){ const src = imgSrc(q,k);
 const VOTE_SEC = 15, GRACE_SEC = 3;            // 투표 15초 + 마감 여유 3초
 const PTS = [10, 5, 3];                        // 만장일치 / 1명 다름 / 2명 다름
 const PTS_MAJOR = 1;                           // 그 외 과반
+const MIN_VOTERS = 2;                          // 팀에서 이 인원 이상 투표해야 점수·만장일치 인정 (1명 팀은 무조건 만장일치가 되므로)
 // =====================================================================
 
 const firebaseConfig = {
@@ -214,7 +215,7 @@ function scoreQuestion(q, votes){
   const teams = {};
   for(let t=1;t<=6;t++){
     const a=cnt[t].A, b=cnt[t].B, n=a+b, diff=Math.min(a,b); let pts=0, tag="";
-    if(n>0 && n >= Math.ceil(members[t]/2) && a!==b){
+    if(n >= MIN_VOTERS && n >= Math.ceil(members[t]/2) && a!==b){
       if(diff<PTS.length){ pts=PTS[diff]; tag = diff===0 ? "만장일치" : diff+"명 다름"; }
       else { pts=PTS_MAJOR; tag="과반"; }
     } else if(n>0 && a===b) tag="동률";
@@ -331,7 +332,7 @@ function renderHost(){
   const vs = curVotes(), q = S.q, left = Math.max(0, Math.ceil((S.qAt + VOTE_SEC*1000 - Date.now())/1000));
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
   const key = [S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
-  if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b) b.textContent = left>0 ? left+"초" : "…"; if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; return; }
+  if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b) b.textContent = left>0 ? left+"초" : "…"; if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
   if(key === hKey) return; hKey = key;
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
@@ -362,12 +363,18 @@ function renderHost(){
   m.appendChild(ho);
   if(S.phase==="vote"){
     const s = el("div","status"); s.append(document.createTextNode(left>0 ? "남은 시간" : "마감 중")); const cb = el("b",null, left>0 ? left+"초" : "…"); cb.id = "hCd"; s.appendChild(cb); const vt = el("span",null,"투표 "+voted+" / "+vs.length+"명"); vt.id = "hVoted"; s.append(vt); m.appendChild(s);
+    const g = el("div","tgrid"); const tv = teamVoted(vs, q);
+    for(let t=1;t<=6;t++){ const c = el("div","tc"); const n = el("div","s", tv[t].v+" / "+tv[t].m); n.id = "tv"+t; c.append(el("div","n",t+"팀"), n, el("div","mute","명 투표")); g.appendChild(c); }
+    m.appendChild(g);
   } else if(res){
-    const g = el("div","tgrid");
-    for(let t=1;t<=6;t++){ const r = res.teams[t]; const c = el("div","tc"+(r.tag==="만장일치"?" u":"")); c.append(el("div","n",t+"팀"), el("div","s", r.a+" : "+r.b), el("div","p","+"+r.pts)); if(r.tag) c.appendChild(el("span","tag",r.tag)); g.appendChild(c); }
+    const g = el("div","tgrid"), tvR = teamVoted(vs, q);
+    for(let t=1;t<=6;t++){ const r = res.teams[t]; const c = el("div","tc"+(r.tag==="만장일치"?" u":"")); c.append(el("div","n",t+"팀 · "+(r.a+r.b)+"/"+tvR[t].m+"명 투표"), el("div","s", r.a+" : "+r.b), el("div","p","+"+r.pts)); if(r.tag) c.appendChild(el("span","tag",r.tag)); g.appendChild(c); }
     m.appendChild(g);
   }
 }
+
+// 팀별 접속 인원(m)과 이 문제 투표 인원(v)
+function teamVoted(vs, q){ const o = {}; for(let t=1;t<=6;t++) o[t] = {m:0, v:0}; vs.forEach(p => { const x = o[p.team]; if(!x) return; x.m++; if(p.v && (p.v[q]==="A"||p.v[q]==="B")) x.v++; }); return o; }
 
 // 결과 분석: 만장일치 문제·팀, 팀 다수를 가장 많이 맞힌 사람, 혼자 반대쪽을 가장 많이 고른 사람
 function analyze(){
@@ -377,7 +384,7 @@ function analyze(){
     const r = scoreQuestion(q, vs);
     for(let t=1;t<=6;t++){
       const x = r.teams[t]; if(x.tag==="만장일치") uni.push({q, t, side: x.a ? "A" : "B"});
-      if(x.a===x.b) continue;
+      if(x.a===x.b || x.a+x.b < MIN_VOTERS) continue;
       const maj = x.a > x.b ? "A" : "B", lone = (x.a===1 && x.b>=2) ? "A" : (x.b===1 && x.a>=2) ? "B" : null;
       vs.forEach(p => { if(p.team!==t || !p.v) return; const c = p.v[q]; if(c===maj) ppl.get(p).major++; if(lone && c===lone) ppl.get(p).alone++; });
     }
