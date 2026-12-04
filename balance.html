@@ -246,7 +246,13 @@ function startPhone(){
   if(me && me.day === kstDay()){ myVotes = local.get("bal-votes") || {}; showPlay(); }
   watchState(); setInterval(renderPhone, 500);
   // 대기·결과 화면에서는 8초마다 서버에서 다음 단계 여부를 직접 확인
-  setInterval(() => { if(me && !document.hidden && S.phase !== "vote") pullState(); }, 8000);
+  // 실시간 연결이 멈춰도 다음 단계로 넘어가도록 서버에서 직접 확인한다.
+  // 투표 중에는 4초마다(진행자가 일찍 마감할 수 있어서), 대기·결과 화면은 6초마다, 투표 시간이 끝났는데 아직 투표 화면이면 2초마다.
+  let lastPull = 0;
+  setInterval(() => { if(!me || document.hidden) return;
+    const voteOver = S.phase==="vote" && Date.now() > S.qAt + (VOTE_SEC+1)*1000;
+    const every = S.phase!=="vote" ? 6000 : voteOver ? 2000 : 4000;
+    if(every && Date.now()-lastPull >= every){ lastPull = Date.now(); pullState(); } }, 1000);
 }
 function showPlay(){ $("pJoin").classList.add("hide"); $("pPlay").classList.remove("hide"); $("pMe").textContent = me.team+"팀 · "+me.name; syncMark(); if(!synced) push(); renderPhone(); }
 let writing=false, again=false, synced=false;
