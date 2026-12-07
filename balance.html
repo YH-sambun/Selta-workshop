@@ -84,6 +84,16 @@ input:focus{border-color:var(--blue)}
 .wait .bigqr #qrBig{display:inline-block;background:#fff;padding:12px;border:1px solid var(--line);border-radius:16px}
 .wait .bigqr #qrBig img,.wait .bigqr #qrBig canvas{width:260px!important;height:260px!important}
 .podium .rk{font-size:30px;padding:18px 22px}
+/* 문항별 결과 */
+.sth{font-size:clamp(20px,3vh,32px);font-weight:800;text-align:center;margin:0 0 1.2vh}
+.st2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.9vh 20px;align-content:start;min-height:0}
+.st2 .r{min-width:0;line-height:1.3;background:var(--soft);border-radius:10px;padding:.6vh 12px .8vh}
+.st2 .q{margin:0;font-weight:600;font-size:clamp(11px,1.5vh,15px);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st2 .ln{display:flex;justify-content:space-between;gap:10px;font-size:clamp(12px,1.75vh,17px);font-weight:700;margin-top:2px}
+.st2 .ln>span{display:flex;gap:5px;min-width:0;max-width:50%} .st2 .ln i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} .st2 .ln b{flex:none}
+.st2 .ln .a b{color:var(--blue)} .st2 .ln .b{text-align:right} .st2 .ln .b b{color:#E0611F}
+.st2 .bar{display:flex;height:clamp(6px,1vh,10px);border-radius:99px;overflow:hidden;margin-top:3px;background:#F07A3C}
+.st2 .bar .a{background:var(--blue)}
 .aw{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px;min-height:0}
 .aw .box{background:var(--soft);border-radius:18px;padding:18px 20px;overflow:auto}
 .aw .prize{display:inline-block;background:#FFF4C2;color:#8A5A00;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px;margin:2px 0 8px}
@@ -128,6 +138,9 @@ input:focus{border-color:var(--blue)}
     <button id="cPrev">이전 문제로</button>
     <button id="cEnd">최종 순위</button>
     <button id="cAw">결과 분석</button>
+    <button id="cStats">문항별 결과</button>
+    <button id="cCsv">결과 파일 저장</button>
+    <button id="cMail">메일로 보내기</button>
     <button id="cReset">기록 초기화</button>
     <span class="k">Space: 다음 단계</span>
   </div>
@@ -336,7 +349,7 @@ function closeVote(){ const r = scoreQuestion(S.q, curVotes()); S.phase="result"
 function next(){
   if(S.phase==="vote") return closeVote();
   if(S.phase==="end") return setState({phase:"awards"});
-  if(S.phase==="awards") return;
+  if(S.phase==="awards"){ if(view!=="stats"){ view = "stats"; hKey = ""; renderHost(); } return; }
   if(S.q >= QUESTIONS.length-1 && S.phase==="result") return setState({phase:"end", scores: totals()});
   setState({q: S.phase==="wait" && S.q>=0 ? S.q : S.q+1, phase:"vote", qAt: Date.now(), res:null});
 }
@@ -348,7 +361,9 @@ function startHost(){
   $("cClose").onclick = () => { if(S.phase==="vote") closeVote(); };
   $("cPrev").onclick = () => { if(S.q>0) setState({q:S.q-1, phase:"result", res:(()=>{ const r=scoreQuestion(S.q-1,curVotes()); return {q:S.q-1,A:r.A,B:r.B,teams:r.teams}; })()}); };
   $("cEnd").onclick = () => setState({phase:"end", scores: totals()});
-  $("cAw").onclick = () => setState({phase:"awards", scores: totals()});
+  $("cAw").onclick = () => { view = null; setState({phase:"awards", scores: totals()}); };
+  $("cStats").onclick = () => { view = view==="stats" ? null : "stats"; hKey = ""; renderHost(); };
+  $("cCsv").onclick = saveCsv; $("cMail").onclick = mailStats;
   $("cReset").onclick = () => { if(Date.now()-resetArm > 4000){ resetArm = Date.now(); $("cReset").textContent = "한 번 더 누르면 초기화"; setTimeout(()=>$("cReset").textContent="기록 초기화", 4000); return; }
     resetArm = 0; $("cReset").textContent = "기록 초기화"; setState({q:-1, phase:"wait", qAt:0, resetAt: Date.now(), res:null, scores:{}}); };
   addEventListener("keydown", e => { if(e.code==="Space" && e.target.tagName!=="INPUT"){ e.preventDefault(); next(); } });
@@ -360,27 +375,30 @@ function startHost(){
     renderHost();
   }, 250);
 }
-let hKey = "";
+let hKey = "", view = null, lastPhase = "";
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const q = S.q, vs = liveVotes(S.q), left = 1;
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
-  const key = [S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
+  if(S.phase !== lastPhase){ lastPhase = S.phase; view = null; }
+  const key = [view, S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
   if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b){ const all = vs.length>0 && voted>=vs.length; b.textContent = all ? "모두 완료 ✓" : "진행 중"; b.style.color = all ? "#17A66A" : ""; } if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
   if(key === hKey) return; hKey = key;
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
-  $("cNext").textContent = S.phase==="end" ? "결과 분석 보기" : S.phase==="awards" ? "—" : S.phase==="vote" ? "마감하고 결과 보기" : (S.phase==="wait" ? (q>=0 ? "투표 다시 열기" : "첫 문제 시작") : (q>=QUESTIONS.length-1 ? "최종 순위 보기" : "다음 문제"));
+  $("cStats").textContent = view==="stats" ? "문항별 결과 닫기" : "문항별 결과";
+  $("cNext").textContent = S.phase==="end" ? "결과 분석 보기" : S.phase==="awards" ? (view==="stats" ? "—" : "문항별 결과 보기") : S.phase==="vote" ? "마감하고 결과 보기" : (S.phase==="wait" ? (q>=0 ? "투표 다시 열기" : "첫 문제 시작") : (q>=QUESTIONS.length-1 ? "최종 순위 보기" : "다음 문제"));
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
-  const m = $("hMain"); m.innerHTML = "";
+  const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
   if(S.phase==="wait" && q<0){
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍고 팀과 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
     m.appendChild(el("div","status","접속 "+vs.length+"명"));
     return;
   }
+  if(view==="stats"){ renderStats(m); return; }
   if(S.phase==="awards"){ renderAwards(m); return; }
   if(S.phase==="end"){
     const w = el("div","podium"); w.appendChild(el("div","hq","최종 순위"));
@@ -446,6 +464,45 @@ function renderAwards(m){
     box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람", A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
   m.appendChild(g);
 }
+
+// ===================== 문항별 결과 (이름 없이 선택 인원만) =====================
+function statRows(){
+  const vs = curVotes(), upto = S.q<0 ? -1 : (S.phase==="result"||S.phase==="end"||S.phase==="awards" ? S.q : S.q-1), rows = [];
+  for(let q=0;q<=upto && q<QUESTIONS.length;q++){ const r = scoreQuestion(q, vs), n = r.A+r.B, Q = QUESTIONS[q];
+    rows.push({q, title: Q[2]||DEFAULT_Q, a: Q[0], b: Q[1], A: r.A, B: r.B, pA: n ? Math.round(r.A*100/n) : 0, pB: n ? 100-Math.round(r.A*100/n) : 0, n, teams: r.teams}); }
+  return rows;
+}
+function renderStats(m){
+  const rows = statRows(); m.style.justifyContent = "flex-start"; m.appendChild(el("div","sth","문항별 결과"));
+  if(!rows.length){ m.appendChild(el("div","status","아직 결과를 공개한 문제가 없어요.")); return; }
+  const g = el("div","st2");
+  rows.forEach(x => { const r = el("div","r"); r.appendChild(el("div","q","Q"+(x.q+1)+". "+x.title+" · "+x.n+"명"));
+    const ln = el("div","ln"), a = el("span","a"), b = el("span","b");
+    a.append(el("b",null,x.pA+"%"), el("i",null,x.a)); b.append(el("i",null,x.b), el("b",null,x.pB+"%"));
+    a.title = x.a+" "+x.A+"명"; b.title = x.b+" "+x.B+"명"; ln.append(a, b);
+    const bar = el("div","bar"), f = el("div","a"); f.style.width = (x.n ? x.pA : 50)+"%"; bar.appendChild(f); r.append(ln, bar); g.appendChild(r); });
+  m.appendChild(g);
+}
+function statsText(){
+  return statRows().map(x => "Q"+(x.q+1)+". "+x.title+"  "+x.a+" "+x.A+"명("+x.pA+"%) vs "+x.b+" "+x.B+"명("+x.pB+"%)").join("\n");
+}
+function saveCsv(){
+  const rows = statRows(); if(!rows.length){ alertBox("아직 결과를 공개한 문제가 없어요."); return; }
+  const esc = v => { v = String(v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const head = ["문항","질문","A","B","A 인원","B 인원","A %","B %","투표 인원"]; for(let t=1;t<=6;t++) head.push(t+"팀 A", t+"팀 B");
+  const lines = [head]; rows.forEach(x => { const l = ["Q"+(x.q+1), x.title, x.a, x.b, x.A, x.B, x.pA, x.pB, x.n]; for(let t=1;t<=6;t++) l.push(x.teams[t].a, x.teams[t].b); lines.push(l); });
+  const blob = new Blob(["\ufeff"+lines.map(l => l.map(esc).join(",")).join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = "밸런스게임_문항별결과_"+kstDay()+".csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+}
+const MAIL_TO = "sjpark@seltasquare.com";
+function mailStats(){
+  const t = statsText(); if(!t){ alertBox("아직 결과를 공개한 문제가 없어요."); return; }
+  const body = "2026 SeltaSquare 워크샵 밸런스 게임 문항별 결과 ("+kstDay()+")\n\n"+t;
+  try{ navigator.clipboard && navigator.clipboard.writeText(body); }catch(e){}
+  location.href = "mailto:"+MAIL_TO+"?subject="+encodeURIComponent("[워크샵] 밸런스 게임 문항별 결과")+"&body="+encodeURIComponent(body);
+  alertBox("메일 앱이 열려요. 본문이 비어 있으면 붙여넣기(Ctrl+V) 하세요. 결과가 클립보드에 복사돼 있어요.");
+}
+function alertBox(msg){ const b = el("div","status",msg); b.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1A2233;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;z-index:50;margin:0"; document.body.appendChild(b); setTimeout(() => b.remove(), 5000); }
 
 // ===================== 라우팅 =====================
 if(location.hash === "#host") startHost(); else startPhone();

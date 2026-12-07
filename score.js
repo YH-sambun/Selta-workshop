@@ -5,6 +5,7 @@ const RANK_PTS = [10, 8, 6, 4, 3, 2];
 const GAMES = [
   {k:"quiz",    name:"퀴즈",        auto:false, hint:"노래 정답 1곡당 2점 + 영화 3·2·1점 합계"},
   {k:"draw",    name:"이어 그리기",  auto:false, hint:"맞힌 제시어 수(0~3)"},
+  {k:"bingo",   name:"휴먼 빙고",    auto:false, low:true, hint:"순위 입력: 3줄 먼저 가져온 팀 1, 나머지는 완성한 줄 수로 2~6"},
   {k:"balance", name:"밸런스 게임",  auto:true,  hint:"자동: 밸런스 게임 팀 점수"},
   {k:"thread",  name:"마음의 실타래", auto:false, hint:"성공한 라운드 수"},
   {k:"selta",   name:"셀타 해독",    auto:true,  hint:"자동: 현황판 순위(완료 시각 → 맞힌 줄 수)"},
@@ -51,15 +52,18 @@ function compute(manual, auto, w15){
   GAMES.forEach(g => {
     const m = manual[g.k] || {}, hasManual = Object.values(m).some(v => v!=="" && v!==null && v!==undefined);
     let raw = null, src = "";
-    if(hasManual){ raw = m; src = "수동"; }
+    if(hasManual){ raw = m; src = "수동";
+      // 순위로 입력하는 게임(작을수록 높음)은 부호를 바꿔 같은 방식으로 계산
+      if(g.low){ raw = {}; for(let t=1;t<=6;t++){ const v = m[t]; raw[t] = (v===""||v===null||v===undefined||isNaN(v)||Number(v)<=0) ? "" : -Number(v); } } }
     else if(g.k==="balance" && auto.balance){ raw = auto.balance; src = "자동"; }
     else if(g.k==="selta" && auto.selta){ raw = auto.selta.raw; src = "자동"; }
     const r = rankPoints(raw); const mul = (g.k==="selta" && w15) ? 1.5 : 1;
     const pts = {}; for(let t=1;t<=6;t++){ pts[t] = r ? r.pts[t]*mul : null; if(r) total[t] += pts[t]; }
     games.push({k:g.k, name:g.name, src, done: !!r, pts, rank: r ? r.rank : {}, raw});
   });
-  const order = [1,2,3,4,5,6].sort((a,b) => total[b]-total[a] || ((games[4].rank[a]||9)-(games[4].rank[b]||9)) || a-b);
-  const place = {}; order.forEach((t,i) => { const prev = order[i-1]; place[t] = (i && total[prev]===total[t] && (games[4].rank[prev]||9)===(games[4].rank[t]||9)) ? place[prev] : i+1; });
+  const sg = games.find(g => g.k==="selta");
+  const order = [1,2,3,4,5,6].sort((a,b) => total[b]-total[a] || ((sg.rank[a]||9)-(sg.rank[b]||9)) || a-b);
+  const place = {}; order.forEach((t,i) => { const prev = order[i-1]; place[t] = (i && total[prev]===total[t] && (sg.rank[prev]||9)===(sg.rank[t]||9)) ? place[prev] : i+1; });
   return {games, total, order, place};
 }
 window.SCORE = {RANK_PTS, GAMES, kstDay, dayStart, seltaRaw, rankPoints, compute};

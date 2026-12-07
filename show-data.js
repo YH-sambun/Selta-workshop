@@ -7,10 +7,10 @@ const SEGMENTS = [
   {k:"quiz",    time:"13:25~13:45", name:"퀴즈 (노래·영화)", src:"quiz.html",          tip:"'퀴즈 집계' 탭에서 문제 넘기기와 맞힌 팀 기록. 점수표에 자동 반영."},
   {k:"draw",    time:"13:45~14:15", name:"이어 그리기",      src:"draw.html",          tip:"TV 화면에서 →로 넘겨요. 끝나면 '점수 입력' 탭 이어 그리기 줄에 맞힌 개수(0~3)."},
   {k:"bingo",   time:"14:15",       name:"빙고 안내",        card:"bingo",             tip:"휴먼 빙고 규칙 화면. 설명이 끝나면 '다음 게임으로'를 눌러 휴식 화면으로."},
-  {k:"break1",  time:"14:15~14:30", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"화면보호기와 종합 순위가 30초마다 바뀌어요."},
+  {k:"break1",  time:"14:15~14:30", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"빙고 진행 중. 3줄 먼저 가져온 팀이 나오면 '점수 입력' 탭 휴먼 빙고 줄에 순위(1~6)."},
   {k:"balance", time:"14:30~14:55", name:"밸런스 게임",      src:"balance.html#host",  tip:"TV 화면의 버튼이나 Space로 진행. 점수는 자동 집계."},
   {k:"thread",  time:"14:55~15:25", name:"마음의 실타래",    card:"thread",            tip:"끝나면 '점수 입력' 탭 마음의 실타래 줄에 성공 라운드 수."},
-  {k:"break2",  time:"15:25~15:40", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"화면보호기와 종합 순위."},
+  {k:"break2",  time:"15:25~15:40", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"첫 휴식에 빙고 성공 팀이 없었다면 빙고 계속. 끝나면 '점수 입력' 탭 휴먼 빙고 줄에 순위(1~6)."},
   {k:"selta",   time:"15:40~16:00", name:"셀타 해독",        src:"index.html#board",   tip:"TV 현황판에서 '해독 시작'. 점수는 자동 집계."},
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"종합 순위가 6위부터 한 팀씩 공개돼요. TV에서 → 또는 여기서 '순위 한 팀 더 공개'."},
 ];
