@@ -69,25 +69,22 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .cap span{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:.6vw;padding:0 .4vw}
 @keyframes jig{from{transform:translate(0,0) rotate(-8deg)}to{transform:translate(.3vw,-.5vw) rotate(8deg)}}
 .lright{display:flex;flex-direction:column;align-items:center;gap:2vw}
-.big{position:relative;width:20vw;height:20vw}
-.big .top,.big .bot{position:absolute;left:0;width:20vw;height:10vw;overflow:hidden}
-.big .top{top:0;border-radius:10vw 10vw 0 0;background:var(--c);transform-origin:10% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
-.big .bot{bottom:0;border-radius:0 0 10vw 10vw;background:#fff;box-shadow:0 1vw 2vw rgba(0,0,0,.12)}
-.big .lab{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:2;font-weight:900;font-size:4.4vw;color:#1A2233;text-shadow:0 .2vw 0 rgba(255,255,255,.7)}
+.trio{display:flex;gap:3vw;justify-content:center;margin-top:5vw}
+.big{--s:14vw;position:relative;width:var(--s);height:var(--s)}
+.big .top,.big .bot{position:absolute;left:0;width:var(--s);height:calc(var(--s)/2);overflow:hidden}
+.big .top{top:0;border-radius:var(--s) var(--s) 0 0;background:var(--c);transform-origin:10% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+.big .bot{bottom:0;border-radius:0 0 var(--s) var(--s);background:#fff;box-shadow:0 1vw 2vw rgba(0,0,0,.12)}
+.big .lab{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:2;font-weight:900;font-size:3.2vw;color:#1A2233;text-shadow:0 .2vw 0 rgba(255,255,255,.7)}
 .big.drop{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both}
 .big.drop .lab{animation:shake .5s ease-in-out .9s infinite alternate}
 @keyframes drop{from{transform:translateY(-30vw) rotate(-200deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes shake{from{transform:translateY(-50%) rotate(-3deg)}to{transform:translateY(-50%) rotate(3deg)}}
-.big.open .top{transform:translate(18vw,3vw) rotate(75deg) scale(.5);opacity:.9}
+.big.open .top{transform:translate(2vw,-9vw) rotate(-25deg) scale(.55);opacity:.9}
 .big.open .bot{box-shadow:0 1vw 3vw rgba(255,190,0,.45)}
-.big .who{position:absolute;left:-8vw;right:-8vw;top:3.2vw;text-align:center;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:5vw;color:var(--text);opacity:0;transform:scale(.4);transition:all .7s cubic-bezier(.3,1.6,.5,1) .35s;z-index:3;white-space:nowrap}
+.big .who{position:absolute;left:-4vw;right:-4vw;top:1.6vw;text-align:center;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:3vw;color:var(--text);opacity:0;transform:scale(.4);transition:all .7s cubic-bezier(.3,1.6,.5,1) .35s;z-index:3;white-space:nowrap}
 .big.open .who{opacity:1;transform:scale(1)}
-.big.open .lab{font-size:2.6vw;top:74%}
+.big.open .lab{font-size:2vw;top:74%}
 .lhint{font-size:1.7vw;color:var(--mute)}
-.wins{display:flex;gap:1.4vw}
-.wins .w{min-width:13vw;background:var(--soft);border-radius:1.2vw;padding:.9vw 1.4vw;text-align:center;font-size:1.5vw;color:var(--mute)}
-.wins .w b{display:block;font-size:2.2vw;color:var(--text)}
-.wins .w.on{background:var(--gold)}
 .rank{display:flex;flex-direction:column;gap:.8vw;width:min(80vw,1300px)}
 .rank .row{display:grid;grid-template-columns:7vw 1fr 12vw;align-items:center;background:var(--soft);border-radius:1.2vw;padding:1vw 2vw;font-size:2.6vw;transition:all .5s}
 .rank .row b{color:var(--blue)}
@@ -218,7 +215,7 @@ function drawRank(){
   if(rest.length){ const row = el("div","row r3"+(restOn ? "" : " hid"));
     row.append(el("b",null,"공동 3위"), el("span",null, restOn ? rest.map(t => t+"팀").join(" · ") : "? 팀"), el("span","pt","")); box.appendChild(row); }
 }
-// 행운의 캡슐 추첨: reveal 1,3,5 = k번째 캡슐이 나옴(조만 보임), 2,4,6 = 캡슐을 열어 이름 공개. drawStep = 추첨 seed.
+// 행운의 캡슐 추첨: reveal 1 = 캡슐 3개가 한꺼번에 나옴(조만 보임), 2 = 3개 동시에 열어 이름 공개. drawStep = 추첨 seed.
 const TEAM_C = {1:"#FF8A80",2:"#FFC857",3:"#7ED6A5",4:"#6FB8FF",5:"#B79CFF",6:"#FF9ED2"};
 let luckyPeople = {}, luckySeed = 0, luckyKey = "", luckyWin = null, luckySound = 0;
 function luckyWinners(){ // 처음 뽑을 때의 명단으로 고정 (그 뒤에 등록한 사람 때문에 바뀌지 않게)
@@ -229,27 +226,24 @@ function drawLucky(){
   const box = document.querySelector(".lucky"); if(!box) return;
   const total = [1,2,3,4,5,6].reduce((n,t) => n + (luckyPeople[t]||[]).length, 0), W = luckyWinners();
   const key = [reveal, luckySeed, total, W.map(w => w.id).join(",")].join("|"); if(key === luckyKey) return; luckyKey = key;
-  if(reveal !== luckySound){ const up = reveal > luckySound; luckySound = reveal; if(up && reveal>0){ if(reveal%2) drumroll(); else fanfare(); } }
+  if(reveal !== luckySound){ const up = reveal > luckySound; luckySound = reveal; if(up && reveal>0){ if(reveal===1) drumroll(); else fanfare(); } }
   box.textContent = "";
   // 왼쪽: 캡슐 통 (등록한 사람 수만큼, 최대 60개. 조만 보인다)
   const dome = el("div","dome"+(reveal%2===0 && reveal<SHOW.LUCKY_STEPS ? " spin" : "")), caps = [];
-  const out = new Set(W.filter((w,i) => reveal >= 2*i+1).map(w => w.id)); // 이미 나온 캡슐은 통에서 뺀다
+  const out = new Set(reveal >= 1 ? W.map(w => w.id) : []); // 이미 나온 캡슐은 통에서 뺀다
   for(let t=1;t<=6;t++) (luckyPeople[t]||[]).forEach(p => { if(!out.has(p.id)) caps.push(t); });
   let rnd = 7; const r = () => (rnd = (rnd*16807) % 2147483647) / 2147483647;
   caps.slice(0, 60).forEach((t,i) => { const a = r()*Math.PI*2, d = Math.sqrt(r())*12.5, cp = el("div","cap"); cp.style.setProperty("--c", TEAM_C[t]);
     cp.style.left = (14.4 + Math.cos(a)*d)+"vw"; cp.style.top = (14.4 + Math.sin(a)*d)+"vw"; cp.style.animationDelay = (-r())+"s"; cp.appendChild(el("span",null,t+"조")); dome.appendChild(cp); });
   const right = el("div","lright");
   if(!total){ right.appendChild(el("div","lhint","등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)")); box.append(dome, right); return; }
-  const k = Math.ceil(reveal/2), w = W[k-1];
-  if(reveal===0 || !w){ right.appendChild(el("div","lhint", reveal===0 ? "참가자 "+total+"명 중 "+SHOW.LUCKY_N+"명에게 상품권! 캡슐을 뽑아요" : "뽑을 사람이 부족해요")); }
-  else { const big = el("div","big"+(reveal%2 ? " drop" : " open")); big.style.setProperty("--c", TEAM_C[w.team]);
-    big.append(el("div","top"), el("div","bot"), el("div","lab", w.team+"조"));
-    if(reveal%2===0) big.appendChild(el("div","who", w.name+" 님"));
-    right.append(el("div","lhint", k+"번째 캡슐"+(reveal%2 ? " · 누구일까요?" : "")), big); }
-  const wins = el("div","wins");
-  for(let i=1;i<=SHOW.LUCKY_N;i++){ const ww = W[i-1], open = reveal >= 2*i, d = el("div","w"+(open ? " on" : ""));
-    d.append(document.createTextNode(i+"번째"), el("b",null, open && ww ? ww.name+" 님" : reveal >= 2*i-1 && ww ? ww.team+"조 ?" : "?")); wins.appendChild(d); }
-  right.appendChild(wins); box.append(dome, right);
+  if(reveal===0 || W.length < SHOW.LUCKY_N){ right.appendChild(el("div","lhint", reveal===0 ? "참가자 "+total+"명 중 "+SHOW.LUCKY_N+"명에게 상품권! 캡슐 "+SHOW.LUCKY_N+"개를 한꺼번에 뽑아요" : "뽑을 사람이 부족해요"));
+    if(reveal===0 || !W.length){ box.append(dome, right); return; } }
+  right.appendChild(el("div","lhint", reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
+  const trio = el("div","trio");
+  W.forEach((w,i) => { const big = el("div","big"+(reveal===1 ? " drop" : " open")); big.style.setProperty("--c", TEAM_C[w.team]); big.style.animationDelay = (i*.25)+"s";
+    big.append(el("div","top"), el("div","bot"), el("div","lab", w.team+"조")); if(reveal>=2) big.appendChild(el("div","who", w.name+" 님")); trio.appendChild(big); });
+  right.appendChild(trio); box.append(dome, right);
 }
 function step(d){
   const s = SEGMENTS[cur];

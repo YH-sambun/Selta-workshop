@@ -68,7 +68,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="hide" id="drawCtl"><div class="dnow" id="dNow"></div><div class="ctl"><button id="dPrev">◀ 이어 그리기 이전</button><button class="pri" id="dNext">이어 그리기 다음 ▶</button></div></div>
   <div class="hide" id="balCtl"><div class="dnow">아래 화면의 버튼이 TV 밸런스 게임과 똑같이 움직여요. (문제 시작 · 마감 · 문항별 결과 · 결과 분석)</div><iframe data-src="balance.html#remote" title="밸런스 게임 진행"></iframe></div>
   <div class="hide" id="seltaCtl"><div class="dnow" id="sNow"></div><div class="ctl"><button id="sStop">멈추고 처음으로</button><button class="pri" id="sStart">해독 시작</button></div></div>
-  <div class="hide" id="luckyCtl"><div class="dnow" id="lNow"></div><div class="ctl"><button id="lPrev">◀ 되돌리기</button><button class="pri" id="lNext">1번째 캡슐 뽑기</button></div></div>
+  <div class="hide" id="luckyCtl"><div class="dnow" id="lNow"></div><div class="ctl"><button id="lPrev">◀ 되돌리기</button><button class="pri" id="lNext">캡슐 3개 뽑기</button></div></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
   <div class="reset">
@@ -142,10 +142,10 @@ let lPeople = {}, lSeed = 0, lWin = null;
 function lRender(){ const n = $("lNow"); if(!n) return; n.textContent = "";
   const total = [1,2,3,4,5,6].reduce((a,t) => a + (lPeople[t]||[]).length, 0);
   if(lSeed && (!lWin || lWin.seed !== lSeed || lWin.list.length < SHOW.LUCKY_N)) lWin = {seed: lSeed, list: SHOW.luckyPick(lPeople, lSeed)};
-  const W = lSeed && lWin ? lWin.list : [], k = Math.ceil(reveal/2);
-  n.append("TV: ", el("b",null, reveal===0 ? "추첨 전 · 참가자 "+total+"명" : k+"번째 캡슐 "+(reveal%2 ? "나옴 (조만 보임)" : "열림")));
-  if(W.length) n.appendChild(el("small",null,"당첨: "+W.map((w,i) => (i+1)+". "+(reveal >= 2*(i+1) ? w.name+" ("+w.team+"조)" : reveal >= 2*i+1 ? w.team+"조 ?" : "?")).join("  ")));
-  const L = SHOW.LUCKY_STEPS; $("lNext").textContent = reveal>=L ? "추첨 끝" : reveal%2 ? "캡슐 열기 (이름 공개)" : (k+1)+"번째 캡슐 뽑기";
+  const W = lSeed && lWin ? lWin.list : [];
+  n.append("TV: ", el("b",null, reveal===0 ? "추첨 전 · 참가자 "+total+"명" : reveal===1 ? "캡슐 3개 나옴 (조만 보임)" : "3개 모두 열림"));
+  if(W.length && reveal>=1) n.appendChild(el("small",null,"당첨: "+W.map((w,i) => (i+1)+". "+(reveal >= 2 ? w.name+" ("+w.team+"조)" : w.team+"조 ?")).join("  ")));
+  const L = SHOW.LUCKY_STEPS; $("lNext").textContent = reveal>=L ? "추첨 끝" : reveal===1 ? "캡슐 열기 (3명 이름 공개)" : "캡슐 3개 뽑기";
   $("lNext").disabled = reveal>=L || !total; $("lPrev").disabled = reveal<=0; }
 $("lNext").onclick = () => { if(reveal >= SHOW.LUCKY_STEPS) return; if(!lSeed) lSeed = SHOW.newSeed(); reveal++; render(); push({reveal, drawStep: lSeed}); };
 $("lPrev").onclick = () => { if(reveal <= 0) return; reveal--; render(); push({reveal}); };
