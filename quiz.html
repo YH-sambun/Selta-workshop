@@ -23,6 +23,11 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 /* 노래 */
 .song{position:absolute;inset:0;background:#fff}
 .song img{width:100%;height:100%;object-fit:contain;display:block}
+/* 정답 때 하이라이트 영상 (iframe 은 다시 그리지 않게 stage 밖에 둔다) */
+#yt{position:fixed;left:50%;top:2.2vw;transform:translateX(-50%);width:58vw;aspect-ratio:16/9;z-index:5;border-radius:1vw;overflow:hidden;background:#000;box-shadow:0 1vw 3vw rgba(0,0,0,.35)}
+#yt iframe{width:100%;height:100%;border:0;display:block}
+body.ytOn .song img{opacity:.18;filter:blur(.3vw)}
+body.ytOn .song .ans{z-index:6;bottom:4vw}
 .badge{position:absolute;top:1.6vw;left:1.8vw;background:var(--blue);color:#fff;font-weight:800;font-size:1.6vw;border-radius:99px;padding:.4vw 1.2vw;z-index:3}
 .ans{position:absolute;left:50%;bottom:6vw;transform:translateX(-50%);background:rgba(26,34,51,.92);color:#fff;border-radius:1.4vw;padding:1.4vw 3vw;text-align:center;z-index:4;box-shadow:0 1vw 3vw rgba(0,0,0,.3);animation:pop .35s ease-out}
 .ans b{display:block;font-size:4.4vw;line-height:1.2}
@@ -55,6 +60,7 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 </head>
 <body class="tv">
 <div class="stage" id="stage"></div>
+<div id="yt" class="hide"></div>
 <div class="ctl">
   <button id="bPrev">◀ 이전</button>
   <span class="where" id="where"></span>
@@ -75,8 +81,15 @@ try{ const v = Number(sessionStorage.getItem("quiz-step")); if(v>0 && v<steps.le
 // 그림 미리 불러오기(넘길 때 깜빡이지 않게)
 window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; });
 
+// 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤
+function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "";
+  document.body.classList.toggle("ytOn", !!key); box.classList.toggle("hide", !key);
+  if(box.dataset.k === key) return; box.dataset.k = key; box.textContent = ""; if(!key) return;
+  const f = document.createElement("iframe"), st0 = s.start||0;
+  f.src = "https://www.youtube.com/embed/"+s.yt+"?autoplay=1&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1";
+  f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title; box.appendChild(f); }
 function render(){
-  const st = steps[cur], g = $("stage"); g.textContent = "";
+  const st = steps[cur], g = $("stage"); g.textContent = ""; syncYt(st);
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
     const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));

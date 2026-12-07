@@ -3,11 +3,12 @@
 // ===== 문제 데이터 (여기만 고치면 됨) =====
 // 노래: 4분할 그림(위 NotebookLM·Firefly / 아래 FLUX·GPT). 다이너마이트를 1번으로(12/4).
 const SONGS = [
-  {img:"quiz/song1.jpg", title:"Dynamite", sub:"BTS (2020)"},
-  {img:"quiz/song2.jpg", title:"빨간 맛", sub:"레드벨벳 (2017)"},
-  {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)"},
-  {img:"quiz/song4.jpg", title:"아로하", sub:"쿨 (2001) · 조정석 (2020)"},
-  {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)"},
+  // yt: 정답 화면에서 재생할 유튜브 영상 id, start: 하이라이트 시작(초), len: 재생 길이(초)
+  {img:"quiz/song1.jpg", title:"Dynamite", sub:"BTS (2020)", yt:"gdZLi9oWNZg", start:23},
+  {img:"quiz/song2.jpg", title:"빨간 맛", sub:"레드벨벳 (2017)", yt:"WyiIGEHQP8o", start:14},
+  {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)", yt:"oJIWY9W5WAM", start:8},
+  {img:"quiz/song4.jpg", title:"아로하", sub:"쿨 (2001) · 조정석 (2020)", yt:"004x09gOAJI", start:155},
+  {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)", yt:"k-mOS0kWsMI", start:92},
 ];
 // 이모지 영화: 메인 이모지 → 힌트 1(이모지만 TV에) → 힌트 2(사회자가 말로 설명, TV엔 안 나옴) → 정답. 빨리 맞힐수록 3·2·1점.
 // 3~5번은 영화를 정하면 같은 형식으로 추가하면 돼요.
@@ -31,9 +32,9 @@ MOVIES.forEach((m,i) => [0,1,2,3].forEach(h => steps.push({k:"movie", i, h})));
 steps.push({k:"cover", part:"end"});
 
 // 맞힌 팀 기록: marks = {"s0": {t:팀, p:점수}, "m1": {...}} (s=노래, m=영화, 번호는 0부터)
-const SONG_PTS = 2, keyOf = st => st.k==="song" ? "s"+st.i : st.k==="movie" ? "m"+st.i : null;
+const YT_LEN = 30, SONG_PTS = 2, keyOf = st => st.k==="song" ? "s"+st.i : st.k==="movie" ? "m"+st.i : null;
 function totals(marks){ const out = {}; for(let t=1;t<=6;t++) out[t] = 0;
   Object.values(marks||{}).forEach(x => { if(x && x.t>=1 && x.t<=6) out[x.t] += Number(x.p)||0; }); return out; }
 const DOC = ["selta_game","quiz"];
-window.QUIZ = {SONGS, MOVIES, steps, SONG_PTS, keyOf, totals, DOC};
+window.QUIZ = {YT_LEN, SONGS, MOVIES, steps, SONG_PTS, keyOf, totals, DOC};
 })();

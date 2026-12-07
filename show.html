@@ -87,7 +87,7 @@ try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
-  const f = el("iframe"); f.src = src; f.className = "hide"; f.allow = "fullscreen";
+  const f = el("iframe"); f.src = src; f.className = "hide"; f.allow = "autoplay; encrypted-media; fullscreen";
   f.onload = () => { try{ f.contentWindow.document.addEventListener("keydown", hotkey, true); }catch(e){} };
   $("frames").appendChild(f); return frames[src] = f;
 }
