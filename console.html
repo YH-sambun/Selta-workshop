@@ -7,8 +7,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="show-data.js?v=12070823"></script>
-<script src="people.js?v=12070823"></script>
+<script src="show-data.js?v=12070827"></script>
+<script src="people.js?v=12070827"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
 *{box-sizing:border-box}
@@ -150,9 +150,10 @@ function lRender(){ const n = $("lNow"); if(!n) return; n.textContent = "";
   const total = [1,2,3,4,5,6].reduce((a,t) => a + (lPeople[t]||[]).length, 0);
   if(lSeed && (!lWin || lWin.seed !== lSeed || lWin.list.length < SHOW.LUCKY_N)) lWin = {seed: lSeed, list: SHOW.luckyPick(lPeople, lSeed)};
   const W = lSeed && lWin ? lWin.list : [];
-  n.append("TV: ", el("b",null, reveal===0 ? "추첨 전 · 참가자 "+total+"명" : reveal===1 ? "캡슐 3개 나옴 (조만 보임)" : "3개 모두 열림"));
-  if(W.length && reveal>=1) n.appendChild(el("small",null,"당첨: "+W.map((w,i) => (i+1)+". "+(reveal >= 2 ? w.name+" ("+w.team+"조)" : w.team+"조 ?")).join("  ")));
-  const L = SHOW.LUCKY_STEPS; $("lNext").textContent = reveal>=L ? "추첨 끝" : reveal===1 ? "캡슐 열기 (3명 이름 공개)" : "캡슐 3개 뽑기";
+  const L = SHOW.LUCKY_STEPS;
+  n.append("TV: ", el("b",null, reveal===0 ? "추첨 전 · 참가자 "+total+"명" : reveal===1 ? "캡슐 3개 나옴 (조만 보임)" : reveal>=L ? "3개 모두 열림" : (reveal-1)+"번째 캡슐 열림"));
+  if(W.length && reveal>=1) n.appendChild(el("small",null,"당첨: "+W.map((w,i) => (i+1)+". "+(reveal >= 2+i ? w.name+" ("+w.team+"조)" : w.team+"조 ?")).join("  ")));
+  $("lNext").textContent = reveal>=L ? "추첨 끝" : reveal>=1 ? reveal+"번째 캡슐 열기" : "캡슐 3개 뽑기";
   $("lNext").disabled = reveal>=L || !total; $("lPrev").disabled = reveal<=0; }
 $("lNext").onclick = () => { if(reveal >= SHOW.LUCKY_STEPS) return; if(!lSeed) lSeed = SHOW.newSeed(); reveal++; render(); push({reveal, drawStep: lSeed}); };
 $("lPrev").onclick = () => { if(reveal <= 0) return; reveal--; render(); push({reveal}); };
