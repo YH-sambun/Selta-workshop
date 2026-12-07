@@ -81,7 +81,7 @@ const {SEGMENTS, DOC} = window.SHOW;
 const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
-let db = null, cur = 0, reveal = 0;
+let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
@@ -98,7 +98,7 @@ function render(){
   $("card").classList.toggle("hide", !s.card);
   if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); }catch(e){} }, 50); }
   else renderCard(s);
-  $("nWhere").textContent = (cur+1)+"/"+SEGMENTS.length+" · "+s.name;
+  $("nWhere").textContent = (cur+1)+"/"+SEGMENTS.length+" · "+s.name+" · "+net;
   // 다음 순서 페이지는 미리 불러 둔다
   const nx = SEGMENTS[cur+1]; if(nx && nx.src) frame(nx.src);
 }
@@ -130,7 +130,7 @@ let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset 
 function drawRank(){
   const box = document.querySelector(".rank"); if(!box) return; box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
-  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row r3", "아직 입력된 점수가 없어요. 콘솔 '점수 입력' 탭에서 입력하면 바로 반영돼요.")); return; }
+  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row r3", net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : "아직 입력된 점수가 없어요. 콘솔 '점수 입력' 탭에서 입력하면 바로 반영돼요.")); return; }
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
   const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
@@ -169,16 +169,17 @@ render();
 (async () => { try{
   firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
+  net = "실시간 연결됨"; render();
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
     const n = Number(x.seg), rv = Number(x.reveal)||0;
     if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length && n!==cur){ cur = n; reveal = rv; freshFrame(cur); render(); }
     else if(rv !== reveal){ reveal = rv; drawRank(); } }, e => console.warn(e));
   // 시상 화면용 점수
-  db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ scManual = x.m||{}; scW15 = !!x.w15; } else { scManual = {}; scW15 = false; } drawRank(); }, e => console.warn(e));
+  db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ scManual = x.m||{}; scW15 = !!x.w15; } else { scManual = {}; scW15 = false; } scoreSeen = true; drawRank(); }, e => { console.warn(e); net = "점수 읽기 실패: Firestore 규칙 확인"; render(); });
   db.collection("selta_bal").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; scBal = (x.day===kstDay() && x.scores && Object.keys(x.scores).length) ? x.scores : null; drawRank(); }, e => console.warn(e));
   db.collection("selta_game").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; gStart = Number(x.startedAt)||0; if(gStart && gStart < SCORE.dayStart()) gStart = 0; gReset = Number(x.resetAt)||0; drawRank(); }, e => console.warn(e));
   db.collection("selta_teams").onSnapshot(s => { scRows = s.docs.map(d => d.data()); drawRank(); }, e => console.warn(e));
-}catch(e){ console.warn(e); } })();
+}catch(e){ console.warn(e); net = "연결 실패"; render(); } })();
 </script>
 </body>
 </html>
