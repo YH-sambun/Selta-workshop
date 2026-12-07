@@ -52,6 +52,8 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .mrev .tx .e{font-size:5vw;line-height:1.2;margin-bottom:1vw}
 .mrev .tx b{display:block;font-size:5vw;line-height:1.15;word-break:keep-all}
 .mrev .tx small{display:block;font-size:1.7vw;color:#C9D3E6;margin-top:.8vw}
+.mrev .more{display:flex;gap:1vw;margin-top:1.4vw}
+.mrev .more img{height:min(22vh,12vw);border-radius:.5vw;box-shadow:0 .6vw 1.6vw rgba(0,0,0,.5)}
 .mrev .tx .who{margin-top:1.4vw;font-size:2.4vw;font-weight:800;color:#FFD34D}
 @keyframes pop2{from{transform:scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 .hints{align-items:center}
@@ -128,7 +130,9 @@ function render(){
     if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
     if(st.h===3){ const src = m.poster || ("quiz/movie"+(st.i+1)+".jpg"), r = el("div","mrev"), bg = el("div","bg"), im = el("img","poster"), tx = el("div","tx");
       bg.style.backgroundImage = "url('"+src+"')"; im.src = src; im.alt = m.title; im.onerror = () => r.remove();
-      tx.append(el("div","e",m.emo), el("b",null,m.title)); if(m.sub) tx.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) tx.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점"));
+      tx.append(el("div","e",m.emo), el("b",null,m.title)); if(m.sub) tx.append(el("small",null,m.sub));
+      if(m.more){ const mo = el("div","more"); m.more.forEach(u => { const x = el("img"); x.src = u; x.alt = ""; x.onerror = () => x.remove(); mo.appendChild(x); }); tx.appendChild(mo); }
+      const mk = marks[keyOf(st)]; if(mk) tx.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점"));
       r.append(bg, im, tx); w.appendChild(r); }
     g.appendChild(w);
   }
