@@ -95,13 +95,14 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정")); const g = el("div","agenda");
-    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo").forEach(x => { g.append(el("div","t",x.time), el("div", x.k==="open"?"on":null, x.name)); }); c.appendChild(g); }
+    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2").forEach(x => { g.append(el("div","t",x.time), el("div", x.k==="open"?"on":null, x.name)); }); c.appendChild(g); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요."].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
-  else if(s.card==="bingo"){ c.appendChild(title("휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
-    ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 우리 팀원 스티커도 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."].forEach(t => ol.appendChild(el("li",null,t)));
+  else if(s.card==="bingo" || s.card==="bingo2"){ const r2 = s.card==="bingo2"; c.appendChild(title(r2 ? "휴먼 빙고 2라운드" : "휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
+    (r2 ? ["이제부터는 우리 팀원 스티커도 OK!","아직 빈 칸을 채워서 3줄을 완성해 보세요.","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","끝날 때 완성한 줄 수로 순위를 매겨 종합 점수에 들어가요."]
+        : ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 지금은 다른 팀 사람 스티커만 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."]).forEach(t => ol.appendChild(el("li",null,t)));
     const g = el("div","bgrid"); for(let k=1;k<=9;k++) g.appendChild(el("div",null,k)); const gw = el("div"); gw.append(g, el("div","bnote","왼쪽 위부터 1~9번 칸"));
-    w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote","내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 첫 휴식 때 성공한 팀이 없으면 두 번째 휴식 때 이어서 해요.")); }
+    w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", r2 ? "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요." : "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 두 번째 휴식 때 이어서 하고, 그때는 우리 팀원 스티커도 돼요.")); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
 }
 // 시상: 공동 3위 → 1·2위 동시 공개
