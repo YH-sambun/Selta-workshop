@@ -13,6 +13,7 @@ const SEGMENTS = [
   {k:"bingo2",  time:"15:25",       name:"빙고 2라운드 안내", card:"bingo2",            tip:"두 번째 휴식: 이제 우리 팀원 스티커도 OK. 안내 후 '다음 게임으로'."},
   {k:"break2",  time:"15:25~15:40", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"첫 휴식에 빙고 성공 팀이 없었다면 빙고 계속. 끝나면 '점수 입력' 탭 휴먼 빙고 줄에 순위(1~6)."},
   {k:"selta",   time:"15:40~16:00", name:"셀타 해독",        src:"index.html#board",   tip:"아래 '해독 시작'(또는 TV 현황판 버튼)으로 시작. 점수는 자동 집계."},
+  {k:"lucky",   time:"16:00",       name:"행운의 캡슐 추첨", card:"lucky",             tip:"등록한 참가자 중 3명 추첨(상품권). '캡슐 뽑기'로 조만 보이는 캡슐이 나오고, '캡슐 열기'로 이름 공개. TV에서 →도 돼요."},
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"'공동 3위 공개'(3~6위 팀) → '1·2위 공개' 순서. TV에서 →도 돼요."},
 ];
 const DOC = ["selta_game","show"];
@@ -40,5 +41,14 @@ async function signIn(onTry){
       const r = await Promise.race([auth.signInAnonymously(), new Promise((_,rej) => setTimeout(() => rej(new Error("timeout")), 8000))]); return r.user; }
     catch(e){ console.warn("signIn", i, e); if(i===4) throw e; await new Promise(r => setTimeout(r, 1500)); } }
 }
-window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame, signIn};
+// 행운의 캡슐 추첨: 등록 명단(PEOPLE.numbered 결과)에서 seed 로 3명을 고른다. TV와 콘솔이 같은 결과를 낸다.
+// 사람마다 (seed, 문서 id)로 점수를 매겨 높은 순 3명 → 명단 순서와 상관없이 같고, 나중에 한 명 늘어도 거의 안 바뀐다.
+const LUCKY_N = 3, LUCKY_STEPS = 2*LUCKY_N;
+function luckyPick(byTeam, seed){
+  const all = []; for(let t=1;t<=6;t++) (byTeam[t]||[]).forEach(p => all.push({id: p.id, name: p.name, team: t, no: p.no}));
+  const h = str => { let x = (seed>>>0) ^ 0x9E3779B9; for(let i=0;i<str.length;i++){ x = Math.imul(x ^ str.charCodeAt(i), 0x85EBCA6B); x ^= x>>>13; } x = Math.imul(x ^ (x>>>16), 0xC2B2AE35); return (x ^ (x>>>16))>>>0; };
+  return all.map(p => Object.assign(p, {h: h(p.id)})).sort((a,b) => b.h-a.h || (a.id<b.id?-1:1)).slice(0, LUCKY_N);
+}
+const newSeed = () => 1 + Math.floor(Math.random()*2e9);
+window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame, signIn, LUCKY_N, LUCKY_STEPS, luckyPick, newSeed};
 })();
