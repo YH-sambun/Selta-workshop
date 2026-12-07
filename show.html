@@ -27,13 +27,14 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .bnote{font-size:1.5vw;color:var(--mute);margin-top:1.2vw;text-align:center}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
 /* 시상 */
-.rank{display:flex;flex-direction:column-reverse;gap:.8vw;width:min(80vw,1300px)}
+.rank{display:flex;flex-direction:column;gap:.8vw;width:min(80vw,1300px)}
 .rank .row{display:grid;grid-template-columns:7vw 1fr 12vw;align-items:center;background:var(--soft);border-radius:1.2vw;padding:1vw 2vw;font-size:2.6vw;transition:all .5s}
 .rank .row b{color:var(--blue)}
 .rank .row .pt{text-align:right;font-weight:800}
 .rank .row.hid{opacity:.15;filter:blur(.6vw)}
 .rank .row.p1{background:var(--gold);font-size:3.4vw}
 .rank .row.p1 b{color:#8A5A00}
+.rank .row.r3{grid-template-columns:12vw 1fr;font-size:2.2vw}
 .nav{position:fixed;left:50%;top:.6vw;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:4px 6px;z-index:20;opacity:0;transition:opacity .25s;font-size:13px}
 .nav:hover,.nav.show{opacity:1}
 .nav button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
@@ -86,20 +87,23 @@ function renderCard(s){
     ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 우리 팀원 스티커도 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."].forEach(t => ol.appendChild(el("li",null,t)));
     const g = el("div","bgrid"); for(let k=1;k<=9;k++) g.appendChild(el("div",null,k)); const gw = el("div"); gw.append(g, el("div","bnote","왼쪽 위부터 1~9번 칸"));
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote","내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 첫 휴식 때 성공한 팀이 없으면 두 번째 휴식 때 이어서 해요.")); }
-  else if(s.card==="award"){ c.appendChild(el("h1",null,"🏆 최종 종합 순위")); c.appendChild(el("div","rank")); drawRank(); }
+  else if(s.card==="award"){ c.appendChild(el("h1",null,"🏆 시상")); c.appendChild(el("div","rank")); drawRank(); }
 }
-// 시상: 6위부터 한 팀씩 공개
+// 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
 function drawRank(){
   const box = document.querySelector(".rank"); if(!box) return; box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
-  const shown = r.order.length - reveal; // order[0]=1위. 아래(6위)부터 보이게
-  r.order.forEach((t,i) => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(i < shown ? " hid" : ""));
-    row.append(el("b",null,r.place[t]+"위"), el("span",null,t+"팀"), el("span","pt",r.total[t]+"점")); box.appendChild(row); });
+  // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
+  const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
+  top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
+    row.append(el("b",null,r.place[t]+"위"), el("span",null, topOn ? t+"팀" : "? 팀"), el("span","pt", topOn ? r.total[t]+"점" : "")); box.appendChild(row); });
+  if(rest.length){ const row = el("div","row r3"+(restOn ? "" : " hid"));
+    row.append(el("b",null,"공동 3위"), el("span",null, restOn ? rest.map(t => t+"팀").join(" · ") : "? 팀"), el("span","pt","")); box.appendChild(row); }
 }
 function step(d){
   const s = SEGMENTS[cur];
-  if(s.card==="award" && d>0 && reveal < 6){ reveal++; drawRank(); push({reveal}); return; }
+  if(s.card==="award" && d>0 && reveal < 2){ reveal++; drawRank(); push({reveal}); return; }
   if(s.card==="award" && d<0 && reveal > 0){ reveal--; drawRank(); push({reveal}); return; }
   setSeg(cur+d);
 }

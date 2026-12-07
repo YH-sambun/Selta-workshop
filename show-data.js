@@ -12,7 +12,7 @@ const SEGMENTS = [
   {k:"thread",  time:"14:55~15:25", name:"마음의 실타래",    card:"thread",            tip:"끝나면 '점수 입력' 탭 마음의 실타래 줄에 성공 라운드 수."},
   {k:"break2",  time:"15:25~15:40", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"첫 휴식에 빙고 성공 팀이 없었다면 빙고 계속. 끝나면 '점수 입력' 탭 휴먼 빙고 줄에 순위(1~6)."},
   {k:"selta",   time:"15:40~16:00", name:"셀타 해독",        src:"index.html#board",   tip:"TV 현황판에서 '해독 시작'. 점수는 자동 집계."},
-  {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"종합 순위가 6위부터 한 팀씩 공개돼요. TV에서 → 또는 여기서 '순위 한 팀 더 공개'."},
+  {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"'공동 3위 공개'(3~6위 팀) → '1·2위 공개' 순서. TV에서 →도 돼요."},
 ];
 const DOC = ["selta_game","show"];
 // 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)

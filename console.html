@@ -56,7 +56,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="now" id="now"></div>
   <div class="ctl"><button id="bPrev">◀ 이전 게임으로</button><button class="pri" id="bNext">다음 게임으로 ▶</button></div>
   <div class="hide" id="drawCtl"><div class="dnow" id="dNow"></div><div class="ctl"><button id="dPrev">◀ 이어 그리기 이전</button><button class="pri" id="dNext">이어 그리기 다음 ▶</button></div></div>
-  <div class="ctl hide" id="awardCtl"><button id="rPrev">순위 하나 가리기</button><button class="pri" id="rNext">순위 한 팀 더 공개</button></div>
+  <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
   <div class="links">TV에는 <a href="show.html" target="_blank">show.html</a>을 전체 화면으로 띄워 두세요. 여기서 순서를 바꾸면 TV가 따라 바뀌어요.<br>
   밸런스 게임과 셀타 해독은 TV 화면 안의 버튼(또는 Space)으로 진행해요. TV 노트북에서 Ctrl+← / Ctrl+→로도 순서를 바꿀 수 있어요.</div>
@@ -89,7 +89,7 @@ function render(){
   $("drawCtl").classList.toggle("hide", s.k!=="draw");
   const dn = $("dNow"); dn.textContent = ""; dn.append("TV: ", el("b",null,DRAW_STEPS[dStep]||"")); dn.append(el("small",null,"제시어: "+DRAW_WORDS.join(" → ")+"  ("+(dStep+1)+"/"+DRAW_STEPS.length+")"));
   $("dPrev").disabled = dStep<=0; $("dNext").disabled = dStep>=DRAW_STEPS.length-1;
-  $("rNext").textContent = reveal>=6 ? "모두 공개됨" : "순위 한 팀 더 공개 ("+reveal+"/6)"; $("rNext").disabled = reveal>=6; $("rPrev").disabled = reveal<=0;
+  $("rNext").textContent = reveal>=2 ? "모두 공개됨" : reveal===1 ? "1·2위 공개" : "공동 3위 공개"; $("rNext").disabled = reveal>=2; $("rPrev").disabled = reveal<=0;
   const ol = $("seg"); ol.textContent = "";
   SEGMENTS.forEach((x,i) => { const li = el("li", i===cur?"on":null); li.append(el("span","n",i+1), el("span","t",x.time), el("span","nm",x.name));
     const b = el("button",null, i===cur ? "TV에 표시 중" : "TV에 띄우기"); b.disabled = i===cur; b.onclick = () => setSeg(i); li.appendChild(b); ol.appendChild(li); });
@@ -102,7 +102,7 @@ function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur)
 $("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1); $("tNext").onclick = () => setSeg(cur+1);
 $("dNext").onclick = () => { dStep = Math.min(DRAW_STEPS.length-1, dStep+1); render(); push({drawStep: dStep}); };
 $("dPrev").onclick = () => { dStep = Math.max(0, dStep-1); render(); push({drawStep: dStep}); };
-$("rNext").onclick = () => { reveal = Math.min(6, reveal+1); render(); push({reveal}); };
+$("rNext").onclick = () => { reveal = Math.min(2, reveal+1); render(); push({reveal}); };
 $("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 render();
 
