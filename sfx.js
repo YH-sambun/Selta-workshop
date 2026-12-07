@@ -10,9 +10,9 @@ const SFX = (() => {
   function applause(){ // TV 쇼 화면(show.html) 안에서 열렸으면 바깥 화면의 소리 장치로 낸다 (클릭 기록이 바깥에 있어서)
     try{ if(window.parent !== window && typeof window.parent.applause === "function"){ window.parent.applause(); return; } }catch(e){}
     const a = ac(); if(!a) return; const t = a.currentTime + .05; // 손뼉 소리를 여러 번 겹쳐서 약 3.5초
-    for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = .035*(1 - d/4.2)*(.5+Math.random());
-      noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, 1.1); }
-    noise(t, 3.6, .035, 1800, .4); }
+    for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = 1.0*(1 - d/4.2)*(.5+Math.random());
+      noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, .7); }
+    noise(t, 3.6, .2, 1800, .4); }
   // 화면을 처음 누르거나 키를 누르면 소리 장치를 깨워 둔다 (브라우저 자동재생 제한)
   ["pointerdown","keydown"].forEach(ev => addEventListener(ev, () => ac(), {once:true}));
   return {applause};

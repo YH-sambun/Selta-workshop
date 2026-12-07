@@ -164,9 +164,9 @@ function fanfare(){ const a = ac(); if(!a) return; const t = a.currentTime + .05
   [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.2],[1046.5,.52,.9]].forEach(([f,d,l]) => { tone(t+d, f, l, .26, "square"); tone(t+d, f*2, l, .07, "triangle"); });
   tone(t+.52, 1318.5, .9, .12, "triangle"); applause(t+.5); }
 function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentTime; // 박수 (손뼉 소리를 여러 번 겹쳐서)
-  for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = .035*(1 - d/4.2)*(.5+Math.random());
-    noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, 1.1); }
-  noise(t, 3.6, .035, 1800, .4); }
+  for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = 1.0*(1 - d/4.2)*(.5+Math.random());
+    noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, .7); }
+  noise(t, 3.6, .2, 1800, .4); }
 
 // 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
