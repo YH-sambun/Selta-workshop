@@ -32,9 +32,20 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .agenda{display:grid;grid-template-columns:auto 1fr;gap:.5vw 2.4vw;font-size:2vw;text-align:left}
 .agenda .t{color:var(--mute);font-variant-numeric:tabular-nums}
 .agenda .on{color:var(--blue);font-weight:800}
-.bingo{display:flex;gap:4vw;align-items:center;text-align:left}
-.bgrid{display:grid;grid-template-columns:repeat(3,7.4vw);grid-template-rows:repeat(3,7.4vw);border:.3vw solid var(--text);flex:none}
-.bgrid div{border:.12vw solid #B8C2D3;display:flex;align-items:center;justify-content:center;font-size:2.6vw;font-weight:800;color:var(--blue)}
+.bingo{display:flex;gap:3vw;align-items:center;text-align:left}
+.bingo .rules{font-size:1.95vw}
+.bgrid{display:grid;grid-template-columns:repeat(3,8.2vw);grid-template-rows:repeat(3,8.2vw);border:.3vw solid var(--text);flex:none;width:fit-content;margin:0 auto}
+.bgrid>div{position:relative;border:.12vw solid #B8C2D3;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:1.5vw .4vw 0;font-size:.9vw;line-height:1.3;text-align:center;color:var(--mute);word-break:keep-all}
+.bgrid>div .no{position:absolute;left:.4vw;top:.2vw;font-size:1.05vw;font-weight:800;color:var(--blue)}
+.bgrid>div.ex{color:var(--text);font-weight:700;background:#FFFDF4}
+/* 견출지: 빨간 이중 테두리 라벨이 붙는 예시 */
+.lbl{position:absolute;left:50%;bottom:.7vw;width:6.9vw;height:2.6vw;background:#fff;border:.2vw solid #E01B1B;border-radius:.55vw;box-shadow:inset 0 0 0 .18vw #fff,inset 0 0 0 .27vw #E01B1B,0 .15vw .3vw rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-family:"Gaegu","Nanum Pen Script",cursive;font-weight:700;font-size:1.6vw;color:#14213D;transform:translateX(-50%) rotate(-4deg);animation:stick 6s ease-in-out infinite}
+@keyframes stick{0%,12%{opacity:0;transform:translate(-50%,-6vw) rotate(-16deg) scale(1.5)}
+ 26%{opacity:1;transform:translate(-50%,.3vw) rotate(-2deg) scale(.96)}
+ 31%,88%{opacity:1;transform:translateX(-50%) rotate(-4deg) scale(1)}
+ 96%,100%{opacity:0;transform:translateX(-50%) rotate(-4deg) scale(1)}}
+.exn{font-size:1.15vw;color:var(--mute);margin-top:.6vw;text-align:center}
+.exn b{color:#E01B1B}
 .bnote{font-size:1.5vw;color:var(--mute);margin-top:1.2vw;text-align:center}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
 /* 시상 */
@@ -52,6 +63,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .nav span{color:var(--mute);padding:0 6px;white-space:nowrap}
 .hot{position:fixed;left:0;right:0;top:0;height:14px;z-index:19}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="frames"></div>
@@ -101,7 +113,10 @@ function renderCard(s){
   else if(s.card==="bingo" || s.card==="bingo2"){ const r2 = s.card==="bingo2"; c.appendChild(title(r2 ? "휴먼 빙고 2라운드" : "휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
     (r2 ? ["이제부터는 우리 팀원 스티커도 OK!","아직 빈 칸을 채워서 3줄을 완성해 보세요.","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","끝날 때 완성한 줄 수로 순위를 매겨 종합 점수에 들어가요."]
         : ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 지금은 다른 팀 사람 스티커만 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."]).forEach(t => ol.appendChild(el("li",null,t)));
-    const g = el("div","bgrid"); for(let k=1;k<=9;k++) g.appendChild(el("div",null,k)); const gw = el("div"); gw.append(g, el("div","bnote","왼쪽 위부터 1~9번 칸"));
+    const g = el("div","bgrid"); for(let k=1;k<=9;k++){ const d = el("div", k===1 ? "ex" : null); d.appendChild(el("span","no",k));
+      if(k===1){ d.append("지금 당장 집에 가고 싶은 사람", el("div","lbl","박성진")); } else d.append("…"); g.appendChild(d); }
+    const gw = el("div"); const ex = el("div","exn"); ex.append("예시: 질문에 맞는 사람의 ", el("b",null,"이름 스티커"), "를 받아 붙여요"); ex.appendChild(el("div",null,"칸 번호는 왼쪽 위부터 1~9"));
+    gw.append(g, ex);
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", r2 ? "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요." : "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 두 번째 휴식 때 이어서 하고, 그때는 우리 팀원 스티커도 돼요.")); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
 }
