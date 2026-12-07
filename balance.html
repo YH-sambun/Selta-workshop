@@ -214,7 +214,7 @@ const stListeners = [];
 function applyState(x){
   x = x || {};
   if(x.day !== kstDay()) x = {q:-1, phase:"wait", qAt:0, resetAt:0, day:kstDay(), res:null, scores:{}};
-  S = {q: x.q ?? -1, phase: x.phase || "wait", qAt: x.qAt || 0, resetAt: x.resetAt || 0, day: x.day, res: x.res || null, scores: x.scores || {}, view: x.view || null};
+  S = {q: x.q ?? -1, phase: x.phase || "wait", qAt: x.qAt || 0, resetAt: x.resetAt || 0, day: x.day, res: x.res || null, scores: x.scores || {}, view: (x.res && x.res.view) || null};
   stListeners.forEach(f => f());
 }
 let watching = false;
@@ -334,6 +334,8 @@ let votes = [], hostFb = null, resetArm = 0;
 async function setState(patch){
   const next = Object.assign({q:S.q, phase:S.phase, qAt:S.qAt, resetAt:S.resetAt, day:kstDay(), res:S.res, scores:S.scores, view:S.view||null}, patch);
   if(patch.phase && patch.phase!==S.phase && !("view" in patch)) next.view = null; // 단계가 바뀌면 문항별 결과 화면은 닫는다
+  // view(문항별 결과 열기)는 res 안에 넣어 공유한다: Firestore 규칙이 정해진 칸(q, phase, res…)만 허용해서
+  const view1 = next.view || null; delete next.view; next.res = next.res ? Object.assign({}, next.res, {view: view1}) : (view1 ? {view: view1} : null);
   applyState(next);
   if(hostFb){ try{ await hostFb.db.collection(ST[0]).doc(ST[1]).set(next); }catch(e){ console.warn(e); } }
 }
@@ -366,7 +368,7 @@ function startHost(){
   $("cPrev").onclick = () => { if(S.q>0) setState({q:S.q-1, phase:"result", res:(()=>{ const r=scoreQuestion(S.q-1,curVotes()); return {q:S.q-1,A:r.A,B:r.B,teams:r.teams}; })()}); };
   $("cEnd").onclick = () => setState({phase:"end", scores: totals()});
   $("cAw").onclick = () => setState({phase:"awards", scores: totals(), view:null});
-  $("cStats").onclick = () => setState({view: S.view==="stats" ? null : "stats"}); // TV와 진행 콘솔이 같이 따라가도록 공유 상태에 저장
+  $("cStats").onclick = () => setState({view: S.view==="stats" ? null : "stats"}); // TV와 진행 콘솔이 같이 따라간다
   $("cCsv").onclick = saveCsv;
   $("cReset").onclick = () => { if(Date.now()-resetArm > 4000){ resetArm = Date.now(); $("cReset").textContent = "한 번 더 누르면 초기화"; setTimeout(()=>$("cReset").textContent="기록 초기화", 4000); return; }
     resetArm = 0; $("cReset").textContent = "기록 초기화"; setState({q:-1, phase:"wait", qAt:0, resetAt: Date.now(), res:null, scores:{}, view:null}); };
