@@ -67,6 +67,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rank .row.p1 b{color:#8A5A00}
 .rank .row.r3{grid-template-columns:12vw 1fr;font-size:2.2vw}
 .rank .row.msg{display:block;text-align:center;font-size:1.9vw;color:var(--mute);line-height:1.5;word-break:keep-all}
+#snd{position:fixed;right:1vw;bottom:1vw;z-index:30;background:#1d2433;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:600 15px/1 Pretendard,sans-serif;cursor:pointer;opacity:.85}
 .nav{position:fixed;left:50%;top:.6vw;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:4px 6px;z-index:20;opacity:0;transition:opacity .25s;font-size:13px}
 .nav:hover,.nav.show{opacity:1}
 .nav button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
@@ -80,6 +81,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <div id="frames"></div>
 <div class="card hide" id="card"></div>
 <div class="hot" onmouseenter="document.getElementById('nav').classList.add('show')"></div>
+<button id="snd" hidden>🔇 화면을 한 번 클릭하면 소리가 켜져요</button>
 <div class="nav" id="nav" onmouseleave="this.classList.remove('show')">
   <button id="nPrev">◀ 이전 게임으로</button><span id="nWhere"></span><button id="nNext">다음 게임으로 ▶</button><button id="nFull">전체 화면</button>
 </div>
@@ -120,7 +122,7 @@ function renderCard(s){
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
     const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
     SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
-      ln.append(el("span","t",x.time), el("span","nm",x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
+      ln.append(el("span","t",x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
     pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
@@ -140,6 +142,13 @@ function renderCard(s){
 // 시상 효과음: 소리 파일 없이 브라우저가 직접 만들어 낸다 (드럼롤 → 팡파레 + 박수)
 let AC = null;
 function ac(){ try{ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){ return null; } return AC; }
+// 브라우저는 화면을 한 번 클릭(또는 키 입력)하기 전에는 소리를 막는다. 그 전까지 오른쪽 아래에 안내를 띄운다.
+// 퀴즈·이어 그리기(iframe) 안을 클릭해도 이 페이지에 클릭 기록이 남으므로 주기적으로 확인한다.
+function sndCheck(){ const b = document.getElementById("snd"); if(!b) return; const on = AC && AC.state==="running";
+  if(!on && navigator.userActivation && navigator.userActivation.hasBeenActive) ac();
+  b.hidden = !!(AC && AC.state==="running"); }
+["pointerdown","keydown"].forEach(ev => addEventListener(ev, () => { ac(); setTimeout(sndCheck, 300); }));
+setInterval(sndCheck, 1500); setTimeout(sndCheck, 800);
 function tone(t0, freq, dur, vol, type){ const a = ac(); if(!a) return; const o = a.createOscillator(), g = a.createGain();
   o.type = type||"triangle"; o.frequency.setValueAtTime(freq, t0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0+.02);
   g.gain.exponentialRampToValueAtTime(.0001, t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); }

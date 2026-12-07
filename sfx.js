@@ -7,7 +7,9 @@ const SFX = (() => {
     const src = a.createBufferSource(); src.buffer = b; const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = hz||1800; f.Q.value = q||1;
     const g = a.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
     src.connect(f).connect(g).connect(a.destination); src.start(t0); src.stop(t0+dur); }
-  function applause(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 손뼉 소리를 여러 번 겹쳐서 약 3.5초
+  function applause(){ // TV 쇼 화면(show.html) 안에서 열렸으면 바깥 화면의 소리 장치로 낸다 (클릭 기록이 바깥에 있어서)
+    try{ if(window.parent !== window && typeof window.parent.applause === "function"){ window.parent.applause(); return; } }catch(e){}
+    const a = ac(); if(!a) return; const t = a.currentTime + .05; // 손뼉 소리를 여러 번 겹쳐서 약 3.5초
     for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = .035*(1 - d/4.2)*(.5+Math.random());
       noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, 1.1); }
     noise(t, 3.6, .035, 1800, .4); }

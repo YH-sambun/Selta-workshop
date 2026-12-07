@@ -661,6 +661,8 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) kickNet(
 window.addEventListener("online",kickNet); window.addEventListener("pageshow",kickNet);
 // 대기 화면에서는 6초마다 시작 여부를 서버에서 한 번 더 확인 (실시간 연결이 늦어도 6초 안에 열림)
 setInterval(()=>{ if(gameWatching && me && !gameStart && !document.hidden) pullGame(); },6000);
+// 현황판(TV)은 실시간 연결이 끊겨 있어도 시작·초기화가 6초 안에 반영되도록 항상 서버에서 한 번 더 확인
+setInterval(()=>{ if(gameWatching && boardStarted && !document.hidden) pullGame(); },6000);
 async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
   if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v},{merge:true}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
