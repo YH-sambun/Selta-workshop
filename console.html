@@ -37,6 +37,7 @@ ol.seg li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 ol.seg li.on{background:var(--blue2);border-radius:10px}
 ol.seg li.on .nm{font-weight:800;color:var(--blue)}
 ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+#balCtl iframe{height:700px;border:1.5px solid var(--line);border-radius:12px;margin-top:12px}
 .dnow{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
 .dnow b{color:var(--blue)}
 .dnow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
@@ -65,6 +66,8 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="now" id="now"></div>
   <div class="ctl"><button id="bPrev">◀ 이전 게임으로</button><button class="pri" id="bNext">다음 게임으로 ▶</button></div>
   <div class="hide" id="drawCtl"><div class="dnow" id="dNow"></div><div class="ctl"><button id="dPrev">◀ 이어 그리기 이전</button><button class="pri" id="dNext">이어 그리기 다음 ▶</button></div></div>
+  <div class="hide" id="balCtl"><div class="dnow">아래 화면의 버튼이 TV 밸런스 게임과 똑같이 움직여요. (문제 시작 · 마감 · 문항별 결과 · 결과 분석)</div><iframe data-src="balance.html#remote" title="밸런스 게임 진행"></iframe></div>
+  <div class="hide" id="seltaCtl"><div class="dnow" id="sNow"></div><div class="ctl"><button id="sStop">멈추고 처음으로</button><button class="pri" id="sStart">해독 시작</button></div></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
   <div class="reset">
@@ -75,7 +78,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
     <div class="rsmsg" id="rsMsg"></div>
   </div>
   <div class="links">TV에는 <a href="show.html" target="_blank">show.html</a>을 전체 화면으로 띄워 두세요. 여기서 순서를 바꾸면 TV가 따라 바뀌어요.<br>
-  밸런스 게임과 셀타 해독은 TV 화면 안의 버튼(또는 Space)으로 진행해요. TV 노트북에서 Ctrl+← / Ctrl+→로도 순서를 바꿀 수 있어요.</div>
+  밸런스 게임과 셀타 해독도 이 화면에서 진행할 수 있어요 (TV 화면 안의 버튼도 그대로 돼요). TV 노트북에서 Ctrl+← / Ctrl+→로도 순서를 바꿀 수 있어요.</div>
 </div>
 <div id="pQuiz" class="hide"><iframe data-src="assist.html#embed" title="퀴즈 집계"></iframe></div>
 <div id="pScore" class="hide"><iframe data-src="score.html" title="점수 입력"></iframe></div>
@@ -104,6 +107,8 @@ function render(){
   const nx = SEGMENTS[cur+1]; $("tNext").textContent = nx ? "다음 게임: "+nx.name+" ▶" : "마지막 순서"; $("tNext").disabled = !nx;
   $("awardCtl").classList.toggle("hide", s.card!=="award");
   $("drawCtl").classList.toggle("hide", s.k!=="draw");
+  $("balCtl").classList.toggle("hide", s.k!=="balance"); if(s.k==="balance"){ const f = $("balCtl").querySelector("iframe"); if(!f.src) f.src = f.dataset.src; }
+  $("seltaCtl").classList.toggle("hide", s.k!=="selta"); sTick();
   const dn = $("dNow"); dn.textContent = ""; dn.append("TV: ", el("b",null,DRAW_STEPS[dStep]||"")); dn.append(el("small",null,"제시어: "+DRAW_WORDS.join(" → ")+"  ("+(dStep+1)+"/"+DRAW_STEPS.length+")"));
   $("dPrev").disabled = dStep<=0; $("dNext").disabled = dStep>=DRAW_STEPS.length-1;
   $("rNext").textContent = reveal>=2 ? "모두 공개됨" : reveal===1 ? "1·2위 공개" : "공동 3위 공개"; $("rNext").disabled = reveal>=2; $("rPrev").disabled = reveal<=0;
@@ -119,6 +124,17 @@ function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur)
 $("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1); $("tNext").onclick = () => setSeg(cur+1);
 $("dNext").onclick = () => { dStep = Math.min(DRAW_STEPS.length-1, dStep+1); render(); push({drawStep: dStep}); };
 $("dPrev").onclick = () => { dStep = Math.max(0, dStep-1); render(); push({drawStep: dStep}); };
+// 셀타 해독: TV 현황판과 같은 시작 시각(selta_game/state.startedAt)을 쓴다
+const SELTA_MIN = 15; let sStart = 0, sArm = 0;
+function sTick(){ const n = $("sNow"); if(!n || $("seltaCtl").classList.contains("hide")) return; n.textContent = "";
+  if(!sStart){ n.append("TV: ", el("b",null,"시작 전"), el("small",null,"'해독 시작'을 누르면 TV 현황판과 휴대폰에 "+SELTA_MIN+"분 타이머가 시작돼요.")); }
+  else { const left = Math.max(0, sStart + SELTA_MIN*60000 - Date.now()), sec = Math.ceil(left/1000);
+    n.append("TV: ", el("b",null, left ? "진행 중 · 남은 시간 "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0") : "시간 종료")); }
+  $("sStart").disabled = !!sStart; $("sStop").disabled = !sStart; }
+setInterval(sTick, 1000);
+$("sStart").onclick = () => { if(!db || sStart) return; db.collection("selta_game").doc("state").set({startedAt: Date.now()}, {merge: true}).catch(e => console.warn(e)); };
+$("sStop").onclick = () => { if(!db) return; if(Date.now()-sArm > 4000){ sArm = Date.now(); $("sStop").textContent = "한 번 더 누르면 멈춰요"; setTimeout(() => { $("sStop").textContent = "멈추고 처음으로"; }, 4000); return; }
+  sArm = 0; $("sStop").textContent = "멈추고 처음으로"; db.collection("selta_game").doc("state").set({startedAt: 0}, {merge: true}).catch(e => console.warn(e)); };
 $("rNext").onclick = () => { reveal = Math.min(2, reveal+1); render(); push({reveal}); };
 $("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 // 행사 시작 전 모두 초기화: 기록을 지우고 모든 화면을 첫 순서로 되돌린다.
@@ -155,6 +171,8 @@ render();
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
     const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; dStep = Number(x.drawStep)||0; render(); },
     e => { console.warn(e); $("st").textContent = "읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
+  db.collection("selta_game").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; const v = Number(x.startedAt)||0;
+    sStart = v && kstDay(v)===kstDay() ? v : 0; sTick(); }, e => console.warn(e));
 }catch(e){ console.warn(e); $("st").textContent = "연결 실패: "+((e && (e.code||e.message))||"인터넷 연결을 확인해 주세요."); $("st").className = "st bad"; } })();
 </script>
 </body>

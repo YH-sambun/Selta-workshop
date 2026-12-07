@@ -41,6 +41,7 @@ input:focus{border-color:var(--blue)}
 .cd{font-size:13px;color:var(--mute);margin-top:4px}
 .big{font-size:40px;font-weight:800;margin:6px 0}
 /* host */
+body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.remote .ho .ctl{order:-1} body.remote .bigqr,body.remote .qrw{display:none} body.remote .ho header{display:none} body.remote .ctl{flex-wrap:wrap;gap:6px} body.remote .ctl button{padding:10px 12px} body.remote .ctl .k{display:none}
 .ho{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:24px 40px 16px;gap:16px}
 .ho header{display:flex;justify-content:space-between;align-items:center}
 .ho header .t{font-size:18px;font-weight:700;color:var(--blue);letter-spacing:.06em}
@@ -213,7 +214,7 @@ const stListeners = [];
 function applyState(x){
   x = x || {};
   if(x.day !== kstDay()) x = {q:-1, phase:"wait", qAt:0, resetAt:0, day:kstDay(), res:null, scores:{}};
-  S = {q: x.q ?? -1, phase: x.phase || "wait", qAt: x.qAt || 0, resetAt: x.resetAt || 0, day: x.day, res: x.res || null, scores: x.scores || {}};
+  S = {q: x.q ?? -1, phase: x.phase || "wait", qAt: x.qAt || 0, resetAt: x.resetAt || 0, day: x.day, res: x.res || null, scores: x.scores || {}, view: x.view || null};
   stListeners.forEach(f => f());
 }
 let watching = false;
@@ -331,7 +332,8 @@ function ranks(){ const r=[]; for(let t=1;t<=6;t++) r.push({t, s: S.scores[t]||0
 // ===================== 진행자 =====================
 let votes = [], hostFb = null, resetArm = 0;
 async function setState(patch){
-  const next = Object.assign({q:S.q, phase:S.phase, qAt:S.qAt, resetAt:S.resetAt, day:kstDay(), res:S.res, scores:S.scores}, patch);
+  const next = Object.assign({q:S.q, phase:S.phase, qAt:S.qAt, resetAt:S.resetAt, day:kstDay(), res:S.res, scores:S.scores, view:S.view||null}, patch);
+  if(patch.phase && patch.phase!==S.phase && !("view" in patch)) next.view = null; // 단계가 바뀌면 문항별 결과 화면은 닫는다
   applyState(next);
   if(hostFb){ try{ await hostFb.db.collection(ST[0]).doc(ST[1]).set(next); }catch(e){ console.warn(e); } }
 }
@@ -351,7 +353,7 @@ function closeVote(){ const r = scoreQuestion(S.q, curVotes()); S.phase="result"
 function next(){
   if(S.phase==="vote") return closeVote();
   if(S.phase==="end") return setState({phase:"awards"});
-  if(S.phase==="awards"){ if(view!=="stats"){ view = "stats"; hKey = ""; renderHost(); } return; }
+  if(S.phase==="awards"){ if(S.view!=="stats") setState({view:"stats"}); return; }
   if(S.q >= QUESTIONS.length-1 && S.phase==="result") return setState({phase:"end", scores: totals()});
   setState({q: S.phase==="wait" && S.q>=0 ? S.q : S.q+1, phase:"vote", qAt: Date.now(), res:null});
 }
@@ -363,11 +365,11 @@ function startHost(){
   $("cClose").onclick = () => { if(S.phase==="vote") closeVote(); };
   $("cPrev").onclick = () => { if(S.q>0) setState({q:S.q-1, phase:"result", res:(()=>{ const r=scoreQuestion(S.q-1,curVotes()); return {q:S.q-1,A:r.A,B:r.B,teams:r.teams}; })()}); };
   $("cEnd").onclick = () => setState({phase:"end", scores: totals()});
-  $("cAw").onclick = () => { view = null; setState({phase:"awards", scores: totals()}); };
-  $("cStats").onclick = () => { view = view==="stats" ? null : "stats"; hKey = ""; renderHost(); };
+  $("cAw").onclick = () => setState({phase:"awards", scores: totals(), view:null});
+  $("cStats").onclick = () => setState({view: S.view==="stats" ? null : "stats"}); // TV와 진행 콘솔이 같이 따라가도록 공유 상태에 저장
   $("cCsv").onclick = saveCsv;
   $("cReset").onclick = () => { if(Date.now()-resetArm > 4000){ resetArm = Date.now(); $("cReset").textContent = "한 번 더 누르면 초기화"; setTimeout(()=>$("cReset").textContent="기록 초기화", 4000); return; }
-    resetArm = 0; $("cReset").textContent = "기록 초기화"; setState({q:-1, phase:"wait", qAt:0, resetAt: Date.now(), res:null, scores:{}}); };
+    resetArm = 0; $("cReset").textContent = "기록 초기화"; setState({q:-1, phase:"wait", qAt:0, resetAt: Date.now(), res:null, scores:{}, view:null}); };
   addEventListener("keydown", e => { if(e.code==="Space" && e.target.tagName!=="INPUT"){ e.preventDefault(); next(); } });
   stListeners.push(renderHost);
   getFb().then(fb => { hostFb = fb; if(!fb) return;
@@ -382,7 +384,7 @@ function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const q = S.q, vs = liveVotes(S.q), left = 1;
   const voted = q>=0 ? vs.filter(p => p.v && (p.v[q]==="A"||p.v[q]==="B")).length : 0;
-  if(S.phase !== lastPhase){ lastPhase = S.phase; view = null; }
+  view = S.view;
   const key = [view, S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
   if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b){ const all = vs.length>0 && voted>=vs.length; b.textContent = all ? "모두 완료 ✓" : "진행 중"; b.style.color = all ? "#17A66A" : ""; } if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
   if(key === hKey) return; hKey = key;
@@ -497,7 +499,8 @@ function saveCsv(){
 function alertBox(msg){ const b = el("div","status",msg); b.style.cssText = "position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#1A2233;color:#fff;border-radius:12px;padding:12px 18px;font-size:16px;z-index:50;margin:0"; document.body.appendChild(b); setTimeout(() => b.remove(), 5000); }
 
 // ===================== 라우팅 =====================
-if(location.hash === "#host") startHost(); else startPhone();
+if(location.hash === "#remote") document.body.classList.add("remote"); // 진행 콘솔 안에 들어가는 작은 진행 화면
+if(location.hash === "#host" || location.hash === "#remote") startHost(); else startPhone();
 </script>
 </body>
 </html>
