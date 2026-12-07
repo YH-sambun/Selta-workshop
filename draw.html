@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="show-data.js"></script>
+<script src="sfx.js"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--warn:#C2410C;--warn2:#FFF1EC}
 *{box-sizing:border-box}
@@ -51,6 +52,7 @@ const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
 let cur = 0;
 try{ const v = Number(sessionStorage.getItem("draw-step")); if(v>0 && v<steps.length) cur = v; }catch(e){}
+let lastClap = -1;
 function render(){
   const st = steps[cur], g = $("stage"); g.textContent = ""; try{ sessionStorage.setItem("draw-step", cur); }catch(e){}
   g.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 이어 그리기"));
@@ -64,7 +66,7 @@ function render(){
   else if(st.k==="in"){ g.appendChild(el("div","warn","🙋 맞히는 사람, 들어오세요")); g.appendChild(el("h1",null,"그림 3장을 보고 답 3개를 적어 주세요")); g.appendChild(el("p","mute","다 적으면 6팀이 동시에 공개해요")); }
   else { g.appendChild(el("h1",null, st.r<WORDS.length ? "정답 공개" : "정답 공개 완료")); const a = el("div","ans");
     WORDS.forEach((w,i) => { const d = el("div", i<st.r ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, i<st.r ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
-    if(st.r===WORDS.length) g.appendChild(el("p","mute","맞힌 개수를 점수 입력 화면 '이어 그리기' 줄에 넣어 주세요")); }
+    if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; SFX.applause(); } }
   const names = {rule:"규칙", out:"맞히는 사람 퇴장", in:"맞히는 사람 입장"};
   $("where").textContent = (st.k==="word" ? "제시어 "+(st.i+1) : st.k==="reveal" ? "정답 "+st.r+"/"+WORDS.length : names[st.k])+" ("+(cur+1)+"/"+steps.length+")";
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;

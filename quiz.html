@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="quiz-data.js"></script>
+<script src="sfx.js"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#F5B400}
 *{box-sizing:border-box}
@@ -100,6 +101,7 @@ function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st
   const f = document.createElement("iframe"), st0 = s.start||0;
   f.src = "https://www.youtube.com/embed/"+s.yt+"?autoplay=1&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1";
   f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title; box.appendChild(f); }
+let lastClap = -1;
 function render(){
   const st = steps[cur], g = $("stage"); g.textContent = ""; syncYt(st);
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
@@ -111,7 +113,7 @@ function render(){
     else if(st.part==="movie"){ c.appendChild(el("h1",null,"🎬 이모지 영화 제목 맞히기"));
       const p1 = el("p"); p1.append("이모지를 보고 ", el("b",null,"영화 제목"), "을 맞혀 주세요"); c.appendChild(p1);
       c.appendChild(el("p",null,"힌트 없이 3점 · 힌트 1 뒤 2점 · 힌트 2 뒤 1점 · 손 들고 발표")); }
-    else { c.appendChild(el("h1",null,"퀴즈 끝! 👏")); c.appendChild(el("p",null,"점수는 팀별로 합산해서 종합 순위에 반영돼요")); }
+    else { c.appendChild(el("h1",null,"퀴즈 끝! 👏")); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
     g.appendChild(c);
   } else if(st.k==="song"){
     const s = SONGS[st.i], w = el("div","song"); const im = el("img"); im.src = s.img; im.alt = "";
