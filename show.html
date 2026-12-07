@@ -18,6 +18,17 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vw;text-align:center;background:#fff}
 .eb{color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:1.5vw}
 .card h1{font-size:5.4vw;margin:1vw 0 2vw}
+/* 손그림 장식 (doodle/*.png) */
+.card h1 .ttl{position:relative;display:inline-block;padding:0 .4em}
+.card h1 .ttl::after{content:"";position:absolute;left:8%;right:8%;bottom:-.32em;height:.36em;background:url(doodle/ul-wave.png) center/100% 100% no-repeat}
+.card h1.gold .ttl::after{background-image:url(doodle/ul-scribble-gold.png)}
+.card h1 .dd{position:absolute;pointer-events:none}
+.card h1 .dd.s1{width:.55em;left:-.45em;top:-.2em;transform:rotate(-8deg)}
+.card h1 .dd.s2{width:.32em;right:-.3em;top:.05em}
+.card h1 .dd.s3{width:.25em;right:-.55em;top:.5em}
+.rank .row{position:relative}
+.rank .row .ring{position:absolute;left:.4vw;top:50%;width:11vw;transform:translateY(-50%) rotate(-4deg);pointer-events:none}
+.rank .row .spk{position:absolute;right:-2.6vw;top:-2.4vw;width:5.4vw;pointer-events:none}
 .agenda{display:grid;grid-template-columns:auto 1fr;gap:.5vw 2.4vw;font-size:2vw;text-align:left}
 .agenda .t{color:var(--mute);font-variant-numeric:tabular-nums}
 .agenda .on{color:var(--blue);font-weight:800}
@@ -77,17 +88,21 @@ function render(){
   // 다음 순서 페이지는 미리 불러 둔다
   const nx = SEGMENTS[cur+1]; if(nx && nx.src) frame(nx.src);
 }
+// 제목: 손그림 밑줄 + 반짝이
+function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("span","ttl",text);
+  const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
+  t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
-  if(s.card==="agenda"){ c.appendChild(el("h1",null,"오늘의 일정")); const g = el("div","agenda");
+  if(s.card==="agenda"){ c.appendChild(title("오늘의 일정")); const g = el("div","agenda");
     SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo").forEach(x => { g.append(el("div","t",x.time), el("div", x.k==="open"?"on":null, x.name)); }); c.appendChild(g); }
-  else if(s.card==="thread"){ c.appendChild(el("h1",null,"🧶 마음의 실타래")); const ol = el("ol","rules");
+  else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요."].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
-  else if(s.card==="bingo"){ c.appendChild(el("h1",null,"🎯 휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
+  else if(s.card==="bingo"){ c.appendChild(title("휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
     ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 우리 팀원 스티커도 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."].forEach(t => ol.appendChild(el("li",null,t)));
     const g = el("div","bgrid"); for(let k=1;k<=9;k++) g.appendChild(el("div",null,k)); const gw = el("div"); gw.append(g, el("div","bnote","왼쪽 위부터 1~9번 칸"));
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote","내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 첫 휴식 때 성공한 팀이 없으면 두 번째 휴식 때 이어서 해요.")); }
-  else if(s.card==="award"){ c.appendChild(el("h1",null,"🏆 시상")); c.appendChild(el("div","rank")); drawRank(); }
+  else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
 }
 // 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
@@ -97,7 +112,9 @@ function drawRank(){
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
   const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
-    row.append(el("b",null,r.place[t]+"위"), el("span",null, topOn ? t+"팀" : "? 팀"), el("span","pt", topOn ? r.total[t]+"점" : "")); box.appendChild(row); });
+    row.append(el("b",null,r.place[t]+"위"), el("span",null, topOn ? t+"팀" : "? 팀"), el("span","pt", topOn ? r.total[t]+"점" : ""));
+    if(topOn && r.place[t]===1){ const g = el("img","ring"); g.src = "doodle/circle-gold.png"; g.alt = ""; const k = el("img","spk"); k.src = "doodle/burst-gold.png"; k.alt = ""; row.append(g, k); }
+    box.appendChild(row); });
   if(rest.length){ const row = el("div","row r3"+(restOn ? "" : " hid"));
     row.append(el("b",null,"공동 3위"), el("span",null, restOn ? rest.map(t => t+"팀").join(" · ") : "? 팀"), el("span","pt","")); box.appendChild(row); }
 }
