@@ -130,6 +130,7 @@ let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset 
 function drawRank(){
   const box = document.querySelector(".rank"); if(!box) return; box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
+  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row r3", "아직 입력된 점수가 없어요. 콘솔 '점수 입력' 탭에서 입력하면 바로 반영돼요.")); return; }
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
   const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
