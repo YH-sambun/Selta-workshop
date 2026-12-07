@@ -16,12 +16,13 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 .top{display:flex;align-items:center;gap:2.4vw;margin-bottom:1.6vw}
 .top .t{flex:1}
 .eb{color:var(--blue);font-size:1vw;font-weight:700;letter-spacing:.14em}
-h1{font-size:3.4vw;margin:.4vw 0 .6vw}
+h1{font-size:2.7vw;margin:.4vw 0 .6vw;word-break:keep-all}
 .sub{color:var(--mute);font-size:1.35vw;line-height:1.5}
 .sub b{color:var(--text)}
 .cnt{font-size:1.2vw;color:var(--mute);margin-top:.5vw}
 .qr{display:flex;align-items:center;gap:1.2vw;background:var(--soft);border-radius:1.2vw;padding:1vw 1.4vw}
 .qr{flex-shrink:0}
+.wall{flex-shrink:0;height:17vw;border-radius:1.2vw;display:block;box-shadow:0 .3vw 1.2vw rgba(20,40,90,.15)}
 .qr #qr{display:block;width:15vw;height:15vw;background:#fff;border-radius:.8vw;padding:.5vw}
 .qr p{margin:0;font-size:1.6vw;line-height:1.5}
 .qr p small{display:block;color:var(--mute);font-size:1vw}
@@ -39,6 +40,7 @@ li.new{background:var(--new)}
 </head>
 <body><div class="page">
   <div class="top">
+    <img class="wall" src="img/selta-wall-sm.jpg" alt="셀타스퀘어 입구">
     <div class="t">
       <div class="eb">2026 SELTASQUARE 워크샵</div>
       <h1>팀에 맞게 입력했는지 확인해 주세요</h1>
