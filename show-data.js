@@ -6,6 +6,7 @@ const SEGMENTS = [
   {k:"open",    time:"13:00~13:25", name:"오프닝",          card:"agenda",            tip:"오늘 일정 화면. 빙고판 배부."},
   {k:"quiz",    time:"13:25~13:45", name:"퀴즈 (노래·영화)", src:"quiz.html",          tip:"'퀴즈 집계' 탭에서 문제 넘기기와 맞힌 팀 기록. 점수표에 자동 반영."},
   {k:"draw",    time:"13:45~14:15", name:"이어 그리기",      src:"draw.html",          tip:"TV 화면에서 →로 넘겨요. 끝나면 '점수 입력' 탭 이어 그리기 줄에 맞힌 개수(0~3)."},
+  {k:"bingo",   time:"14:15",       name:"빙고 안내",        card:"bingo",             tip:"휴먼 빙고 규칙 화면. 설명이 끝나면 '다음 게임으로'를 눌러 휴식 화면으로."},
   {k:"break1",  time:"14:15~14:30", name:"휴식 (빙고)",      src:"index.html#lobby",   tip:"화면보호기와 종합 순위가 30초마다 바뀌어요."},
   {k:"balance", time:"14:30~14:55", name:"밸런스 게임",      src:"balance.html#host",  tip:"TV 화면의 버튼이나 Space로 진행. 점수는 자동 집계."},
   {k:"thread",  time:"14:55~15:25", name:"마음의 실타래",    card:"thread",            tip:"끝나면 '점수 입력' 탭 마음의 실타래 줄에 성공 라운드 수."},
@@ -17,5 +18,16 @@ const DOC = ["selta_game","show"];
 // 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)
 const DRAW_WORDS = ["잠수함", "나무늘보", "왕과 사는 남자"];
 const DRAW_STEPS = ["규칙", "맞히는 사람 퇴장"].concat(DRAW_WORDS.map((w,i) => "제시어 "+(i+1)+" · "+w), ["맞히는 사람 입장 (제시어 가림)"], [0,1,2,3].map(r => r<3 ? "정답 공개 "+r+"/3" : "정답 모두 공개"));
-window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS};
+// 다른 게임에서 넘어와 이 게임에 들어갈 때 첫 화면부터 시작하게 한다(지난번 마지막 화면·정답이 바로 보이지 않게).
+// 퀴즈는 맞힌 팀 기록(marks)은 두고 문제 단계만 처음으로. 이어 그리기는 show 문서의 drawStep 을 0 으로.
+const RESET_KEYS = {quiz: "quiz-step", draw: "draw-step"};
+function resetGame(db, k, day){
+  try{ if(RESET_KEYS[k]) sessionStorage.removeItem(RESET_KEYS[k]); }catch(e){}
+  if(!db || k!=="quiz") return;
+  const r = db.collection("selta_game").doc("quiz");
+  r.get().then(d => { const x = d.exists ? d.data() : {};
+    return x.day===day ? r.set({step: 0, updatedAt: Date.now()}, {merge: true}) : r.set({day, step: 0, marks: {}, updatedAt: Date.now()}); })
+   .catch(e => console.warn(e));
+}
+window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame};
 })();

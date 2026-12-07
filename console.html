@@ -96,7 +96,7 @@ function render(){
 }
 function push(x){ if(!db) return; db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({day: kstDay(), updatedAt: Date.now()}, x), {merge: true})
   .catch(e => { console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; }); }
-function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); cur = n; reveal = 0; render(); push({seg: cur, reveal: 0});
+function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; dStep = 0; SHOW.resetGame(db, SEGMENTS[cur].k, kstDay()); render(); push({seg: cur, reveal: 0, drawStep: 0});
   // 그 순서에 필요한 탭을 같이 열어 준다
   const k = SEGMENTS[cur].k; if(k==="quiz") openTab("pQuiz"); else openTab("pRun"); }
 $("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1); $("tNext").onclick = () => setSeg(cur+1);
