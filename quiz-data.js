@@ -8,7 +8,7 @@ const SONGS = [
   {img:"quiz/song2.jpg", title:"빨간 맛", sub:"레드벨벳 (2017)", yt:"WyiIGEHQP8o", start:14},
   {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)", yt:"oJIWY9W5WAM", start:10},
   {img:"quiz/song4.jpg", title:"아로하", sub:"쿨 (2001) · 조정석 (2020)", yt:"004x09gOAJI", start:156},
-  {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)", yt:"k-mOS0kWsMI", start:92},
+  {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)", yt:"k-mOS0kWsMI", start:93},
 ];
 // 포스터: quiz/movie1.jpg … movie8.jpg (정답 화면), more: 같이 보여 줄 작은 포스터
 // 이모지 영화: 메인 이모지 → 힌트 1(이모지만 TV에) → 힌트 2(사회자가 말로 설명, TV엔 안 나옴) → 정답. 빨리 맞힐수록 3·2·1점.
