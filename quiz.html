@@ -154,7 +154,9 @@ const go = d => { cur = Math.max(0, Math.min(steps.length-1, cur+d)); render(); 
 // 정답 바로 보기: 같은 문제의 정답 단계로 이동
 function toAns(){ const st = steps[cur]; for(let j=cur+1;j<steps.length;j++){ const x = steps[j]; if(x.k!==st.k || x.i!==st.i) break; if(x.ans || x.h===3){ cur = j; render(); push(); return; } } }
 $("bNext").onclick = () => go(1); $("bPrev").onclick = () => go(-1); $("bAns").onclick = toAns;
-const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+// TV 쇼 화면(show.html) 안에 있으면 바깥 화면을 전체 화면으로: 안쪽만 전체 화면이 되면 다음 순서로 넘어갈 때 풀린다
+const full = () => { let d = document; try{ if(window.parent !== window && window.parent.document) d = window.parent.document; }catch(e){}
+  if(d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(()=>{}); };
 $("bFull").onclick = full;
 document.addEventListener("keydown", e => {
   if(e.key==="ArrowRight" || e.key===" " || e.key==="PageDown" || e.key==="Enter"){ e.preventDefault(); go(1); }

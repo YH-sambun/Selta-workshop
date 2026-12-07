@@ -77,7 +77,9 @@ const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10)
 let db = null;
 const push = () => { if(db) db.collection(SHOW.DOC[0]).doc(SHOW.DOC[1]).set({day: kstDay(), drawStep: cur, updatedAt: Date.now()}, {merge: true}).catch(e => console.warn(e)); };
 const go = d => { cur = Math.max(0, Math.min(steps.length-1, cur+d)); render(); push(); };
-const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+// TV 쇼 화면(show.html) 안에 있으면 바깥 화면을 전체 화면으로: 안쪽만 전체 화면이 되면 다음 순서로 넘어갈 때 풀린다
+const full = () => { let d = document; try{ if(window.parent !== window && window.parent.document) d = window.parent.document; }catch(e){}
+  if(d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen().catch(()=>{}); };
 $("bNext").onclick = () => go(1); $("bPrev").onclick = () => go(-1); $("bFull").onclick = full;
 document.addEventListener("keydown", e => {
   if(["ArrowRight"," ","PageDown","Enter"].includes(e.key)){ e.preventDefault(); go(1); }
