@@ -7,6 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="auth.js"></script>
 <script src="score.js"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233}
@@ -76,7 +77,7 @@ let saveT = null;
 function save(){ clearTimeout(saveT); saveT = setTimeout(async () => { if(!db) return; try{ await db.collection("selta_game").doc("score").set({day: kstDay(), m: manual, w15, updatedAt: Date.now()}); $("st").textContent = "저장됨 · "+new Date().toLocaleTimeString("ko-KR"); $("st").className = "st ok"; }catch(e){ console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; } }, 500); }
 
 (async () => { try{
-  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  firebase.initializeApp(firebaseConfig); await fbSignIn(); db = firebase.firestore();
   $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
   db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ manual = x.m || {}; w15 = !!x.w15; } else { manual = {}; w15 = false; } fill(); render(); }, e => { $("st").textContent = "점수 읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
   db.collection("selta_bal").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; bal = (x.day===kstDay() && x.scores && Object.keys(x.scores).length) ? x.scores : null; render(); }, e => console.warn(e));

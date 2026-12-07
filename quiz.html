@@ -7,6 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="auth.js"></script>
 <script src="quiz-data.js"></script>
 <script src="sfx.js"></script>
 <style>
@@ -167,7 +168,7 @@ document.addEventListener("keydown", e => {
 });
 render();
 (async () => { try{
-  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  firebase.initializeApp(firebaseConfig); await fbSignIn(); db = firebase.firestore();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) { marks = {}; render(); return; }
     marks = x.marks || {}; const n = Number(x.step); if(Number.isInteger(n) && n>=0 && n<steps.length) cur = n; render(); }, e => console.warn(e));

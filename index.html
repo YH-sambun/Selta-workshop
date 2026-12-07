@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="auth.js"></script>
 <script src="score.js"></script>
 <style>
 /* Layout: phone = one fixed screen (bar, answer tablet of 6 rune lines, tile tray). #board = laptop scoreboard + QR. #hint = A3 hint board of fresco panels, no Korean. Committed single dark look: black stone + burnt copper. */
@@ -484,7 +485,7 @@ let fbP=null;
 const getFb=()=>fbP||(fbP=(async()=>{ try{
   if(!window.firebase) return null;
   if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  const cred=await firebase.auth().signInAnonymously();
+  const cred=await fbSignIn();
   // iPhone(비공개 릴레이 등)에서는 실시간 스트림이 멈추는 경우가 있어 롱폴링으로 고정
   const db = firebase.firestore(); try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent) && db.settings) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){ console.warn(e); }
   return {db, uid: cred.user.uid};
