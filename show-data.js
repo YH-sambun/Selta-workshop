@@ -30,5 +30,15 @@ function resetGame(db, k, day){
     return x.day===day ? r.set({step: 0, updatedAt: Date.now()}, {merge: true}) : r.set({day, step: 0, marks: {}, updatedAt: Date.now()}); })
    .catch(e => console.warn(e));
 }
-window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame};
+// TV(show.html)·콘솔(console.html) 로그인: 이 두 페이지는 안에 다른 게임 페이지(iframe)를 여러 개 띄워서
+// 같은 브라우저 저장소(IndexedDB)를 동시에 쓰다가 로그인이 멈출 수 있다 → 저장하지 않는 로그인(메모리)으로 하고, 8초 안에 안 되면 다시 시도.
+async function signIn(onTry){
+  const auth = firebase.auth();
+  try{ await auth.setPersistence(firebase.auth.Auth.Persistence.NONE); }catch(e){ console.warn(e); }
+  for(let i=1;i<=4;i++){ if(onTry) onTry(i);
+    try{ if(auth.currentUser) return auth.currentUser;
+      const r = await Promise.race([auth.signInAnonymously(), new Promise((_,rej) => setTimeout(() => rej(new Error("timeout")), 8000))]); return r.user; }
+    catch(e){ console.warn("signIn", i, e); if(i===4) throw e; await new Promise(r => setTimeout(r, 1500)); } }
+}
+window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame, signIn};
 })();

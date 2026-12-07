@@ -6,7 +6,7 @@ const SONGS = [
   // yt: 정답 화면에서 재생할 유튜브 영상 id, start: 하이라이트 시작(초), len: 재생 길이(초)
   {img:"quiz/song1.jpg", title:"Dynamite", sub:"BTS (2020)", yt:"gdZLi9oWNZg", start:23},
   {img:"quiz/song2.jpg", title:"빨간 맛", sub:"레드벨벳 (2017)", yt:"WyiIGEHQP8o", start:14},
-  {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)", yt:"oJIWY9W5WAM", start:8},
+  {img:"quiz/song3.jpg", title:"붉은 노을", sub:"이문세 (1988) · 빅뱅 (2008)", yt:"oJIWY9W5WAM", start:10},
   {img:"quiz/song4.jpg", title:"아로하", sub:"쿨 (2001) · 조정석 (2020)", yt:"004x09gOAJI", start:155},
   {img:"quiz/song5.jpg", title:"응급실", sub:"izi (2005)", yt:"k-mOS0kWsMI", start:92},
 ];

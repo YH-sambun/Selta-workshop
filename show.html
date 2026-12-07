@@ -29,9 +29,17 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rank .row{position:relative}
 .rank .row .ring{position:absolute;left:.4vw;top:50%;width:11vw;transform:translateY(-50%) rotate(-4deg);pointer-events:none}
 .rank .row .spk{position:absolute;right:-2.6vw;top:-2.4vw;width:5.4vw;pointer-events:none}
-.agenda{display:grid;grid-template-columns:auto 1fr;gap:.5vw 2.4vw;font-size:2vw;text-align:left}
-.agenda .t{color:var(--mute);font-variant-numeric:tabular-nums}
-.agenda .on{color:var(--blue);font-weight:800}
+/* 오늘의 일정: 클립보드 메모판 */
+.clip{position:relative;width:min(84vw,1420px);background:#B5703A;border:.5vw solid #16211F;border-radius:1.6vw;padding:1.1vw;margin-top:1vw;box-shadow:0 1.2vw 3vw rgba(22,33,31,.25)}
+.clip::before{content:"";position:absolute;left:50%;top:-2.1vw;transform:translateX(-50%);width:15vw;height:3.4vw;background:#5B9A9B;border:.45vw solid #16211F;border-radius:1vw}
+.clip::after{content:"";position:absolute;left:50%;top:-1.2vw;transform:translateX(-50%);width:1vw;height:1vw;background:#F6F0E0;border:.3vw solid #16211F;border-radius:50%;z-index:2}
+.paper{background:#F6F0E0;border-radius:.9vw;padding:3.2vw 2.4vw 1.8vw}
+.agenda{display:grid;grid-template-columns:1fr 1fr;gap:.2vw 3vw;font-size:1.95vw;text-align:left;color:#1E3A38}
+.agenda .ln{display:flex;align-items:baseline;gap:1.2vw;padding:.5vw .4vw;border-bottom:.28vw solid #1E3A38;white-space:nowrap}
+.agenda .ln .t{font-variant-numeric:tabular-nums;opacity:.72;font-size:.85em}
+.agenda .ln .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.agenda .ln.on{font-weight:800}
+.agenda .ln.on .ck{color:#E8742F;font-size:1.5em;line-height:0;margin-left:auto}
 .bingo{display:flex;gap:3vw;align-items:center;text-align:left}
 .bingo .rules{font-size:1.95vw}
 .bgrid{display:grid;grid-template-columns:repeat(3,8.2vw);grid-template-rows:repeat(3,8.2vw);border:.3vw solid var(--text);flex:none;width:fit-content;margin:0 auto}
@@ -58,6 +66,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rank .row.p1{background:var(--gold);font-size:3.4vw}
 .rank .row.p1 b{color:#8A5A00}
 .rank .row.r3{grid-template-columns:12vw 1fr;font-size:2.2vw}
+.rank .row.msg{display:block;text-align:center;font-size:1.9vw;color:var(--mute);line-height:1.5;word-break:keep-all}
 .nav{position:fixed;left:50%;top:.6vw;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:4px 6px;z-index:20;opacity:0;transition:opacity .25s;font-size:13px}
 .nav:hover,.nav.show{opacity:1}
 .nav button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
@@ -108,8 +117,11 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
   t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
-  if(s.card==="agenda"){ c.appendChild(title("오늘의 일정")); const g = el("div","agenda");
-    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2").forEach(x => { g.append(el("div","t",x.time), el("div", x.k==="open"?"on":null, x.name)); }); c.appendChild(g); }
+  if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
+    const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
+    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
+      ln.append(el("span","t",x.time), el("span","nm",x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
+    pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
   else if(s.card==="bingo" || s.card==="bingo2"){ const r2 = s.card==="bingo2"; c.appendChild(title(r2 ? "휴먼 빙고 2라운드" : "휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
@@ -125,12 +137,38 @@ function renderCard(s){
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", r2 ? "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요." : "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 두 번째 휴식 때 이어서 하고, 그때는 우리 팀원 스티커도 돼요.")); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
 }
+// 시상 효과음: 소리 파일 없이 브라우저가 직접 만들어 낸다 (드럼롤 → 팡파레 + 박수)
+let AC = null;
+function ac(){ try{ if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){ return null; } return AC; }
+function tone(t0, freq, dur, vol, type){ const a = ac(); if(!a) return; const o = a.createOscillator(), g = a.createGain();
+  o.type = type||"triangle"; o.frequency.setValueAtTime(freq, t0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0+.02);
+  g.gain.exponentialRampToValueAtTime(.0001, t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); }
+function noise(t0, dur, vol, hz, q){ const a = ac(); if(!a) return; const n = Math.floor(a.sampleRate*dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for(let i=0;i<n;i++) d[i] = (Math.random()*2-1);
+  const src = a.createBufferSource(); src.buffer = b; const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = hz||1800; f.Q.value = q||1;
+  const g = a.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
+  src.connect(f).connect(g).connect(a.destination); src.start(t0); src.stop(t0+dur); }
+function drumroll(){ const a = ac(); if(!a) return; const t = a.currentTime; // 두두두두… 점점 빠르고 크게 (약 2.6초)
+  let x = 0; for(let i=0;i<70;i++){ const p = i/70; noise(t+x, .05, .05+.3*p, 160, 1.4); tone(t+x, 90, .05, .04+.12*p, "sine"); x += .085 - .055*p; }
+  noise(t+x, .5, .5, 220, .7); }
+function fanfare(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 빠밤~
+  [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.2],[1046.5,.52,.9]].forEach(([f,d,l]) => { tone(t+d, f, l, .26, "square"); tone(t+d, f*2, l, .07, "triangle"); });
+  tone(t+.52, 1318.5, .9, .12, "triangle"); applause(t+.5); }
+function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentTime; // 박수 (손뼉 소리를 여러 번 겹쳐서)
+  for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = .035*(1 - d/4.2)*(.5+Math.random());
+    noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, 1.1); }
+  noise(t, 3.6, .035, 1800, .4); }
+
 // 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
+let lastReveal = 0;
+function revealSound(n){ if(n === lastReveal) return; const up = n > lastReveal; lastReveal = n;
+  if(!up || !SEGMENTS[cur] || SEGMENTS[cur].card!=="award") return;
+  if(n===1) drumroll(); else if(n===2) fanfare(); }
 function drawRank(){
-  const box = document.querySelector(".rank"); if(!box) return; box.textContent = "";
+  const box = document.querySelector(".rank"); if(!box) return; revealSound(reveal); box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
-  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row r3", net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : "아직 입력된 점수가 없어요. 콘솔 '점수 입력' 탭에서 입력하면 바로 반영돼요.")); return; }
+  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row msg", net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : "콘솔에서 '공동 3위 공개'를 누르면 순위가 나와요. (점수는 '점수 입력' 탭에서)")); return; }
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
   const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
@@ -167,7 +205,7 @@ $("nav").addEventListener("click", () => { const s = SEGMENTS[cur]; if(s.src && 
 render();
 
 (async () => { try{
-  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  firebase.initializeApp(firebaseConfig); await SHOW.signIn(i => { if(i>1){ net = "연결 중… ("+i+"번째 시도)"; render(); } }); db = firebase.firestore();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   net = "실시간 연결됨"; render();
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
@@ -179,7 +217,7 @@ render();
   db.collection("selta_bal").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; scBal = (x.day===kstDay() && x.scores && Object.keys(x.scores).length) ? x.scores : null; drawRank(); }, e => console.warn(e));
   db.collection("selta_game").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; gStart = Number(x.startedAt)||0; if(gStart && gStart < SCORE.dayStart()) gStart = 0; gReset = Number(x.resetAt)||0; drawRank(); }, e => console.warn(e));
   db.collection("selta_teams").onSnapshot(s => { scRows = s.docs.map(d => d.data()); drawRank(); }, e => console.warn(e));
-}catch(e){ console.warn(e); net = "연결 실패"; render(); } })();
+}catch(e){ console.warn(e); net = "연결 실패: "+((e && (e.code||e.message))||""); render(); } })();
 </script>
 </body>
 </html>

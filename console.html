@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="show-data.js"></script>
+<script src="people.js"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
 *{box-sizing:border-box}
@@ -39,6 +40,13 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
 .dnow{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
 .dnow b{color:var(--blue)}
 .dnow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.reset{margin-top:22px;border:1.5px solid #F2C0C0;background:#FFF6F6;border-radius:14px;padding:12px 14px}
+.reset b{color:#C53030;font-size:15px}
+.reset p{margin:4px 0 8px;font-size:13px;color:var(--mute);line-height:1.5}
+.reset label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text)}
+.reset .ctl{margin:10px 0 0}
+.reset button{background:#fff;border-color:#E39A9A;color:#C53030;font-weight:700}
+.rsmsg{font-size:13px;margin-top:8px;color:var(--mute)} .rsmsg.ok{color:var(--ok)} .rsmsg.bad{color:#D33}
 .links{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.8}
 .links a{color:var(--blue)}
 </style>
@@ -59,6 +67,13 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="hide" id="drawCtl"><div class="dnow" id="dNow"></div><div class="ctl"><button id="dPrev">◀ 이어 그리기 이전</button><button class="pri" id="dNext">이어 그리기 다음 ▶</button></div></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
+  <div class="reset">
+    <b>행사 시작 전 초기화</b>
+    <p>리허설로 남은 기록(점수, 퀴즈 맞힌 팀, 밸런스 게임 투표·점수, 셀타 해독 기록, 진행 순서)을 한 번에 지워요. 되돌릴 수 없어요.</p>
+    <label><input type="checkbox" id="rsPeople"> 착석 이름 등록 명단도 함께 지우기</label>
+    <div class="ctl"><button id="rsAll">모두 초기화</button></div>
+    <div class="rsmsg" id="rsMsg"></div>
+  </div>
   <div class="links">TV에는 <a href="show.html" target="_blank">show.html</a>을 전체 화면으로 띄워 두세요. 여기서 순서를 바꾸면 TV가 따라 바뀌어요.<br>
   밸런스 게임과 셀타 해독은 TV 화면 안의 버튼(또는 Space)으로 진행해요. TV 노트북에서 Ctrl+← / Ctrl+→로도 순서를 바꿀 수 있어요.</div>
 </div>
@@ -68,6 +83,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
 <script>
 const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
 const {SEGMENTS, DOC} = window.SHOW;
+const PEOPLE_COL = (window.PEOPLE && PEOPLE.COL) || "selta_people";
 const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
@@ -105,16 +121,41 @@ $("dNext").onclick = () => { dStep = Math.min(DRAW_STEPS.length-1, dStep+1); ren
 $("dPrev").onclick = () => { dStep = Math.max(0, dStep-1); render(); push({drawStep: dStep}); };
 $("rNext").onclick = () => { reveal = Math.min(2, reveal+1); render(); push({reveal}); };
 $("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
+// 행사 시작 전 모두 초기화: 기록을 지우고 모든 화면을 첫 순서로 되돌린다.
+let rsArm = 0;
+$("rsAll").onclick = async () => {
+  if(!db){ $("rsMsg").textContent = "서버에 연결된 뒤에 눌러 주세요."; $("rsMsg").className = "rsmsg bad"; return; }
+  if(Date.now()-rsArm > 5000){ rsArm = Date.now(); $("rsAll").textContent = "한 번 더 누르면 모두 지워져요"; $("rsMsg").textContent = "";
+    setTimeout(() => { if(Date.now()-rsArm >= 5000) $("rsAll").textContent = "모두 초기화"; }, 5000); return; }
+  rsArm = 0; $("rsAll").textContent = "모두 초기화"; $("rsAll").disabled = true; $("rsMsg").textContent = "지우는 중…"; $("rsMsg").className = "rsmsg";
+  const day = kstDay(), now = Date.now(), g = db.collection("selta_game");
+  try{
+    await Promise.all([
+      g.doc("score").set({day, m: {}, w15: false, updatedAt: now}),
+      g.doc("quiz").set({day, step: 0, marks: {}, updatedAt: now}),
+      g.doc("show").set({day, seg: 0, reveal: 0, drawStep: 0, updatedAt: now}),
+      g.doc("state").set({startedAt: 0, resetAt: now}),
+      db.collection("selta_bal").doc("state").set({q: -1, phase: "wait", qAt: 0, resetAt: now, day, res: null, scores: {}}),
+    ]);
+    let np = 0;
+    if($("rsPeople").checked){ const snap = await db.collection(PEOPLE_COL).get();
+      await Promise.all(snap.docs.map(d => d.ref.delete().catch(e => console.warn(e)))); np = snap.size; }
+    cur = 0; reveal = 0; dStep = 0; render();
+    $("rsMsg").textContent = "초기화했어요." + ($("rsPeople").checked ? " 등록 명단 "+np+"명도 지웠어요." : "") + " TV 화면도 첫 순서로 돌아가요.";
+    $("rsMsg").className = "rsmsg ok";
+  }catch(e){ console.warn(e); $("rsMsg").textContent = "초기화 실패: "+((e && (e.code||e.message))||"") + " (Firestore 규칙을 확인해 주세요)"; $("rsMsg").className = "rsmsg bad"; }
+  $("rsAll").disabled = false;
+};
 render();
 
 (async () => { try{
-  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  firebase.initializeApp(firebaseConfig); await SHOW.signIn(i => { if(i>1){ $("st").textContent = "연결 중… ("+i+"번째 시도)"; } }); db = firebase.firestore();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
     const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; dStep = Number(x.drawStep)||0; render(); },
     e => { console.warn(e); $("st").textContent = "읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
-}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: "+((e && (e.code||e.message))||"인터넷 연결을 확인해 주세요."); $("st").className = "st bad"; } })();
 </script>
 </body>
 </html>
