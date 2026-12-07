@@ -47,6 +47,7 @@ input:focus{border-color:var(--blue)}
 .ho header .r{color:var(--mute);font-size:16px}
 .stage{display:grid;grid-template-columns:1fr 300px;gap:28px;min-height:0}
 .main{display:flex;flex-direction:column;justify-content:center;min-height:0}
+.qsub{font-size:.55em;font-weight:600;color:var(--mute);margin-top:4px;text-align:center}
 .hq{font-size:clamp(28px,3.6vw,52px);font-weight:800;line-height:1.35;text-align:center;word-break:keep-all;margin-bottom:24px}
 .hopts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .hopt{border-radius:20px;padding:26px;color:#fff;position:relative;overflow:hidden;min-height:180px;display:flex;flex-direction:column;justify-content:space-between}
@@ -148,22 +149,22 @@ input:focus{border-color:var(--blue)}
 
 <script>
 // ===================== 문제 (임시, 행사 전에 교체) =====================
-const QUESTIONS = [  // [A, B, 질문 문구(생략하면 DEFAULT_Q)]
+const QUESTIONS = [  // [A, B, 질문 문구(생략하면 DEFAULT_Q), 부연설명(선택, 작게)]
 // 그림(선택): bal/q01a.jpg, bal/q01b.jpg … 파일을 넣으면 자동으로 나와요. 없으면 글자만 나와요.
   ["짜장", "짬뽕", "중국집 대표 메뉴는?"],
   ["겨울", "여름", "더 좋은 계절은?"],
-  ["8시 출근 5시 퇴근", "10시 출근 7시 퇴근"],
-  ["진라면 순한맛", "진라면 매운맛"],
-  ["콩국수에 소금", "콩국수에 설탕"],
+  ["8시 출근 5시 퇴근", "10시 출근 7시 퇴근", "선호하는 출근시간은?"],
+  ["진순", "진맵", "진라면은?"],
+  ["소금", "설탕", "콩국수에는?"],
   ["이별여행", "재회주파수", "덜 싫은 것은?"],
   ["물 먼저 마시고 약 띄우기", "약 먼저 먹고 물 마시기", "알약 먹을 때 나는?"],
-  ["부모님이 오셔서 치워 주시고 잔소리 듣기", "안 오시고 어지럽게 살기", "자취방에 부모님이 오신다면?"],
-  ["E인데 사람들 앞에서 자기주장 말 못하기", "I인데 대표로 발표하기"],
+  ["부모님이 오셔서 치워 주시고 잔소리 듣기", "안 오시고 어지럽게 살기", "당신은 자취생, 청소는 귀찮은데"],
+  ["E인데 사람들 앞에서 자기주장 말 못하기", "I인데 대표로 발표하기", "그나마 할만한 건?", "실제 E/I랑 다르더라도"],
   ["변명은 하면서 미안하다고는 안 하는 친구", "미안하다고 하고 상황 설명 안 하는 친구", "약속에 늦은 친구"],
   ["아이스 아메리카노", "따뜻한 아메리카노"],
   ["맛집 웨이팅 서서 2시간 하고 얻어먹기", "내 돈으로 배달시켜 먹기"],
-  ["내 말은 잘 들어 주는데 다 까먹는 친구", "말은 안 하는데 내가 한 얘기는 다 기억하는 친구"],
-  ["데워 먹기", "그냥 먹기", "먹다 남은 치킨은?"],
+  ["내 말은 잘 들어 주는데 다 까먹는 친구", "말은 안 하는데 내가 한 얘기는 다 기억하는 친구", "속 시끄러울 때 만나고 싶은 친구는?"],
+  ["데워 먹기", "그냥 먹기", "어젯밤 치킨을 먹다 남았다면", "그럴 리 없겠지만..."],
   ["춤추기", "노래하기", "갑자기 개인기를 시키면?"],
 ];
 const DEFAULT_Q = "더 좋은 것은?";
@@ -313,7 +314,7 @@ function renderPhone(){
   if(ph === "wait" || q < 0){ c.append(el("div","eb","대기 중"), el("div","q","곧 시작해요"), el("div","mute","진행자가 문제를 열면 이 화면에 바로 나와요.")); return; }
   if(ph === "end" || ph === "awards"){ const r = ranks(), mineR = r.findIndex(x => x.t===me.team)+1; c.append(el("div","eb","최종 결과"), el("div","big", mineR+"위"), el("div","mute", me.team+"팀 "+(S.scores[me.team]||0)+"점")); return; }
   const Q = QUESTIONS[q] || ["",""];
-  c.append(el("div","eb","Q"+(q+1)+" / "+QUESTIONS.length), el("div","q",Q[2]||DEFAULT_Q), el("div","cd",RULE));
+  c.append(el("div","eb","Q"+(q+1)+" / "+QUESTIONS.length), el("div","q",Q[2]||DEFAULT_Q)); if(Q[3]) c.lastChild.appendChild(el("div","qsub","("+Q[3]+")")); c.append(el("div","cd",RULE));
   const opts = el("div","opts");
   ["A","B"].forEach((k,i) => { const b = el("button","opt "+k+(mine===k?" on":"")); b.append(el("i",null,k), el("span",null,Q[i]), img(q,k,"oimg")); b.disabled = ph!=="vote";
     b.onclick = () => { if(S.phase!=="vote") return; myVotes[q] = k; local.set("bal-votes", myVotes); push(); lastKey=""; renderPhone(); }; opts.appendChild(b); });
@@ -408,7 +409,7 @@ function renderHost(){
     m.appendChild(w); return;
   }
   const Q = QUESTIONS[q] || ["",""];
-  m.appendChild(el("div","hq", Q[2]||DEFAULT_Q)); m.appendChild(el("div","hrule",RULE));
+  m.appendChild(el("div","hq", Q[2]||DEFAULT_Q)); if(Q[3]){ m.lastChild.appendChild(el("div","qsub","("+Q[3]+")")); } m.appendChild(el("div","hrule",RULE));
   const res = S.phase==="result" && S.res && S.res.q===q ? S.res : null, tot = res ? (res.A+res.B)||1 : 1;
   const ho = el("div","hopts");
   ["A","B"].forEach((k,i) => { const c = el("div","hopt "+k), f = el("div","fill"); c.append(f, img(q,k,"himg"), el("div","lab",k+". "+Q[i]));
