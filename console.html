@@ -16,7 +16,9 @@ body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple 
 .tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:8px 10px 0;overflow-x:auto}
 .tabs button{font:inherit;font-size:15px;font-weight:700;border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer;white-space:nowrap}
 .tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
-.tabs .st{margin-left:auto;align-self:center;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:8px} .tabs .st.ok{color:var(--ok)} .tabs .st.bad{color:#D33}
+.tabs .tnext{margin-left:auto;align-self:center;font:inherit;font-size:13px;font-weight:700;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:7px 12px;margin-bottom:6px;cursor:pointer;white-space:nowrap}
+.tabs .tnext:disabled{opacity:.35}
+.tabs .st{margin-left:8px;align-self:center;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:8px} .tabs .st.ok{color:var(--ok)} .tabs .st.bad{color:#D33}
 .pane{max-width:900px;margin:0 auto;padding:14px 16px 40px}
 iframe{width:100%;height:calc(100vh - 52px);border:0;display:block}
 .now{background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px}
@@ -47,6 +49,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <button data-p="pQuiz">퀴즈 집계</button>
   <button data-p="pScore">점수 입력</button>
   <button data-p="pTeam">팀 명단</button>
+  <button class="tnext hide" id="tNext" title="진행 순서 탭으로 가지 않고 TV를 다음 게임으로 넘겨요"></button>
   <span class="st" id="st">연결 중…</span>
 </div>
 <div id="pRun" class="pane">
@@ -73,6 +76,7 @@ const {DRAW_STEPS, DRAW_WORDS} = window.SHOW;
 function openTab(id){
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.p===id));
   ["pRun","pQuiz","pScore","pTeam"].forEach(p => $(p).classList.toggle("hide", p!==id));
+  $("tNext").classList.toggle("hide", id==="pRun");
   const f = $(id).querySelector("iframe"); if(f && !f.src) f.src = f.dataset.src; }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => openTab(b.dataset.p));
 
@@ -80,6 +84,7 @@ function render(){
   const s = SEGMENTS[cur], now = $("now"); now.textContent = "";
   now.append(el("small",null,"지금 TV · "+(cur+1)+"/"+SEGMENTS.length+" · "+s.time), el("h2",null,s.name), el("p",null,s.tip));
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===SEGMENTS.length-1;
+  const nx = SEGMENTS[cur+1]; $("tNext").textContent = nx ? "다음 게임: "+nx.name+" ▶" : "마지막 순서"; $("tNext").disabled = !nx;
   $("awardCtl").classList.toggle("hide", s.card!=="award");
   $("drawCtl").classList.toggle("hide", s.k!=="draw");
   const dn = $("dNow"); dn.textContent = ""; dn.append("TV: ", el("b",null,DRAW_STEPS[dStep]||"")); dn.append(el("small",null,"제시어: "+DRAW_WORDS.join(" → ")+"  ("+(dStep+1)+"/"+DRAW_STEPS.length+")"));
@@ -94,7 +99,7 @@ function push(x){ if(!db) return; db.collection(DOC[0]).doc(DOC[1]).set(Object.a
 function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); cur = n; reveal = 0; render(); push({seg: cur, reveal: 0});
   // 그 순서에 필요한 탭을 같이 열어 준다
   const k = SEGMENTS[cur].k; if(k==="quiz") openTab("pQuiz"); else openTab("pRun"); }
-$("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1);
+$("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1); $("tNext").onclick = () => setSeg(cur+1);
 $("dNext").onclick = () => { dStep = Math.min(DRAW_STEPS.length-1, dStep+1); render(); push({drawStep: dStep}); };
 $("dPrev").onclick = () => { dStep = Math.max(0, dStep-1); render(); push({drawStep: dStep}); };
 $("rNext").onclick = () => { reveal = Math.min(6, reveal+1); render(); push({reveal}); };
