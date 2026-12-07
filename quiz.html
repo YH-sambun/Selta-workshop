@@ -44,6 +44,16 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .hint.emo1{justify-content:center;align-items:center}
 .hint.emo1 span{font-size:6vw;line-height:1.2}
 .hint .say{color:var(--mute)}
+/* 영화 정답: 공식 포스터 (quiz/movie1.jpg … 없으면 이 화면 없이 기존 정답 화면) */
+.mrev{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:4vw;padding:3vw 6vw 5vw;background:#0E1424;overflow:hidden;animation:fade .45s ease-out}
+.mrev .bg{position:absolute;inset:-4vw;background-size:cover;background-position:center;filter:blur(2.4vw) brightness(.45);transform:scale(1.1)}
+.mrev img.poster{position:relative;height:min(78vh,44vw);max-width:40vw;object-fit:contain;border-radius:.8vw;box-shadow:0 1.4vw 4vw rgba(0,0,0,.55);animation:pop2 .5s ease-out}
+.mrev .tx{position:relative;color:#fff;max-width:40vw}
+.mrev .tx .e{font-size:5vw;line-height:1.2;margin-bottom:1vw}
+.mrev .tx b{display:block;font-size:5vw;line-height:1.15;word-break:keep-all}
+.mrev .tx small{display:block;font-size:1.7vw;color:#C9D3E6;margin-top:.8vw}
+.mrev .tx .who{margin-top:1.4vw;font-size:2.4vw;font-weight:800;color:#FFD34D}
+@keyframes pop2{from{transform:scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
 .hints{align-items:center}
 .hint{width:100%;justify-content:center}
 @keyframes fade{from{opacity:0;transform:translateY(.6vw)}to{opacity:1;transform:none}}
@@ -79,7 +89,7 @@ const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className =
 let cur = 0;
 try{ const v = Number(sessionStorage.getItem("quiz-step")); if(v>0 && v<steps.length) cur = v; }catch(e){}
 // 그림 미리 불러오기(넘길 때 깜빡이지 않게)
-window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; });
+window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; }).concat(MOVIES.map((m,k) => { const i = new Image(); i.onerror = () => {}; i.src = m.poster || ("quiz/movie"+(k+1)+".jpg"); return i; }));
 
 // 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤
 function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "";
@@ -116,6 +126,10 @@ function render(){
     if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2"), el("span","say","🎤 사회자 설명을 들어 보세요")); hs.appendChild(h); }
     w.appendChild(hs);
     if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
+    if(st.h===3){ const src = m.poster || ("quiz/movie"+(st.i+1)+".jpg"), r = el("div","mrev"), bg = el("div","bg"), im = el("img","poster"), tx = el("div","tx");
+      bg.style.backgroundImage = "url('"+src+"')"; im.src = src; im.alt = m.title; im.onerror = () => r.remove();
+      tx.append(el("div","e",m.emo), el("b",null,m.title)); if(m.sub) tx.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) tx.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점"));
+      r.append(bg, im, tx); w.appendChild(r); }
     g.appendChild(w);
   }
   // 조작 바
