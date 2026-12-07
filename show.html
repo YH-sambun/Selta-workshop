@@ -134,7 +134,7 @@ function renderCard(s){
       else d.append("…"); g.appendChild(d); }
     const gw = el("div"); const ex = el("div","exn"); ex.append("예시: 질문에 맞는 사람의 ", el("b",null,"이름 스티커"), "를 받아 붙여요"); ex.appendChild(el("div",null,"칸 번호는 왼쪽 위부터 1~9"));
     gw.append(g, ex);
-    w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", r2 ? "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요." : "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해요. 두 번째 휴식 때 이어서 하고, 그때는 우리 팀원 스티커도 돼요.")); }
+    w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해 주세요.")); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
 }
 // 시상 효과음: 소리 파일 없이 브라우저가 직접 만들어 낸다 (드럼롤 → 팡파레 + 박수)
