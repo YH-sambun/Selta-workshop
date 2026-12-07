@@ -34,6 +34,9 @@ ol.seg li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 ol.seg li.on{background:var(--blue2);border-radius:10px}
 ol.seg li.on .nm{font-weight:800;color:var(--blue)}
 ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+.dnow{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}
+.dnow b{color:var(--blue)}
+.dnow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .links{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.8}
 .links a{color:var(--blue)}
 </style>
@@ -48,7 +51,8 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
 </div>
 <div id="pRun" class="pane">
   <div class="now" id="now"></div>
-  <div class="ctl"><button id="bPrev">◀ 이전 순서</button><button class="pri" id="bNext">다음 순서 ▶</button></div>
+  <div class="ctl"><button id="bPrev">◀ 이전 게임으로</button><button class="pri" id="bNext">다음 게임으로 ▶</button></div>
+  <div class="hide" id="drawCtl"><div class="dnow" id="dNow"></div><div class="ctl"><button id="dPrev">◀ 이어 그리기 이전</button><button class="pri" id="dNext">이어 그리기 다음 ▶</button></div></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">순위 하나 가리기</button><button class="pri" id="rNext">순위 한 팀 더 공개</button></div>
   <ol class="seg" id="seg"></ol>
   <div class="links">TV에는 <a href="show.html" target="_blank">show.html</a>을 전체 화면으로 띄워 두세요. 여기서 순서를 바꾸면 TV가 따라 바뀌어요.<br>
@@ -63,7 +67,8 @@ const {SEGMENTS, DOC} = window.SHOW;
 const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
 const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
-let db = null, cur = 0, reveal = 0;
+let db = null, cur = 0, reveal = 0, dStep = 0;
+const {DRAW_STEPS, DRAW_WORDS} = window.SHOW;
 
 function openTab(id){
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.p===id));
@@ -76,6 +81,9 @@ function render(){
   now.append(el("small",null,"지금 TV · "+(cur+1)+"/"+SEGMENTS.length+" · "+s.time), el("h2",null,s.name), el("p",null,s.tip));
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===SEGMENTS.length-1;
   $("awardCtl").classList.toggle("hide", s.card!=="award");
+  $("drawCtl").classList.toggle("hide", s.k!=="draw");
+  const dn = $("dNow"); dn.textContent = ""; dn.append("TV: ", el("b",null,DRAW_STEPS[dStep]||"")); dn.append(el("small",null,"제시어: "+DRAW_WORDS.join(" → ")+"  ("+(dStep+1)+"/"+DRAW_STEPS.length+")"));
+  $("dPrev").disabled = dStep<=0; $("dNext").disabled = dStep>=DRAW_STEPS.length-1;
   $("rNext").textContent = reveal>=6 ? "모두 공개됨" : "순위 한 팀 더 공개 ("+reveal+"/6)"; $("rNext").disabled = reveal>=6; $("rPrev").disabled = reveal<=0;
   const ol = $("seg"); ol.textContent = "";
   SEGMENTS.forEach((x,i) => { const li = el("li", i===cur?"on":null); li.append(el("span","n",i+1), el("span","t",x.time), el("span","nm",x.name));
@@ -87,6 +95,8 @@ function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); cur = n; re
   // 그 순서에 필요한 탭을 같이 열어 준다
   const k = SEGMENTS[cur].k; if(k==="quiz") openTab("pQuiz"); else openTab("pRun"); }
 $("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1);
+$("dNext").onclick = () => { dStep = Math.min(DRAW_STEPS.length-1, dStep+1); render(); push({drawStep: dStep}); };
+$("dPrev").onclick = () => { dStep = Math.max(0, dStep-1); render(); push({drawStep: dStep}); };
 $("rNext").onclick = () => { reveal = Math.min(6, reveal+1); render(); push({reveal}); };
 $("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 render();
@@ -96,7 +106,7 @@ render();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
-    const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; render(); },
+    const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; dStep = Number(x.drawStep)||0; render(); },
     e => { console.warn(e); $("st").textContent = "읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
 }catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
 </script>

@@ -42,7 +42,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 <div class="card hide" id="card"></div>
 <div class="hot" onmouseenter="document.getElementById('nav').classList.add('show')"></div>
 <div class="nav" id="nav" onmouseleave="this.classList.remove('show')">
-  <button id="nPrev">◀ 이전 순서</button><span id="nWhere"></span><button id="nNext">다음 순서 ▶</button><button id="nFull">전체 화면</button>
+  <button id="nPrev">◀ 이전 게임으로</button><span id="nWhere"></span><button id="nNext">다음 게임으로 ▶</button><button id="nFull">전체 화면</button>
 </div>
 <script>
 // 한 화면에서 행사 순서대로 각 게임 화면을 띄운다. 순서 바꾸기: console.html(진행자 폰·노트북) 또는 Ctrl+← / Ctrl+→, 맨 위에 마우스를 올리면 버튼.
@@ -100,12 +100,16 @@ function push(x){ if(db) db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({da
 // Ctrl+← / Ctrl+→ 는 어느 게임 화면 위에서든 순서 이동. 시상 화면에서는 →·Space 로 순위 공개.
 function hotkey(e){
   if((e.ctrlKey||e.metaKey) && (e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); e.stopPropagation(); setSeg(cur+(e.key==="ArrowRight"?1:-1)); return; }
-  if(SEGMENTS[cur].card && (e.key==="ArrowRight"||e.key===" "||e.key==="ArrowLeft")){ e.preventDefault(); step(e.key==="ArrowLeft"?-1:1); }
+  if(SEGMENTS[cur].card && (e.key==="ArrowRight"||e.key===" "||e.key==="ArrowLeft")){ e.preventDefault(); step(e.key==="ArrowLeft"?-1:1); return; }
+  // TV 바깥 틀에 포커스가 있을 때 누른 키는 지금 게임 화면으로 넘겨준다(다음 순서로 넘어가지 않게)
+  const s = SEGMENTS[cur]; if(s.src && e.currentTarget===document && !(e.ctrlKey||e.metaKey)){ const f = frames[s.src];
+    try{ if(f && f.contentWindow.document !== e.target.ownerDocument){ e.preventDefault(); f.contentWindow.focus(); f.contentWindow.document.dispatchEvent(new KeyboardEvent("keydown", {key: e.key, bubbles: true})); } }catch(err){} }
   if(e.key==="f"||e.key==="F"){ if(!SEGMENTS[cur].src) full(); }
 }
 document.addEventListener("keydown", hotkey, true);
 const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
-$("nPrev").onclick = () => setSeg(cur-1); $("nNext").onclick = () => setSeg(cur+1); $("nFull").onclick = full;
+$("nPrev").onclick = () => setSeg(cur-1); $("nNext").onclick = () => setSeg(cur+1);
+$("nav").addEventListener("click", () => { const s = SEGMENTS[cur]; if(s.src && frames[s.src]) setTimeout(() => { try{ frames[s.src].contentWindow.focus(); }catch(e){} }, 0); }); $("nFull").onclick = full;
 render();
 
 (async () => { try{

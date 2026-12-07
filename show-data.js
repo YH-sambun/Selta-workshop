@@ -14,5 +14,8 @@ const SEGMENTS = [
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"종합 순위가 6위부터 한 팀씩 공개돼요. TV에서 → 또는 여기서 '순위 한 팀 더 공개'."},
 ];
 const DOC = ["selta_game","show"];
-window.SHOW = {SEGMENTS, DOC};
+// 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)
+const DRAW_WORDS = ["잠수함", "나무늘보", "왕과 사는 남자"];
+const DRAW_STEPS = ["규칙", "맞히는 사람 퇴장"].concat(DRAW_WORDS.map((w,i) => "제시어 "+(i+1)+" · "+w), ["맞히는 사람 입장 (제시어 가림)"], [0,1,2,3].map(r => r<3 ? "정답 공개 "+r+"/3" : "정답 모두 공개"));
+window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS};
 })();
