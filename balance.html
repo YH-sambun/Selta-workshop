@@ -393,7 +393,7 @@ function renderHost(){
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
   if(S.phase==="wait" && q<0){
-    const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍고 팀과 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
+    const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍으면 바로 입장돼요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
     m.appendChild(el("div","status","접속 "+vs.length+"명"));
     return;
