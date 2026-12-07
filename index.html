@@ -311,7 +311,7 @@ body.light.a4 #hgrid{break-after:page;margin-bottom:12px}
   <div id="play" hidden style="display:flex;flex-direction:column;gap:10px;height:100%">
     <div class="bar">
       <div><b id="teamName"></b> <span class="pclock" id="pClock"></span><div class="status" id="syncStatus">연결 중…</div></div>
-      <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button">나가기</button></div>
+      <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button" hidden>나가기</button></div>
     </div>
     <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg" alt="해독법"><p>입장했어요. 진행자가 시작하면 이 화면에서 정답판이 열려요.</p></div>
     <div class="frame tablet stone" id="tablet"></div>
@@ -595,8 +595,10 @@ function pickTeam(n){ pickedTeam=n; renderPick();
 function startTeam(){
   if(me && (!me.team || kstDay(me.joinedAt)!==kstDay())){ local.del("selta-me"); me=null; }
   if(!window._namesHooked){ window._namesHooked=true; nameListeners.push(()=>{ if(!document.getElementById("join").hidden) renderPick(); if(me) document.getElementById("teamName").textContent=teamLabel(me.team); }); watchNames(); }
-  document.getElementById("join").hidden=!!me; document.getElementById("play").hidden=!me;
-  if(!me){ const pf=local.get("selta-profile"); if(pf && pf.day===kstDay() && pf.team>=1 && pf.team<=6 && !window._pfUsed){ window._pfUsed=true; pickTeam(pf.team); return; } // 착석 때 me.html 에서 등록한 팀으로 바로 입장
+  const pf=local.get("selta-profile"), hasPf = pf && pf.day===kstDay() && pf.team>=1 && pf.team<=6;
+  document.getElementById("join").hidden=!!me || (hasPf && !window._pfUsed); document.getElementById("play").hidden=!me;
+  if(!me){ if(hasPf && !window._pfUsed){ window._pfUsed=true; pickTeam(pf.team); return; }
+    document.getElementById("joinNote").textContent="착석 때 이름을 등록한 정보를 찾지 못했어요. 우리 팀 번호를 눌러 입장해 주세요."; // 착석 때 me.html 에서 등록한 팀으로 바로 입장
     pickedTeam=0; document.getElementById("nameBox").hidden=true; renderPick(); return; }
   state=local.get("selta-state-"+me.id)||{solved:{},finished:null}; renderTeam(); pushState();
   if(!window._teamHooked){ window._teamHooked=true; gameListeners.push(()=>{ if(me && gameReset && (me.joinedAt||0)<gameReset){ local.del("selta-state-"+me.id); me.joinedAt=Date.now(); local.set("selta-me",me); state={solved:{},finished:null,wrong:0}; pushState(); } if(me&&state){ if(gameStart>0 && state.round!==gameStart){ state={solved:{},finished:null,wrong:0,round:gameStart}; saveLocal(); pushState(); } renderTeam(); } }); } watchGame();

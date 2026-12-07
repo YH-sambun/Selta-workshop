@@ -107,16 +107,16 @@ input:focus{border-color:var(--blue)}
 
 <!-- ============ 폰 ============ -->
 <section id="vPhone" class="ph hide">
-  <div id="pJoin">
+  <div id="pJoin" class="hide">
     <div class="eb">2026 SELTASQUARE 워크샵</div>
     <h1>밸런스 게임</h1>
-    <p class="mute">우리 팀 번호를 고르고 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표할 때 팀원끼리 말하거나 눈짓하면 안 돼요.</p>
+    <p class="mute" id="pJoinMsg">착석 때 이름을 등록한 정보를 찾지 못했어요. 우리 팀 번호를 고르고 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표할 때 팀원끼리 말하거나 눈짓하면 안 돼요.</p>
     <div class="teams" id="pTeams"></div>
     <input id="pName" maxlength="12" placeholder="이름 (예: 홍길동)" autocomplete="off">
     <button class="go" id="pGo" disabled>입장</button>
   </div>
   <div id="pPlay" class="hide">
-    <div class="chip"><span id="pMe"></span><span id="pSync" style="font-weight:600"></span><a id="pRe">다시 입장</a></div>
+    <div class="chip"><span id="pMe"></span><span id="pSync" style="font-weight:600"></span><a id="pRe" class="hide">다시 입장</a></div>
     <div class="card" id="pCard"></div>
   </div>
 </section>
@@ -273,6 +273,7 @@ function startPhone(){
   const pf = local.get("selta-profile"); // 착석 때 me.html 에서 등록한 팀·이름
   if(me){ myVotes = local.get("bal-votes") || {}; showPlay(); }
   else if(pf && pf.day === kstDay() && pf.team && pf.name) joinAs(pf.team, pf.name, true);
+  else $("pJoin").classList.remove("hide"); // 착석 등록 정보가 없을 때만 팀 고르기
   watchState(); setInterval(renderPhone, 500);
   // 대기·결과 화면에서는 8초마다 서버에서 다음 단계 여부를 직접 확인
   // 실시간 연결이 멈춰도 다음 단계로 넘어가도록 서버에서 직접 확인한다.
