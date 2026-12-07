@@ -128,7 +128,7 @@ function render(){
     w.appendChild(el("div","emo",m.emo));
     const hs = el("div","hints");
     if(st.h>=1){ const h = el("div","hint emo1"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
-    if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2"), el("span","say","🎤 사회자 설명을 들어 보세요")); hs.appendChild(h); }
+    if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2")); hs.appendChild(h); }
     w.appendChild(hs);
     if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
     if(st.h===3){ const src = m.poster || ("quiz/movie"+(st.i+1)+".jpg"), r = el("div","mrev"), bg = el("div","bg"), im = el("img","poster"), tx = el("div","tx");
