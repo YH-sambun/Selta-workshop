@@ -392,6 +392,7 @@ function renderHost(){
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
+  const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
   if(S.phase==="wait" && q<0){
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍으면 바로 입장돼요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
