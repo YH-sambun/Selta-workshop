@@ -47,6 +47,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['day','step','marks','updatedAt']);
     }
 
+    // 행사 진행 순서 (show.html TV 화면 ↔ console.html)
+    match /selta_game/show {
+      allow read: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13);
+      allow create, update: if request.auth != null
+        && request.time < timestamp.date(2026, 12, 13)
+        && request.resource.data.keys().hasOnly(['day','seg','reveal','updatedAt']);
+    }
+
     // 밸런스 게임 진행 상태 (balance.html#host)
     match /selta_bal/state {
       allow read: if request.auth != null

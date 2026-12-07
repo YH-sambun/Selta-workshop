@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>진행·점수 집계</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="show-data.js"></script>
+<style>
+:root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+.hide{display:none!important}
+.tabs{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:8px 10px 0;overflow-x:auto}
+.tabs button{font:inherit;font-size:15px;font-weight:700;border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;color:var(--mute);cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tabs .st{margin-left:auto;align-self:center;font-size:12px;color:var(--mute);white-space:nowrap;padding-left:8px} .tabs .st.ok{color:var(--ok)} .tabs .st.bad{color:#D33}
+.pane{max-width:900px;margin:0 auto;padding:14px 16px 40px}
+iframe{width:100%;height:calc(100vh - 52px);border:0;display:block}
+.now{background:var(--blue);color:#fff;border-radius:16px;padding:14px 16px}
+.now small{opacity:.8;font-size:13px}
+.now h2{margin:4px 0 6px;font-size:24px}
+.now p{margin:0;font-size:14px;line-height:1.5;opacity:.95}
+.ctl{display:flex;gap:8px;margin:12px 0}
+.ctl button{flex:1;font:inherit;font-size:16px;font-weight:700;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;cursor:pointer}
+.ctl button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctl button:disabled{opacity:.35}
+ol.seg{list-style:none;margin:8px 0 0;padding:0}
+ol.seg li{display:grid;grid-template-columns:28px 104px 1fr auto;gap:8px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}
+ol.seg li .n{color:var(--mute);font-size:13px}
+ol.seg li .t{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+ol.seg li.on{background:var(--blue2);border-radius:10px}
+ol.seg li.on .nm{font-weight:800;color:var(--blue)}
+ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+.links{font-size:13px;color:var(--mute);margin-top:14px;line-height:1.8}
+.links a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="on" data-p="pRun">진행 순서</button>
+  <button data-p="pQuiz">퀴즈 집계</button>
+  <button data-p="pScore">점수 입력</button>
+  <button data-p="pTeam">팀 명단</button>
+  <span class="st" id="st">연결 중…</span>
+</div>
+<div id="pRun" class="pane">
+  <div class="now" id="now"></div>
+  <div class="ctl"><button id="bPrev">◀ 이전 순서</button><button class="pri" id="bNext">다음 순서 ▶</button></div>
+  <div class="ctl hide" id="awardCtl"><button id="rPrev">순위 하나 가리기</button><button class="pri" id="rNext">순위 한 팀 더 공개</button></div>
+  <ol class="seg" id="seg"></ol>
+  <div class="links">TV에는 <a href="show.html" target="_blank">show.html</a>을 전체 화면으로 띄워 두세요. 여기서 순서를 바꾸면 TV가 따라 바뀌어요.<br>
+  밸런스 게임과 셀타 해독은 TV 화면 안의 버튼(또는 Space)으로 진행해요. TV 노트북에서 Ctrl+← / Ctrl+→로도 순서를 바꿀 수 있어요.</div>
+</div>
+<div id="pQuiz" class="hide"><iframe data-src="assist.html#embed" title="퀴즈 집계"></iframe></div>
+<div id="pScore" class="hide"><iframe data-src="score.html" title="점수 입력"></iframe></div>
+<div id="pTeam" class="hide"><iframe data-src="team.html" title="팀 명단"></iframe></div>
+<script>
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const {SEGMENTS, DOC} = window.SHOW;
+const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let db = null, cur = 0, reveal = 0;
+
+function openTab(id){
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x.dataset.p===id));
+  ["pRun","pQuiz","pScore","pTeam"].forEach(p => $(p).classList.toggle("hide", p!==id));
+  const f = $(id).querySelector("iframe"); if(f && !f.src) f.src = f.dataset.src; }
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => openTab(b.dataset.p));
+
+function render(){
+  const s = SEGMENTS[cur], now = $("now"); now.textContent = "";
+  now.append(el("small",null,"지금 TV · "+(cur+1)+"/"+SEGMENTS.length+" · "+s.time), el("h2",null,s.name), el("p",null,s.tip));
+  $("bPrev").disabled = cur===0; $("bNext").disabled = cur===SEGMENTS.length-1;
+  $("awardCtl").classList.toggle("hide", s.card!=="award");
+  $("rNext").textContent = reveal>=6 ? "모두 공개됨" : "순위 한 팀 더 공개 ("+reveal+"/6)"; $("rNext").disabled = reveal>=6; $("rPrev").disabled = reveal<=0;
+  const ol = $("seg"); ol.textContent = "";
+  SEGMENTS.forEach((x,i) => { const li = el("li", i===cur?"on":null); li.append(el("span","n",i+1), el("span","t",x.time), el("span","nm",x.name));
+    const b = el("button",null, i===cur ? "TV에 표시 중" : "TV에 띄우기"); b.disabled = i===cur; b.onclick = () => setSeg(i); li.appendChild(b); ol.appendChild(li); });
+}
+function push(x){ if(!db) return; db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({day: kstDay(), updatedAt: Date.now()}, x), {merge: true})
+  .catch(e => { console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; }); }
+function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); cur = n; reveal = 0; render(); push({seg: cur, reveal: 0});
+  // 그 순서에 필요한 탭을 같이 열어 준다
+  const k = SEGMENTS[cur].k; if(k==="quiz") openTab("pQuiz"); else openTab("pRun"); }
+$("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1);
+$("rNext").onclick = () => { reveal = Math.min(6, reveal+1); render(); push({reveal}); };
+$("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
+render();
+
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
+  $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
+  db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
+    const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; render(); },
+    e => { console.warn(e); $("st").textContent = "읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
+}catch(e){ console.warn(e); $("st").textContent = "연결 실패: 인터넷 연결을 확인해 주세요."; $("st").className = "st bad"; } })();
+</script>
+</body>
+</html>

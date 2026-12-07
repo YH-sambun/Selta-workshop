@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>워크샵 TV</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="score.js"></script>
+<script src="show-data.js"></script>
+<style>
+:root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#FFF4C2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
+.hide{display:none!important}
+.card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vw;text-align:center;background:#fff}
+.eb{color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:1.5vw}
+.card h1{font-size:5.4vw;margin:1vw 0 2vw}
+.agenda{display:grid;grid-template-columns:auto 1fr;gap:.5vw 2.4vw;font-size:2vw;text-align:left}
+.agenda .t{color:var(--mute);font-variant-numeric:tabular-nums}
+.agenda .on{color:var(--blue);font-weight:800}
+.rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
+/* 시상 */
+.rank{display:flex;flex-direction:column-reverse;gap:.8vw;width:min(80vw,1300px)}
+.rank .row{display:grid;grid-template-columns:7vw 1fr 12vw;align-items:center;background:var(--soft);border-radius:1.2vw;padding:1vw 2vw;font-size:2.6vw;transition:all .5s}
+.rank .row b{color:var(--blue)}
+.rank .row .pt{text-align:right;font-weight:800}
+.rank .row.hid{opacity:.15;filter:blur(.6vw)}
+.rank .row.p1{background:var(--gold);font-size:3.4vw}
+.rank .row.p1 b{color:#8A5A00}
+.nav{position:fixed;left:50%;top:.6vw;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:4px 6px;z-index:20;opacity:0;transition:opacity .25s;font-size:13px}
+.nav:hover,.nav.show{opacity:1}
+.nav button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+.nav span{color:var(--mute);padding:0 6px;white-space:nowrap}
+.hot{position:fixed;left:0;right:0;top:0;height:14px;z-index:19}
+</style>
+</head>
+<body>
+<div id="frames"></div>
+<div class="card hide" id="card"></div>
+<div class="hot" onmouseenter="document.getElementById('nav').classList.add('show')"></div>
+<div class="nav" id="nav" onmouseleave="this.classList.remove('show')">
+  <button id="nPrev">◀ 이전 순서</button><span id="nWhere"></span><button id="nNext">다음 순서 ▶</button><button id="nFull">전체 화면</button>
+</div>
+<script>
+// 한 화면에서 행사 순서대로 각 게임 화면을 띄운다. 순서 바꾸기: console.html(진행자 폰·노트북) 또는 Ctrl+← / Ctrl+→, 맨 위에 마우스를 올리면 버튼.
+const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
+const {SEGMENTS, DOC} = window.SHOW;
+const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const $ = id => document.getElementById(id);
+const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
+let db = null, cur = 0, reveal = 0;
+try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
+
+// 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
+const frames = {};
+function frame(src){
+  if(frames[src]) return frames[src];
+  const f = el("iframe"); f.src = src; f.className = "hide"; f.allow = "fullscreen";
+  f.onload = () => { try{ f.contentWindow.document.addEventListener("keydown", hotkey, true); }catch(e){} };
+  $("frames").appendChild(f); return frames[src] = f;
+}
+function render(){
+  const s = SEGMENTS[cur]; try{ sessionStorage.setItem("show-seg", cur); }catch(e){}
+  Object.values(frames).forEach(f => f.classList.add("hide"));
+  $("card").classList.toggle("hide", !s.card);
+  if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); }catch(e){} }, 50); }
+  else renderCard(s);
+  $("nWhere").textContent = (cur+1)+"/"+SEGMENTS.length+" · "+s.name;
+  // 다음 순서 페이지는 미리 불러 둔다
+  const nx = SEGMENTS[cur+1]; if(nx && nx.src) frame(nx.src);
+}
+function renderCard(s){
+  const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
+  if(s.card==="agenda"){ c.appendChild(el("h1",null,"오늘의 일정")); const g = el("div","agenda");
+    SEGMENTS.filter(x => x.k!=="reg").forEach(x => { g.append(el("div","t",x.time), el("div", x.k==="open"?"on":null, x.name)); }); c.appendChild(g); }
+  else if(s.card==="thread"){ c.appendChild(el("h1",null,"🧶 마음의 실타래")); const ol = el("ol","rules");
+    ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요."].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
+  else if(s.card==="award"){ c.appendChild(el("h1",null,"🏆 최종 종합 순위")); c.appendChild(el("div","rank")); drawRank(); }
+}
+// 시상: 6위부터 한 팀씩 공개
+let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
+function drawRank(){
+  const box = document.querySelector(".rank"); if(!box) return; box.textContent = "";
+  const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
+  const shown = r.order.length - reveal; // order[0]=1위. 아래(6위)부터 보이게
+  r.order.forEach((t,i) => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(i < shown ? " hid" : ""));
+    row.append(el("b",null,r.place[t]+"위"), el("span",null,t+"팀"), el("span","pt",r.total[t]+"점")); box.appendChild(row); });
+}
+function step(d){
+  const s = SEGMENTS[cur];
+  if(s.card==="award" && d>0 && reveal < 6){ reveal++; drawRank(); push({reveal}); return; }
+  if(s.card==="award" && d<0 && reveal > 0){ reveal--; drawRank(); push({reveal}); return; }
+  setSeg(cur+d);
+}
+function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; render(); push({seg: cur, reveal: 0}); }
+function push(x){ if(db) db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({day: kstDay(), updatedAt: Date.now()}, x), {merge: true}).catch(e => console.warn(e)); }
+// Ctrl+← / Ctrl+→ 는 어느 게임 화면 위에서든 순서 이동. 시상 화면에서는 →·Space 로 순위 공개.
+function hotkey(e){
+  if((e.ctrlKey||e.metaKey) && (e.key==="ArrowRight"||e.key==="ArrowLeft")){ e.preventDefault(); e.stopPropagation(); setSeg(cur+(e.key==="ArrowRight"?1:-1)); return; }
+  if(SEGMENTS[cur].card && (e.key==="ArrowRight"||e.key===" "||e.key==="ArrowLeft")){ e.preventDefault(); step(e.key==="ArrowLeft"?-1:1); }
+  if(e.key==="f"||e.key==="F"){ if(!SEGMENTS[cur].src) full(); }
+}
+document.addEventListener("keydown", hotkey, true);
+const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+$("nPrev").onclick = () => setSeg(cur-1); $("nNext").onclick = () => setSeg(cur+1); $("nFull").onclick = full;
+render();
+
+(async () => { try{
+  firebase.initializeApp(firebaseConfig); await firebase.auth().signInAnonymously(); db = firebase.firestore();
+  try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
+  db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
+    const n = Number(x.seg), rv = Number(x.reveal)||0;
+    if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length && n!==cur){ cur = n; reveal = rv; render(); }
+    else if(rv !== reveal){ reveal = rv; drawRank(); } }, e => console.warn(e));
+  // 시상 화면용 점수
+  db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ scManual = x.m||{}; scW15 = !!x.w15; } else { scManual = {}; scW15 = false; } drawRank(); }, e => console.warn(e));
+  db.collection("selta_bal").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; scBal = (x.day===kstDay() && x.scores && Object.keys(x.scores).length) ? x.scores : null; drawRank(); }, e => console.warn(e));
+  db.collection("selta_game").doc("state").onSnapshot(d => { const x = d.exists ? d.data() : {}; gStart = Number(x.startedAt)||0; if(gStart && gStart < SCORE.dayStart()) gStart = 0; gReset = Number(x.resetAt)||0; drawRank(); }, e => console.warn(e));
+  db.collection("selta_teams").onSnapshot(s => { scRows = s.docs.map(d => d.data()); drawRank(); }, e => console.warn(e));
+}catch(e){ console.warn(e); } })();
+</script>
+</body>
+</html>

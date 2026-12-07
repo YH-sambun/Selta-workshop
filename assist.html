@@ -79,6 +79,8 @@ td .mk{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;
 <div id="pScore" class="hide"><iframe data-src="score.html" title="점수 입력"></iframe></div>
 <div id="pTeam" class="hide"><iframe data-src="team.html" title="팀 명단"></iframe></div>
 <script>
+// console.html 안에 넣을 때(#embed)는 위쪽 탭 줄을 숨긴다
+if(location.hash==="#embed") document.querySelector(".tabs").style.display="none";
 const firebaseConfig = {apiKey:"AIzaSyAit8BEOBmG8pct5RKALIOmeWAPHtfVfXg", authDomain:"selta-workshop.firebaseapp.com", projectId:"selta-workshop"};
 const {SONGS, MOVIES, steps, SONG_PTS, keyOf, totals, DOC} = window.QUIZ;
 const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
