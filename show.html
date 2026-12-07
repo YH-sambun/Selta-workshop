@@ -286,7 +286,7 @@ function hotkey(e){
   // TV 바깥 틀에 포커스가 있을 때 누른 키는 지금 게임 화면으로 넘겨준다(다음 순서로 넘어가지 않게)
   const s = SEGMENTS[cur]; if(s.src && e.currentTarget===document && !(e.ctrlKey||e.metaKey)){ const f = frames[s.src];
     try{ if(f && f.contentWindow.document !== e.target.ownerDocument){ e.preventDefault(); f.contentWindow.focus(); f.contentWindow.document.dispatchEvent(new KeyboardEvent("keydown", {key: e.key, bubbles: true})); } }catch(err){} }
-  if(e.key==="f"||e.key==="F"){ if(!SEGMENTS[cur].src) full(); }
+
 }
 document.addEventListener("keydown", hotkey, true);
 const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
