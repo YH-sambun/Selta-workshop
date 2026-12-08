@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="people.js?v=12080140"></script>
+<script src="show-data.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
 *{box-sizing:border-box}
@@ -55,7 +56,7 @@ input:focus{border-color:var(--blue)}
       <div class="ok">✓ 등록됐어요</div>
       <div class="big" id="who"></div>
       <div class="sv" id="sv">번호 받는 중…</div>
-      <div class="mute" style="margin-top:10px">이 화면은 닫아도 돼요. 게임 때 QR을 찍으면 이 정보로 바로 입장해요.<br>QR은 오늘 이 폰의 같은 브라우저로 열어 주세요.</div>
+      <div class="mute" style="margin-top:10px">이 화면을 열어 두면 밸런스 게임·셀타 해독이 시작될 때 자동으로 넘어가요. 닫아도 괜찮아요. 게임 때 QR을 찍으면 이 정보로 바로 입장해요.<br>QR은 오늘 이 폰의 같은 브라우저로 열어 주세요.</div>
     </div>
     <div class="box hide" id="myjob"><h3>내 역할</h3><div id="jobs"></div></div>
     <div class="box hide" id="tbox"><h3 id="tttl">우리 팀 번호</h3><ol id="tlist"></ol></div>
@@ -126,6 +127,15 @@ show();
     } else if(valid(p) && p.srv && !saving && !s.docs.some(d => d.id === fb.uid)){ del(); show(); $("gone").classList.remove("hide"); return; }
     show();
   }, e => { console.warn(e); sv("번호를 불러오지 못했어요. 진행자에게 알려 주세요.", true); });
+  // 이 화면을 열어 둔 폰은 TV가 밸런스 게임·셀타 해독 순서로 넘어가면 그 게임 화면으로 자동으로 넘어간다 (QR 안 찍어도 됨)
+  const JUMP = {balance: "balance.html", selta: "./"};
+  const jump = x => { if(!x || x.day !== kstDay() || !window.SHOW) return; const sg = SHOW.SEGMENTS[Number(x.seg)], k = sg && sg.k;
+    if(!JUMP[k] || !valid(get())) return; const key = "me-jump-"+k+"-"+kstDay();
+    try{ if(sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); }catch(e){}
+    location.href = JUMP[k]; };
+  const showRef = db.collection("selta_game").doc("show");
+  showRef.onSnapshot(d => jump(d.exists ? d.data() : null), e => console.warn(e));
+  document.addEventListener("visibilitychange", () => { if(!document.hidden) showRef.get({source: "server"}).then(d => jump(d.exists ? d.data() : null)).catch(() => {}); });
 }catch(e){ console.warn(e); sv("연결 실패: 인터넷 연결을 확인해 주세요.", true); } })();
 </script>
 </body>
