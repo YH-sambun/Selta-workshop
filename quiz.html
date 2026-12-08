@@ -28,6 +28,7 @@ html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:"Pr
 /* 정답 때 하이라이트 영상 (iframe 은 다시 그리지 않게 stage 밖에 둔다) */
 #yt{position:fixed;left:50%;top:2.2vw;transform:translateX(-50%);width:58vw;aspect-ratio:16/9;z-index:5;border-radius:1vw;overflow:hidden;background:#000;box-shadow:0 1vw 3vw rgba(0,0,0,.35)}
 #yt iframe{width:100%;height:100%;border:0;display:block}
+#yt.pre{visibility:hidden;pointer-events:none} /* 문제 화면에서 미리 불러 둔 상태 */
 body.ytOn .song img{opacity:.18;filter:blur(.3vw)}
 body.ytOn .song .ans{z-index:6;bottom:4vw}
 .badge{position:absolute;top:1.6vw;left:1.8vw;background:var(--blue);color:#fff;font-weight:800;font-size:1.6vw;border-radius:99px;padding:.4vw 1.2vw;z-index:3}
@@ -110,13 +111,18 @@ try{ const v = Number(sessionStorage.getItem("quiz-step")); if(v>0 && v<steps.le
 window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; }).concat(MOVIES.map((m,k) => { const i = new Image(); i.onerror = () => {}; i.src = m.poster || ("quiz/movie"+(k+1)+".jpg"); return i; }));
 window._pre.push(Object.assign(new Image(), {src: "quiz/my-emoji.jpg"}));
 
-// 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤
-function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "";
-  document.body.classList.toggle("ytOn", !!key); box.classList.toggle("hide", !key);
-  if(box.dataset.k === key) return; box.dataset.k = key; box.textContent = ""; if(!key) return;
-  const f = document.createElement("iframe"), st0 = s.start||0;
-  f.src = "https://www.youtube.com/embed/"+s.yt+"?autoplay=1&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1";
-  f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title; box.appendChild(f); }
+// 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤.
+// 지연을 줄이려고 문제(그림) 화면에서 영상을 미리 불러 숨겨 두고, 정답 화면에서 바로 재생 명령만 보낸다.
+function ytSrc(s, auto){ const st0 = s.start||0; return "https://www.youtube.com/embed/"+s.yt+"?enablejsapi=1&autoplay="+(auto?1:0)+"&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1&origin="+encodeURIComponent(location.origin); }
+function ytCmd(f, func, args){ try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
+function syncYt(st){ const box = $("yt"), s = st.k==="song" ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "", show = !!(key && st.ans);
+  document.body.classList.toggle("ytOn", show); box.classList.toggle("hide", !key); box.classList.toggle("pre", !!key && !show);
+  if(box.dataset.k !== key){ box.dataset.k = key; box.dataset.on = ""; box.textContent = ""; if(!key) return;
+    const f = document.createElement("iframe"); f.src = ytSrc(s, show); f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title;
+    f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){} }; box.appendChild(f); box.dataset.on = show ? "1" : ""; return; }
+  const f = box.querySelector("iframe"); if(!f) return;
+  if(show && box.dataset.on!=="1"){ box.dataset.on = "1"; ytCmd(f, "seekTo", [s.start||0, true]); ytCmd(f, "playVideo"); }
+  else if(!show && box.dataset.on==="1"){ box.dataset.on = ""; ytCmd(f, "pauseVideo"); ytCmd(f, "seekTo", [s.start||0, true]); } }
 let lastClap = -1, lastChime = -1, ansAt = 0, ansTimer = 0, tadaAt = 0;
 window.onShow = () => { lastChime = -1; render(); }; // show.html 이 이 화면을 띄울 때
 function render(){
