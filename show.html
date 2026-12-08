@@ -221,20 +221,21 @@ function noise(t0, dur, vol, hz, q){ const a = ac(); if(!a) return; const n = Ma
   const g = a.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
   src.connect(f).connect(g).connect(a.destination); src.start(t0); src.stop(t0+dur); }
 // 녹음한 효과음 파일 (SJ님 제작). 파일을 못 받으면 아래 합성 소리로 대신한다.
-const SFX_FILES = {drumroll: "sfx/drumroll.mp3", fanfare: "sfx/fanfare.mp3"}, sfxBuf = {};
+const SFX_FILES = {drumroll: "sfx/drumroll.mp3?v=2", fanfare: "sfx/fanfare.mp3", applause: "sfx/applause.mp3"}, sfxBuf = {};
 (function loadSfx(){ const C = window.AudioContext||window.webkitAudioContext; if(!C) return; const dc = new C();
   Object.entries(SFX_FILES).forEach(([k,u]) => fetch(u).then(r => r.arrayBuffer()).then(b => dc.decodeAudioData(b)).then(buf => { sfxBuf[k] = buf; }).catch(e => console.warn("sfx", k, e)));
   setTimeout(() => { try{ dc.close(); }catch(e){} }, 15000); })();
 function playBuf(k, vol){ const a = ac(), b = sfxBuf[k]; if(!a || !b) return false; const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = vol||1; src.connect(g).connect(a.destination); src.start(); return true; }
 function drumroll(){ if(playBuf("drumroll")) return; drumrollSynth(); }
-function fanfare(){ if(playBuf("fanfare")){ const a = ac(); applause(a.currentTime + 1.5); return; } fanfareSynth(); }
+function fanfare(){ if(playBuf("fanfare")) return; fanfareSynth(); } // 빵빠레 뒤 합성 박수는 폭죽처럼 들려서 뺐다
 function drumrollSynth(){ const a = ac(); if(!a) return; const t = a.currentTime; // 두두두두… 점점 빠르고 크게 (약 2.6초)
   let x = 0; for(let i=0;i<70;i++){ const p = i/70; noise(t+x, .05, .05+.3*p, 160, 1.4); tone(t+x, 90, .05, .04+.12*p, "sine"); x += .085 - .055*p; }
   noise(t+x, .5, .5, 220, .7); }
 function fanfareSynth(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 빠밤~
   [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.2],[1046.5,.52,.9]].forEach(([f,d,l]) => { tone(t+d, f, l, .26, "square"); tone(t+d, f*2, l, .07, "triangle"); });
-  tone(t+.52, 1318.5, .9, .12, "triangle"); applause(t+.5); }
-function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentTime; // 박수 (손뼉 소리를 여러 번 겹쳐서)
+  tone(t+.52, 1318.5, .9, .12, "triangle"); }
+function applause(t0){ if(!t0 && playBuf("applause")) return; // sfx/applause.mp3 가 있으면 진짜 박수 소리
+  const a = ac(); if(!a) return; const t = t0 || a.currentTime; // 박수 (손뼉 소리를 여러 번 겹쳐서)
   for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = 1.0*(1 - d/4.2)*(.5+Math.random());
     noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, .7); }
   noise(t, 3.6, .2, 1800, .4); }
