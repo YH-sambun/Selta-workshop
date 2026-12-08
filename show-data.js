@@ -19,7 +19,7 @@ const SEGMENTS = [
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"'공동 3위 공개'(3~6위 팀) → '1·2위 공개' 순서. TV에서 →도 돼요."},
   {k:"photo",   time:"16:20",       name:"기념촬영",         card:"photo",             tip:"모두 앞으로 모여 단체 사진."},
   {k:"thanks",  time:"16:25",       name:"감사합니다",       card:"thanks",            tip:"마무리 인사. 다음을 누르면 회식 장소 안내."},
-  {k:"dinner",  time:"16:30",       name:"회식 장소",        card:"dinner",            tip:"회식 장소 규돈까지 걸어서 약 3분."},
+  {k:"dinner",  time:"16:30",       name:"회식장소 안내",      card:"dinner",            tip:"회식 장소 규돈까지 걸어서 약 3분."},
 ];
 const DOC = ["selta_game","show"];
 // 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)

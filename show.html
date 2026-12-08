@@ -60,7 +60,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
 .big2{font-size:3.6vw;font-weight:800;margin:2vw 0 1vw;color:var(--text)}
 .sub2{font-size:2.2vw;color:var(--mute);margin:.6vw 0}
-.dmap{display:block;margin:1vw auto 1vw;height:60vh;width:auto;max-width:84vw;border-radius:1.4vw;box-shadow:0 1vw 2.4vw rgba(0,0,0,.15)}
+.dmap{display:block;margin:1vw auto 1vw;height:48vh;width:auto;max-width:84vw;border-radius:1.4vw;box-shadow:0 1vw 2.4vw rgba(0,0,0,.15)}
 .dress{display:flex;gap:5vw;justify-content:center;align-items:center;margin-top:1vw}
 .pol{background:#fff;padding:1vw 1vw 3.2vw;box-shadow:0 1vw 2.6vw rgba(0,0,0,.2);transform:rotate(-4deg)}.pol.r{transform:rotate(3deg)}
 .pol img{display:block;height:28vw;width:auto}
@@ -185,7 +185,7 @@ function renderCard(s){
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해 주세요.")); }
   else if(s.card==="photo"){ c.appendChild(title("기념촬영 📸", true)); }
   else if(s.card==="thanks"){ c.appendChild(title("감사합니다", true)); c.appendChild(el("p","big2","오늘 하루 함께해 주셔서 고마워요 💙")); c.appendChild(el("p","sub2","2026년도 수고 많으셨어요. 내년에도 셀타스퀘어 화이팅!")); if(lastThanks !== cur){ lastThanks = cur; applause(); } }
-  else if(s.card==="dinner"){ c.appendChild(title("규돈으로 이동해요 🍻", true)); const im = document.createElement("img"); im.className = "dmap"; im.src = "img/dinner-map.jpg"; im.alt = "규돈 가는 길"; c.appendChild(im); }
+  else if(s.card==="dinner"){ c.appendChild(title("회식장소 안내", true)); const im = document.createElement("img"); im.className = "dmap"; im.src = "img/dinner-map.jpg"; im.alt = "규돈 가는 길"; c.appendChild(im); const dn = el("p","big2","회식장소: 규돈"); dn.style.margin = ".4vw 0 0"; c.appendChild(dn); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
   else if(s.card==="dress"){ c.appendChild(title("오늘의 베스트 드레서", true)); const w = el("div","dress");
     ["img/dress1.jpg","img/dress2.jpg"].forEach((src,i) => { const f = el("div","pol"+(i?" r":"")), im = document.createElement("img"); im.src = src; im.alt = ""; f.appendChild(im); w.appendChild(f); });
