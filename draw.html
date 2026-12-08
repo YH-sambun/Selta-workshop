@@ -23,6 +23,8 @@ h1{font-size:6vw;margin:1vw 0}
 .warn{background:var(--warn2);color:var(--warn);font-weight:800;font-size:2.4vw;border-radius:99px;padding:.6vw 2.4vw;margin-bottom:2vw}
 .badge{position:absolute;top:1.6vw;left:1.8vw;background:var(--blue);color:#fff;font-weight:800;font-size:1.6vw;border-radius:99px;padding:.4vw 1.2vw}
 ol.rules{text-align:left;font-size:2.1vw;line-height:1.7;margin:1.4vw 0 0;padding-left:3vw}
+.rrow{display:flex;align-items:center;gap:2.4vw;margin-top:.6vw}.rrow ol.rules{margin:0;flex:0 1 auto;font-size:1.6vw;white-space:nowrap}
+.rimg{width:28vw;flex:0 0 auto}
 .ans{display:flex;gap:2vw;margin-top:2vw}
 .ans div{background:var(--soft);border-radius:1.6vw;padding:2vw 3vw;min-width:22vw}
 .ans i{display:block;font-style:normal;color:var(--blue);font-weight:800;font-size:1.6vw}
@@ -60,7 +62,7 @@ function render(){
   if(st.k==="rule"){ g.appendChild(el("h1",null,"✏️ 이어 그리기"));
     const ol = el("ol","rules");
     ["팀의 <b>마지막 번호</b>가 맞히는 사람이에요. 제시어를 보면 안 돼요.","나머지는 <b>1번부터 번호 순서대로</b> 한 장의 그림에 이어서 그려요.","제시어 3개를 차례로 그려서 팀마다 그림 3장을 완성해요.","맞히는 사람이 돌아와 그림 3장을 보고 <b>답 3개를 종이에 적어요</b>. 6팀 동시 공개!","맞힌 개수만큼 점수를 받아요."].forEach(t => { const li = el("li"); li.innerHTML = t; ol.appendChild(li); });
-    g.appendChild(ol); }
+    const row = el("div","rrow"), im = el("img","rimg"); im.src = "img/draw-intro.jpg"; im.alt = ""; row.append(ol, im); g.appendChild(row); }
   else if(st.k==="out"){ g.appendChild(el("div","warn","🙈 맞히는 사람은 지금 밖으로 나가 주세요")); g.appendChild(el("h1",null,"팀의 마지막 번호, 퇴장!")); g.appendChild(el("p","mute","모두 나가면 다음 화면에서 제시어가 나와요")); }
   else if(st.k==="word"){ g.appendChild(el("div","badge","제시어 "+(st.i+1)+" / "+WORDS.length)); g.appendChild(el("p","mute","이번에 그릴 것은")); g.appendChild(el("div","big",WORDS[st.i]));
     const p = el("p","mute"); p.innerHTML = "<b>1번부터 순서대로</b> 이어 그리기 · 말이나 글자 금지"; g.appendChild(p); }
