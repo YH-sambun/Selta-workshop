@@ -729,7 +729,7 @@ let openingOn=false;
 function boardOpening(want){ let P=null; try{ if(window.parent!==window && typeof window.parent.playSnd==="function") P=window.parent; }catch(e){} if(!P) return;
   let vis=true; try{ vis=!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
   want = want && vis && location.hash==="#board";
-  if(want && !openingOn){ openingOn=true; P.playSnd("gb0-open",{vol:.8}); } else if(!want && openingOn){ openingOn=false; P.stopSnd("gb0-open"); }
+  /* 규칙 화면 골든벨 오프닝은 뺐다 */
   if(typeof P.bgm==="function" && vis && location.hash==="#board") P.bgm(!!gameStart); } // 해독 시작부터 배경음악 (끄는 건 show 가 '해독 완료' 화면에서)
 window.onShow=()=>{ openingOn=false; if(location.hash==="#board") boardOpening(!gameStart); };
 // ===================== hint board =====================
