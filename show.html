@@ -230,15 +230,18 @@ function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentT
 // 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
 let lastReveal = 0; let lastDress = -1;
-function revealSound(n){ if(n === lastReveal) return; const up = n > lastReveal; lastReveal = n;
-  if(!up || !SEGMENTS[cur] || SEGMENTS[cur].card!=="award") return;
-  if(n===1) drumroll(); else if(n===2) fanfare(); }
+let rankShown = 0, rankTimer = null; // 화면에 실제로 보여 주는 단계: 올라갈 때는 드럼롤이 끝난 뒤에 공개
+function revealSound(n){ if(n === lastReveal) return; const up = n > lastReveal; lastReveal = n; clearTimeout(rankTimer);
+  if(!up || !SEGMENTS[cur] || SEGMENTS[cur].card!=="award"){ rankShown = n; return; }
+  if(n < 2){ rankShown = n; applause(); return; } // 공동 3위는 바로 공개 + 박수
+  drumroll(); const wait = sfxBuf.drumroll ? Math.max(2500, sfxBuf.drumroll.duration*1000 - 350) : 2700; // 1·2위는 드럼롤이 끝난 뒤 공개 + 빵빠레
+  rankTimer = setTimeout(() => { rankShown = n; drawRank(); fanfare(); }, wait); }
 function drawRank(){
   const box = document.querySelector(".rank"); if(!box) return; revealSound(reveal); box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
   if(!r.games.some(g => g.done)){ box.appendChild(el("div","row msg", net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : "콘솔에서 '공동 3위 공개'를 누르면 순위가 나와요. (점수는 '점수 입력' 탭에서)")); return; }
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
-  const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = reveal >= 2, restOn = reveal >= 1;
+  const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = rankShown >= 2, restOn = rankShown >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
     row.append(el("b",null,r.place[t]+"위"), el("span",null, topOn ? t+"팀" : "? 팀"), el("span","pt", topOn ? r.total[t]+"점" : ""));
     if(topOn && r.place[t]===1){ const g = el("img","ring"); g.src = "doodle/circle-gold.png"; g.alt = ""; const k = el("img","spk"); k.src = "doodle/burst-gold.png"; k.alt = ""; row.append(g, k); }
