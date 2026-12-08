@@ -685,6 +685,7 @@ addEventListener("resize", fitBoard); addEventListener("load", fitBoard); setInt
 function renderBoardTablet(){
   const t=document.getElementById("boardTablet"); t.replaceChildren();
   document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
+  boardOpening(!gameStart);
   const cl=coreWrap(t); let n=0;
   ORDER.forEach(l=>{ const row=el("div","line"); let bi=0;
     toks(l).forEach(tk=>{ const cell=el("div","cell");
@@ -723,6 +724,13 @@ async function startBoard(){
   // 기록 초기화는 Firestore 콘솔에서 selta_teams 컬렉션을 지워서 해요.
 }
 
+// 셀타 해독 설명 화면(시작 전)에서는 골든벨 오프닝 음악. TV 진행 화면(show.html)에 떠 있을 때만, 바깥 재생기로 낸다.
+let openingOn=false;
+function boardOpening(want){ let P=null; try{ if(window.parent!==window && typeof window.parent.playSnd==="function") P=window.parent; }catch(e){} if(!P) return;
+  let vis=true; try{ vis=!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
+  want = want && vis && location.hash==="#board";
+  if(want && !openingOn){ openingOn=true; P.playSnd("gb0-open",{vol:.8}); } else if(!want && openingOn){ openingOn=false; P.stopSnd("gb0-open"); } }
+window.onShow=()=>{ openingOn=false; if(location.hash==="#board") boardOpening(!gameStart); };
 // ===================== hint board =====================
 function compass(){ const cp=el("div","compass"); cp.append(el("div","ring"),el("div","ring2"));
   [["기본",50,4],["유연",96,50],["몰입",50,96],["가치",4,50]].forEach(([n,x,y])=>{ const ic=el("div","ic"); ic.style.left=x+"%"; ic.style.top=y+"%"; ic.append(runeSVG(n+":")); cp.append(ic); });

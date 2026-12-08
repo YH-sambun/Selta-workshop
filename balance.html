@@ -406,7 +406,8 @@ function startHost(){
     renderHost();
   }, 250);
 }
-let hKey = "", view = null, lastPhase = "", regN = null; // regN: 오늘 이름 등록한 사람 수 (안내용)
+window.onShow = () => { cueDone = false; hKey = ""; try{ renderHost(); }catch(e){} };
+let cueDone = false, hKey = "", view = null, lastPhase = "", regN = null; // regN: 오늘 이름 등록한 사람 수 (안내용)
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const q = S.q, vs = liveVotes(S.q), left = 1;
@@ -428,6 +429,8 @@ function renderHost(){
   const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
   if(S.phase==="wait" && q<0){
+    if(!cueDone){ let P=null, vis=true; try{ if(window.parent!==window && typeof window.parent.playSnd==="function") P=window.parent; vis=!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
+      if(P && vis && !document.body.classList.contains("remote")){ cueDone=true; P.playSnd("gb1-cue"); } } // 설명(시작) 화면 효과음
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status intro","QR을 찍으면 바로 입장돼요.\n더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 골라주세요.\n투표 중에는 팀원끼리 상의 금지 😷"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
     m.appendChild(el("div","status","게임 접속 "+vs.length+"명"+(regN!==null ? " / 이름 등록 "+regN+"명" : "")+""));
