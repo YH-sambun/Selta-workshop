@@ -153,6 +153,11 @@ button{font:inherit;cursor:pointer}
 .prog.fin .bar i{background:var(--ok)}
 .prog span{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
 .dash h1{font-family:var(--f-title);font-weight:400;color:var(--copper);margin:4px 0 0;font-size:34px;letter-spacing:.05em}
+/* TV 현황판: 고정 크기로 그린 뒤 화면에 꽉 차게 비율 그대로 확대(fitBoard) */
+#vBoard .dash{width:1600px;max-width:none;margin:0;transform-origin:0 0}
+#vBoard .sheet .bigtab{--r:66px}
+#vBoard .sheet .bigtab>.line,#vBoard .sheet .bigtab>.coreblock{width:calc(12*(var(--r) + 4px) + 56px)}
+#vBoard .bigtab .corecomp .compass{width:min(100%,calc(6.2*var(--r) + 40px))}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 #qr{background:#fff;padding:10px;border-radius:6px;width:260px;max-width:100%;overflow-wrap:anywhere;font-size:12px;color:#111}
 #qr img,#qr canvas{width:100%!important;height:auto!important}
@@ -671,6 +676,10 @@ const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
 function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
   if(!tk.blank) return core? m>=3 : m>=6;
   return m>=12 || (m>=9 && bi===0); }
+function fitBoard(){ const v=document.getElementById("vBoard"); if(!v || v.hidden) return; const d=v.querySelector(".dash"); d.style.transform="none";
+  const w=d.offsetWidth, h=d.scrollHeight, sc=Math.min(innerWidth/w, innerHeight/h);
+  d.style.transform="translate("+Math.max(0,(innerWidth-w*sc)/2)+"px,0) scale("+sc+")"; document.body.style.overflow="hidden"; }
+addEventListener("resize", fitBoard); addEventListener("load", fitBoard); setInterval(fitBoard, 3000);
 function renderBoardTablet(){
   const t=document.getElementById("boardTablet"); t.replaceChildren();
   document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
@@ -680,6 +689,7 @@ function renderBoardTablet(){
       if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), ko(tk.id))); row.append(cell); return; }
       n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), ko(tk.id))); bi++; cell.append(s); row.append(cell); });
     (l[0]==="c"?cl:t).append(row); });
+  requestAnimationFrame(fitBoard);
 }
 let lastStage=-1, lastRows=[];
 function tickClock(){

@@ -60,7 +60,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
 /* 시상 */
 /* 행운의 캡슐 추첨 */
-.lucky{display:grid;grid-template-columns:30vw 1fr;gap:3vw;align-items:center;width:min(90vw,1500px)}
+.lucky{display:grid;grid-template-columns:30vw 1fr;gap:2vw;align-items:center;width:min(90vw,1500px)}
 .mach{display:flex;flex-direction:column;align-items:center}
 .dome{position:relative;width:27vw;height:27vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#EAF2FF 45%,#CFE0FA 100%);border:.5vw solid #B8CCEA;overflow:hidden;box-shadow:inset 0 -1.5vw 3vw rgba(30,91,216,.12);z-index:1}
 .mbase{position:relative;width:17vw;height:6.5vw;margin-top:-1.2vw;background:linear-gradient(#FF7A6B,#E8503F);border-radius:1vw 1vw 1.6vw 1.6vw;box-shadow:0 .8vw 1.6vw rgba(0,0,0,.15)}
@@ -72,18 +72,20 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .dome.pop .cap{animation:pop var(--d,.6s) cubic-bezier(.2,.9,.4,1) infinite}
 @keyframes pop{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(var(--x),var(--y)) rotate(var(--r))}65%{transform:translate(calc(var(--x)*-.4),calc(var(--y)*-.25)) rotate(calc(var(--r)*-1))}}
 .lright{display:flex;flex-direction:column;align-items:center;gap:2vw}
-.trio{display:flex;gap:3vw;justify-content:center;margin-top:5vw}
-.big{--s:14vw;position:relative;width:var(--s);height:var(--s)}
+.trio{display:flex;gap:5vw;justify-content:center;margin-top:5vw}
+.big{--s:12vw;position:relative;width:var(--s);height:var(--s)}
 .big.empty{border:.3vw dashed #D5DEEB;border-radius:50%}
 .big .top,.big .bot{position:absolute;left:0;width:var(--s);height:calc(var(--s)/2);overflow:hidden}
 .big .top{top:0;border-radius:var(--s) var(--s) 0 0;background:var(--c);transform-origin:10% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1),opacity .9s}
 .big .bot{bottom:0;border-radius:0 0 var(--s) var(--s);background:#fff;box-shadow:0 1vw 2vw rgba(0,0,0,.12);transition:box-shadow .6s}
 .big .lab{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:2;font-weight:900;font-size:3.2vw;color:#1A2233;text-shadow:0 .2vw 0 rgba(255,255,255,.7);transition:all .6s}
 .big.shut .lab{animation:shake .5s ease-in-out infinite alternate}
+.big.tense{animation:tense .12s ease-in-out infinite alternate}.big.tense .bot{box-shadow:0 0 3vw rgba(255,190,0,.6)}
+@keyframes tense{from{transform:rotate(-4deg) scale(1.04)}to{transform:rotate(4deg) scale(1.08)}}
 @keyframes shake{from{transform:translateY(-50%) rotate(-3deg)}to{transform:translateY(-50%) rotate(3deg)}}
-.big.open .top{transform:translate(2vw,-9vw) rotate(-25deg) scale(.55);opacity:.9}
+.big.open .top{transform:translate(2.5vw,-7.5vw) rotate(-25deg) scale(.55);opacity:.9}
 .big.open .bot{box-shadow:0 1vw 3vw rgba(255,190,0,.45)}
-.big .who{position:absolute;left:-4vw;right:-4vw;top:1.6vw;text-align:center;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:3vw;color:var(--text);opacity:0;transform:scale(.4);transition:all .7s cubic-bezier(.3,1.6,.5,1) .35s;z-index:3;white-space:nowrap}
+.big .who{position:absolute;left:-2.4vw;right:-2.4vw;top:1.4vw;text-align:center;font-family:'GmarketSans',sans-serif;font-weight:700;font-size:3vw;color:var(--text);opacity:0;transform:scale(.4);transition:all .7s cubic-bezier(.3,1.6,.5,1) .35s;z-index:3;white-space:nowrap}
 .big.open .who{opacity:1;transform:scale(1)}
 .big.open .lab{font-size:2vw;top:74%}
 .lhint{font-size:1.7vw;color:var(--mute)}
@@ -239,7 +241,7 @@ function drawLucky(){
   const total = [1,2,3,4,5,6].reduce((n,t) => n + (luckyPeople[t]||[]).length, 0), W = luckyWinners(), N = SHOW.LUCKY_N;
   const key = [reveal, luckySeed, total, W.map(w => w.id).join(",")].join("|"); if(key === luckyKey) return; luckyKey = key;
   const anim = reveal > luckyShown; luckyShown = reveal;
-  if(anim){ if(reveal===1) drumroll(); else if(reveal>=2) fanfare(); }
+  if(anim){ drumroll(); } // 1단계: 팝콘 + 드럼롤 / 여는 단계: 드럼롤로 뜸 들인 뒤 열고 빵빠레
   box.textContent = "";
   // 왼쪽: 캡슐 뽑기 기계 (통 안 캡슐은 등록한 사람 수만큼, 최대 60개. 조만 보인다)
   const mach = el("div","mach"), dome = el("div","dome"), base = el("div","mbase"); base.appendChild(el("div","hole"));
@@ -261,8 +263,9 @@ function drawLucky(){
     const opened = reveal >= 2+i, justOpen = anim && reveal === 2+i;
     const big = el("div","big "+(opened && !justOpen ? "open" : "shut")); big.style.setProperty("--c", TEAM_C[w.team]);
     big.append(el("div","top"), el("div","bot"), el("div","lab", w.team+"조"));
-    if(opened) big.appendChild(el("div","who", w.name+" 님"));
-    if(justOpen) requestAnimationFrame(() => requestAnimationFrame(() => { big.classList.remove("shut"); big.classList.add("open"); }));
+    if(opened){ const nm = w.name+" 님", who = el("div","who", nm); who.style.fontSize = Math.min(2.6, 15/Math.max(1, nm.length))+"vw"; big.appendChild(who); }
+    if(justOpen){ big.classList.add("tense"); const k = luckyKey, wait = sfxBuf.drumroll ? Math.max(2500, sfxBuf.drumroll.duration*1000 - 350) : 2700;
+      setTimeout(() => { if(luckyKey!==k) return; big.classList.remove("shut","tense"); big.classList.add("open"); fanfare(); }, wait); }
     trio.appendChild(big); bigs.push(big); }
   right.appendChild(trio); box.append(mach, right);
   if(anim && reveal===1){ // 통 안에서 팝콘처럼 튀다가, 아래 구멍으로 하나씩 굴러 나와 자리로
