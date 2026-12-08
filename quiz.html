@@ -77,8 +77,10 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .qr{border:.2vw solid var(--line,#E1E7F0);border-radius:1.4vw;padding:1.4vw 1vw;background:#fff}
 .qr b{display:block;font-size:2.2vw;color:var(--blue)}.qr .n{font-size:4.2vw;font-weight:900;line-height:1.15;margin:.3vw 0}
 .qr small{font-size:1.3vw;color:var(--mute)}.qr.top{border-color:#F2B705;background:#FFF8E1;box-shadow:0 .6vw 1.6vw rgba(242,183,5,.25)}
+.inshow .cover .eb{visibility:hidden}
 </style>
 <link rel="stylesheet" href="fonts.css">
+<script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
 </head>
 <body class="tv">
 <div class="stage" id="stage"></div>

@@ -36,8 +36,10 @@ ol.rules{text-align:left;font-size:2.1vw;line-height:1.7;margin:1.4vw 0 0;paddin
 .ctl button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
 .ctl span{font-size:13px;color:var(--mute);padding:0 6px}
 .help{position:fixed;right:1vw;bottom:1vw;font-size:12px;color:#AAB3C2}
+.inshow .eb{visibility:hidden}
 </style>
 <link rel="stylesheet" href="fonts.css">
+<script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
 </head>
 <body class="tv">
 <div class="stage" id="stage"></div>

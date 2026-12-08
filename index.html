@@ -260,9 +260,11 @@ body.light .compass .ic{background:#fff}
 body.light.a4 .hgrid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 body.light.a4 #hgrid{break-after:page;margin-bottom:12px}
 @media print{ body.light{padding:0} body.light #vHint{padding:0;max-width:none!important} body.light .hgrid{gap:3mm} body.light .hp{break-inside:avoid} }
+.inshow .lhead{display:none}
 </style>
 
 <!-- ===== phone ===== -->
+<script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
