@@ -344,7 +344,8 @@ function renderPhone(){
     c.append(el("div","done", mine ? "투표 완료 ✓ 마감 전까지 바꿀 수 있어요" : ""), (()=>{ const d = el("div","cd", cdTxt); d.id = "pCd"; return d; })());
   } else if(ph === "result" && S.res && S.res.q === q){
     const t = S.res.teams[me.team] || {a:0,b:0,pts:0,tag:""};
-    c.append(el("div","done", "우리 팀 "+t.a+" : "+t.b+(t.tag?" · "+t.tag:"")), el("div","cd","전체 A "+S.res.A+"명 · B "+S.res.B+"명")); // 점수는 끝날 때까지 가린다
+    const last = q>=QUESTIONS.length-1; // 점수는 마지막 문제 결과부터 공개
+    c.append(el("div","done", "우리 팀 "+t.a+" : "+t.b+(t.tag?" · "+t.tag:"")+(last ? "  +"+t.pts+"점" : "")), el("div","cd","전체 A "+S.res.A+"명 · B "+S.res.B+"명"+(last ? " · 누적 "+(S.scores[me.team]||0)+"점" : "")));
   } else c.append(el("div","cd","마감! 결과를 집계하고 있어요"));
 }
 function ranks(){ const r=[]; for(let t=1;t<=6;t++) r.push({t, s: S.scores[t]||0}); return r.sort((a,b) => b.s-a.s || a.t-b.t); }
@@ -417,7 +418,7 @@ function renderHost(){
   $("cNext").textContent = S.phase==="end" ? "결과 분석 보기" : S.phase==="awards" ? (view==="stats" ? "—" : "문항별 결과 보기") : S.phase==="vote" ? "마감하고 결과 보기" : (S.phase==="wait" ? (q>=0 ? "투표 다시 열기" : "첫 문제 시작") : (q>=QUESTIONS.length-1 ? "최종 순위 보기" : "다음 문제"));
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
-  const showRank = S.phase==="end" || S.phase==="awards"; // 순위·누적 점수는 게임이 끝날 때까지 가린다 (보고 맞춰 찍는 것 방지)
+  const showRank = S.phase==="end" || S.phase==="awards" || view==="stats" || (S.phase==="result" && q>=QUESTIONS.length-1); // 순위·누적 점수는 게임이 끝날 때까지 가린다 (보고 맞춰 찍는 것 방지)
   document.querySelector(".side").style.display = showRank ? "" : "none"; document.querySelector("#vHost .stage").style.gridTemplateColumns = showRank ? "" : "1fr"; // 순위 칸째로 숨기고 본문을 넓게
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
   const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
