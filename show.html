@@ -185,7 +185,7 @@ function renderCard(s){
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해 주세요.")); }
   else if(s.card==="photo"){ c.appendChild(title("기념촬영 📸", true)); }
   else if(s.card==="thanks"){ c.appendChild(title("감사합니다", true)); c.appendChild(el("p","big2","오늘 하루 함께해 주셔서 고마워요 💙")); c.appendChild(el("p","sub2","2026년도 수고 많으셨어요. 내년에도 셀타스퀘어 화이팅!")); if(lastThanks !== cur){ lastThanks = cur; applause(); } }
-  else if(s.card==="dinner"){ c.appendChild(title("회식 장소로 이동해요 🍻", true)); const im = document.createElement("img"); im.className = "dmap"; im.src = "img/dinner-map.jpg"; im.alt = "회식 장소 가는 길"; c.appendChild(im); }
+  else if(s.card==="dinner"){ c.appendChild(title("규돈으로 이동해요 🍻", true)); const im = document.createElement("img"); im.className = "dmap"; im.src = "img/dinner-map.jpg"; im.alt = "규돈 가는 길"; c.appendChild(im); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
   else if(s.card==="dress"){ c.appendChild(title("오늘의 베스트 드레서", true)); const w = el("div","dress");
     ["img/dress1.jpg","img/dress2.jpg"].forEach((src,i) => { const f = el("div","pol"+(i?" r":"")), im = document.createElement("img"); im.src = src; im.alt = ""; f.appendChild(im); w.appendChild(f); });
