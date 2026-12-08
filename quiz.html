@@ -114,7 +114,7 @@ function render(){
       c.appendChild(el("p",null,"모두 "+SONGS.length+"곡")); }
     else if(st.part==="movie"){ c.appendChild(el("h1",null,"🎬 이모지 영화 제목 맞히기"));
       const p1 = el("p"); p1.append("이모지를 보고 ", el("b",null,"영화 제목"), "을 맞혀 주세요"); c.appendChild(p1);
-      ["힌트 없이 3점","힌트 1 뒤 2점","힌트 2 뒤 1점"].forEach(t => c.appendChild(el("p","pl",t))); }
+      ["힌트 없이 3점","힌트 1 공개 후 2점","힌트 2 공개 후 1점"].forEach(t => c.appendChild(el("p","pl",t))); }
     else { c.appendChild(el("h1",null,"퀴즈 끝! 👏")); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
     g.appendChild(c);
   } else if(st.k==="song"){
