@@ -376,13 +376,14 @@ function startHost(){
   addEventListener("keydown", e => { if(e.code==="Space" && e.target.tagName!=="INPUT"){ e.preventDefault(); next(); } });
   stListeners.push(renderHost);
   getFb().then(fb => { hostFb = fb; if(!fb) return;
-    fb.db.collection(VOTES).onSnapshot(s => { votes = s.docs.map(d => d.data()); renderHost(); }, e => console.warn(e)); });
+    fb.db.collection(VOTES).onSnapshot(s => { votes = s.docs.map(d => d.data()); renderHost(); }, e => console.warn(e));
+    if(window.PEOPLE) fb.db.collection(PEOPLE.COL).onSnapshot(s => { const by = PEOPLE.numbered(s.docs); regN = [1,2,3,4,5,6].reduce((n,t) => n + by[t].length, 0); hKey = ""; renderHost(); }, e => console.warn(e)); });
   watchState();
   setInterval(() => { // 자동 마감 + 카운트다운
     renderHost();
   }, 250);
 }
-let hKey = "", view = null, lastPhase = "";
+let hKey = "", view = null, lastPhase = "", regN = null; // regN: 오늘 이름 등록한 사람 수 (안내용)
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const q = S.q, vs = liveVotes(S.q), left = 1;
@@ -403,7 +404,7 @@ function renderHost(){
   if(S.phase==="wait" && q<0){
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍으면 바로 입장돼요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
-    m.appendChild(el("div","status","접속 "+vs.length+"명"));
+    m.appendChild(el("div","status","게임 접속 "+vs.length+"명"+(regN!==null ? " / 이름 등록 "+regN+"명" : "")+" · QR을 찍어 이 화면을 열면 접속으로 세어져요"));
     return;
   }
   if(view==="stats"){ renderStats(m); return; }
