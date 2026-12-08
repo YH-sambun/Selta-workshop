@@ -437,21 +437,19 @@ function renderHost(){
 // 팀별 접속 인원(m)과 이 문제 투표 인원(v)
 function teamVoted(vs, q){ const o = {}; for(let t=1;t<=6;t++) o[t] = {m:0, v:0}; vs.forEach(p => { const x = o[p.team]; if(!x) return; x.m++; if(p.v && (p.v[q]==="A"||p.v[q]==="B")) x.v++; }); return o; }
 
-// 결과 분석: 만장일치 문제·팀, 팀 다수를 가장 많이 맞힌 사람, 혼자 반대쪽을 가장 많이 고른 사람
-function analyze(){
+// 결과 분석: 팀 만장일치 문제, 회사 전체 다수와 가장 많이 같았던 사람(대세상), 가장 많이 반대로 간 사람(소신파상)
+function analyze(){ // 사람별 기준은 회사 전체(모든 투표자) 다수 쪽. 팀 만장일치 목록은 그대로.
   const vs = curVotes(), last = Math.min(S.q, QUESTIONS.length-1), uni = [], ppl = new Map();
   vs.forEach(p => ppl.set(p, {name:p.name, team:p.team, major:0, alone:0}));
   for(let q=0;q<=last;q++){
     const r = scoreQuestion(q, vs);
-    for(let t=1;t<=6;t++){
-      const x = r.teams[t]; if(x.tag==="만장일치") uni.push({q, t, side: x.a ? "A" : "B"});
-      if(x.a===x.b || x.a+x.b < MIN_VOTERS) continue;
-      const maj = x.a > x.b ? "A" : "B", lone = (x.a===1 && x.b>=2) ? "A" : (x.b===1 && x.a>=2) ? "B" : null;
-      vs.forEach(p => { if(p.team!==t || !p.v) return; const c = p.v[q]; if(c===maj) ppl.get(p).major++; if(lone && c===lone) ppl.get(p).alone++; });
-    }
+    for(let t=1;t<=6;t++){ const x = r.teams[t]; if(x.tag==="만장일치") uni.push({q, t, side: x.a ? "A" : "B"}); }
+    if(r.A===r.B) continue; // 전체 동률인 문제는 세지 않는다
+    const maj = r.A > r.B ? "A" : "B";
+    vs.forEach(p => { const c = p.v && p.v[q]; if(c!=="A" && c!=="B") return; if(c===maj) ppl.get(p).major++; else ppl.get(p).alone++; });
   }
   const arr = [...ppl.values()];
-  // 상품(만원권 1장)은 한 명이라 동점이면 2차 기준으로 가린다: MVP는 혼자 반대쪽이 적은 사람, 소신파는 팀 다수와 같았던 횟수가 적은 사람
+  // 상품은 한 명이라 동점이면 2차 기준: 대세상은 반대쪽이 적은 사람, 소신파는 다수와 같았던 횟수가 적은 사람
   const top = (k, k2) => { const mx = Math.max(0, ...arr.map(a => a[k])); if(!mx) return {n:0, who:[]};
     let who = arr.filter(a => a[k]===mx); const mn = Math.min(...who.map(a => a[k2])); const tie = who.length > 1;
     who = who.filter(a => a[k2]===mn); return {n:mx, who, tie, rps: who.length > 1}; };
@@ -469,8 +467,8 @@ function renderAwards(m){
     lst.filter(a => !top.who.includes(a)).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" 님 · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
     return b; };
   g.append(b1,
-    box("우리 팀 마음 읽기 MVP", "팀 다수 쪽을 가장 많이 고른 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 팀 다수와 같았어요"),
-    box("소신파상", "팀에서 혼자 반대쪽을 가장 많이 고른 사람", A.alone, A.aloneList, "alone", "번 혼자 반대쪽"));
+    box("셀타 대세상", "회사 전체 의견(다수 쪽)과 가장 많이 같았던 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 전체 다수와 같았어요"),
+    box("소신파상", "회사 전체 의견과 가장 많이 반대로 간 사람", A.alone, A.aloneList, "alone", "번 전체와 반대쪽"));
   m.appendChild(g);
 }
 
