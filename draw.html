@@ -66,7 +66,7 @@ function render(){
   else if(st.k==="out"){ g.appendChild(el("div","warn","🙈 맞히는 사람은 옆 대기실로 잠시 이동해 주세요")); g.appendChild(el("h1",null,"팀의 마지막 번호, 잠깐 대기실로!")); g.appendChild(el("p","mute","모두 이동하면 다음 화면에서 제시어가 나와요")); }
   else if(st.k==="word"){ g.appendChild(el("div","badge","제시어 "+(st.i+1)+" / "+WORDS.length)); g.appendChild(el("p","mute","이번에 그릴 것은")); g.appendChild(el("div","big",WORDS[st.i]));
     const p = el("p","mute"); p.innerHTML = "<b>1번부터 순서대로</b> 이어 그리기 · 말이나 글자 금지"; g.appendChild(p); }
-  else if(st.k==="in"){ g.appendChild(el("div","warn","🙋 맞히는 사람, 돌아와 주세요")); g.appendChild(el("h1",null,"그림 3장을 보고 답 3개를 적어 주세요")); g.appendChild(el("p","mute","다 적으면 6팀이 동시에 공개해요")); }
+  else if(st.k==="in"){ g.appendChild(el("div","warn","🙋 맞히는 사람, 돌아와 주세요")); const h = el("h1",null,"팀원 그림마다 정답을 적어주세요"); h.style.fontSize = "5vw"; g.appendChild(h); g.appendChild(el("p","mute","다 적으면 6팀이 동시에 공개해요")); }
   else { g.appendChild(el("h1",null, st.r<WORDS.length ? "정답 공개" : "정답 공개 완료")); const a = el("div","ans");
     WORDS.forEach((w,i) => { const d = el("div", i<st.r ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, i<st.r ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
     if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; SFX.applause(); } }
