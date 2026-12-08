@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#D9DEE8 url(img/roster
 .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,177.78vh);aspect-ratio:16/9;background:url(img/roster-bg.jpg) center/100% 100% no-repeat;container-type:size;box-shadow:0 0 4vw rgba(0,0,0,.25)}
 .hand{font-family:"Gaegu","Nanum Pen Script","Pretendard",cursive;font-weight:700}
 .ttl{position:absolute;left:12%;right:10.8%;top:33.4%;text-align:center;font-size:2.15cqw;color:var(--ink);white-space:nowrap}
-.ttl small{position:absolute;font-size:.72em;color:var(--blue);margin-left:.6em;margin-top:.25em}
+.ttl small{font-size:.8em;color:var(--blue)}
 .grid{position:absolute;left:14%;width:72.5%;top:42%;bottom:6%;display:grid;grid-template-columns:repeat(6,1fr);gap:0 1.8cqw}
 .col{display:flex;flex-direction:column;min-height:0;min-width:0}
 .col h2{margin:0 0 .5cqw;font-size:2.3cqw;color:var(--blue);display:flex;justify-content:space-between;align-items:baseline;padding-bottom:.35cqw;background:url(doodle/ul-wave.png) left bottom/100% .55cqw no-repeat}
@@ -41,7 +41,7 @@ li.new{background:var(--new)}
 <link rel="stylesheet" href="fonts.css">
 </head>
 <body class="tv"><div class="stage">
-  <div class="ttl hand">팀에 맞게 입력했는지 확인해 주세요 <small id="cnt"></small></div>
+  <div class="ttl hand"><small id="cnt"></small></div>
   <div class="grid hand" id="grid"></div>
   <div class="note"><img id="qr" src="qr-me.svg" alt="이름 등록 QR"><p class="hand">이름 등록 QR<small>폰 카메라로 찍어 주세요</small></p></div>
 </div>
