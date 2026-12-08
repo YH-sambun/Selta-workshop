@@ -166,7 +166,7 @@ function renderCard(s){
         : ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 지금은 다른 팀 사람 스티커만 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."]).forEach(t => ol.appendChild(el("li",null,t)));
     const g = el("div","bgrid"); for(let k=1;k<=9;k++){ const d = el("div", k===1 ? "ex" : null); d.appendChild(el("span","no",k));
       // 1라운드: 1번 칸에 붙는 예시 / 2라운드: 1번은 이미 붙어 있고 2번 칸에 새로 붙는 예시
-      if(k===1){ d.className = r2 ? null : "ex"; d.append("지금 당장 집에 가고 싶은 사람"); const l = el("div","lbl","박성진"); if(r2) l.classList.add("still"); d.appendChild(l); }
+      if(k===1){ d.className = r2 ? null : "ex"; d.append("카리나 코스프레 한 사람"); const l = el("div","lbl","박성진"); if(r2) l.classList.add("still"); d.appendChild(l); }
       else if(k===2 && r2){ d.className = "ex"; d.append("아침에 연차 내고 싶었던 사람", el("div","lbl","김종하")); }
       else d.append("…"); g.appendChild(d); }
     const gw = el("div"); const ex = el("div","exn"); ex.append("예시: 질문에 맞는 사람의 ", el("b",null,"이름 스티커"), "를 받아 붙여요"); ex.appendChild(el("div",null,"칸 번호는 왼쪽 위부터 1~9"));
