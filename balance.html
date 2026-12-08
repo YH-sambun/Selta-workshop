@@ -406,8 +406,8 @@ function startHost(){
     renderHost();
   }, 250);
 }
-window.onShow = () => { cueDone = false; hKey = ""; try{ renderHost(); }catch(e){} };
-let cueDone = false, hKey = "", view = null, lastPhase = "", regN = null; // regN: 오늘 이름 등록한 사람 수 (안내용)
+window.onShow = () => { cueDone = false; sndKey = "\u0000"; hKey = ""; try{ renderHost(); }catch(e){} };
+let cueDone = false, sndKey = "", hKey = "", view = null, lastPhase = "", regN = null; // regN: 오늘 이름 등록한 사람 수 (안내용)
 function renderHost(){
   if($("vHost").classList.contains("hide")) return;
   const q = S.q, vs = liveVotes(S.q), left = 1;
@@ -416,6 +416,9 @@ function renderHost(){
   const key = [view, S.phase, q, vs.length, S.phase==="vote"?(left>0):"", S.phase==="vote"?"":voted, JSON.stringify(S.res), JSON.stringify(S.scores)].join("|");
   if(key === hKey && S.phase==="vote"){ const b = document.getElementById("hCd"), v = document.getElementById("hVoted"); if(b){ const all = vs.length>0 && voted>=vs.length; b.textContent = all ? "모두 완료 ✓" : "진행 중"; b.style.color = all ? "#17A66A" : ""; } if(v) v.textContent = "투표 "+voted+" / "+vs.length+"명"; const tv = teamVoted(vs, q); for(let t=1;t<=6;t++){ const e = document.getElementById("tv"+t); if(e) e.textContent = tv[t].v+" / "+tv[t].m; } return; }
   if(key === hKey) return; hKey = key;
+  { let P=null, vis=true; try{ if(window.parent!==window && typeof window.parent.playSnd==="function") P=window.parent; vis=!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
+    const sk = S.phase+"|"+q; // 문제 출제="정답을 들어주세요", 결과 확인="정답은~" (TV 화면에서만, 단계가 바뀔 때 한 번)
+    if(!P || !vis || document.body.classList.contains("remote")) sndKey = ""; else if(sk!==sndKey){ sndKey = sk; if(S.phase==="vote" && q>=0) P.playSnd("gb4-listen"); else if(S.phase==="result" && view!=="stats") P.playSnd("gb5-answer"); } }
   $("hPeople").textContent = vs.length;
   $("hProg").textContent = q>=0 && S.phase!=="end" ? "Q"+(q+1)+" / "+QUESTIONS.length : "";
   $("cStats").textContent = view==="stats" ? "문항별 결과 닫기" : "문항별 결과";
