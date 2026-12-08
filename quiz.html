@@ -127,6 +127,7 @@ function render(){
   let hiddenNow = false; try{ hiddenNow = !!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
   if(hiddenNow) lastChime = -1;
   else if((isAns || isIntro || mvSnd) && lastChime!==cur){ lastChime = cur; if(mvSnd) SFX.play(mvSnd); else if(isAns){ SFX.play("gb5-answer"); ansAt = Date.now()+2700; clearTimeout(ansTimer); const k = cur; ansTimer = setTimeout(() => { if(cur===k) render(); }, 2720); } else SFX.play("gb1-cue"); } else if(!isAns && !isIntro && !mvSnd) lastChime = -1;
+  if(!(st.k==="cover" && st.part!=="song" && st.part!=="movie")){ SFX.stop("quiz-end"); lastClap = -1; } // 결과 화면을 떠나면 음악 끔
   const holdAns = isAns && Date.now() < ansAt; // "정답은~" 멘트가 끝난 뒤에 영화 정답을 연다
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
@@ -144,7 +145,7 @@ function render(){
       for(let t=1;t<=6;t++){ const n = cnt[t].s + cnt[t].m, d = el("div","qr"+(best && pts[t]===best ? " top" : "")); // 강조는 점수 1등 팀(동점이면 모두)
         d.append(el("b",null,t+"팀"), el("div","n",n+"문제"), el("small",null,"노래 "+cnt[t].s+" · 영화 "+cnt[t].m+" · "+pts[t]+"점")); g2.appendChild(d); }
       const wr = el("div","qwrap"), mm = el("img","qmeme"); mm.src = "quiz/my-emoji.jpg"; mm.alt = "이거 제 이모지야"; wr.append(mm, g2);
-      c.appendChild(wr); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
+      c.appendChild(wr); if(hiddenNow) lastClap = -1; else if(lastClap!==cur){ lastClap = cur; SFX.play("quiz-end", {vol:.9}); } } // 퀴즈 결과 화면 음악
     g.appendChild(c);
   } else if(st.k==="song"){
     const s = SONGS[st.i], w = el("div","song"); const im = el("img"); im.src = s.img; im.alt = "";
