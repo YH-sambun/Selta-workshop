@@ -284,9 +284,9 @@ function drawLucky(){
   const balls = caps.slice(0, slots.length).map((t, n) => { const b = mkBall(t); back.appendChild(b); const o = {el: b, x: slots[n][0], y: slots[n][1], hx: slots[n][0], hy: slots[n][1], vx: 0, vy: 0, a: r()*360}; placeBall(o); return o; });
   const outBalls = []; if(reveal >= 1) W.slice(0, N).forEach((w, i) => { const o = {el: mkBall(w.team), x: TRAY_X - i*62, y: TRAY_Y, a: 0}; front.appendChild(o.el); placeBall(o); outBalls.push(o); });
   const right = el("div","lright");
-  if(!total || W.length < N){ right.appendChild(el("div","lhint", !total ? "등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)" : reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권!" : "뽑을 사람이 부족해요"));
+  if(!total || W.length < N){ right.appendChild(el("div","lhint", !total ? "등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)" : reveal===0 ? "" : "뽑을 사람이 부족해요"));
     if(reveal===0 || !total){ box.append(mach, right); fitMach(); return; } }
-  right.appendChild(el("div","lhint", reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권!" : reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
+  right.appendChild(el("div","lhint", reveal===0 ? "" : reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
   const trio = el("div","trio"), bigs = [];
   for(let i=0;i<N;i++){ const w = W[i];
     if(reveal===0 || !w){ trio.appendChild(el("div","big empty")); continue; }
