@@ -418,7 +418,7 @@ function renderHost(){
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
   const showRank = S.phase==="end" || S.phase==="awards"; // 순위·누적 점수는 게임이 끝날 때까지 가린다 (보고 맞춰 찍는 것 방지)
-  document.querySelector(".side h3").style.display = rk.style.display = showRank ? "" : "none";
+  document.querySelector(".side").style.display = showRank ? "" : "none"; document.querySelector("#vHost .stage").style.gridTemplateColumns = showRank ? "" : "1fr"; // 순위 칸째로 숨기고 본문을 넓게
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
   const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
