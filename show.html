@@ -7,9 +7,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="score.js?v=12070827"></script>
-<script src="show-data.js?v=12070827"></script>
-<script src="people.js?v=12070827"></script>
+<script src="score.js?v=12080140"></script>
+<script src="show-data.js?v=12080140"></script>
+<script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#FFF4C2}
 *{box-sizing:border-box}
@@ -187,10 +187,18 @@ function noise(t0, dur, vol, hz, q){ const a = ac(); if(!a) return; const n = Ma
   const src = a.createBufferSource(); src.buffer = b; const f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = hz||1800; f.Q.value = q||1;
   const g = a.createGain(); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
   src.connect(f).connect(g).connect(a.destination); src.start(t0); src.stop(t0+dur); }
-function drumroll(){ const a = ac(); if(!a) return; const t = a.currentTime; // 두두두두… 점점 빠르고 크게 (약 2.6초)
+// 녹음한 효과음 파일 (SJ님 제작). 파일을 못 받으면 아래 합성 소리로 대신한다.
+const SFX_FILES = {drumroll: "sfx/drumroll.mp3", fanfare: "sfx/fanfare.mp3"}, sfxBuf = {};
+(function loadSfx(){ const C = window.AudioContext||window.webkitAudioContext; if(!C) return; const dc = new C();
+  Object.entries(SFX_FILES).forEach(([k,u]) => fetch(u).then(r => r.arrayBuffer()).then(b => dc.decodeAudioData(b)).then(buf => { sfxBuf[k] = buf; }).catch(e => console.warn("sfx", k, e)));
+  setTimeout(() => { try{ dc.close(); }catch(e){} }, 15000); })();
+function playBuf(k, vol){ const a = ac(), b = sfxBuf[k]; if(!a || !b) return false; const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = vol||1; src.connect(g).connect(a.destination); src.start(); return true; }
+function drumroll(){ if(playBuf("drumroll")) return; drumrollSynth(); }
+function fanfare(){ if(playBuf("fanfare")){ const a = ac(); applause(a.currentTime + 1.5); return; } fanfareSynth(); }
+function drumrollSynth(){ const a = ac(); if(!a) return; const t = a.currentTime; // 두두두두… 점점 빠르고 크게 (약 2.6초)
   let x = 0; for(let i=0;i<70;i++){ const p = i/70; noise(t+x, .05, .05+.3*p, 160, 1.4); tone(t+x, 90, .05, .04+.12*p, "sine"); x += .085 - .055*p; }
   noise(t+x, .5, .5, 220, .7); }
-function fanfare(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 빠밤~
+function fanfareSynth(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 빠밤~
   [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.2],[1046.5,.52,.9]].forEach(([f,d,l]) => { tone(t+d, f, l, .26, "square"); tone(t+d, f*2, l, .07, "triangle"); });
   tone(t+.52, 1318.5, .9, .12, "triangle"); applause(t+.5); }
 function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentTime; // 박수 (손뼉 소리를 여러 번 겹쳐서)
@@ -258,13 +266,13 @@ function drawLucky(){
     trio.appendChild(big); bigs.push(big); }
   right.appendChild(trio); box.append(mach, right);
   if(anim && reveal===1){ // 통 안에서 팝콘처럼 튀다가, 아래 구멍으로 하나씩 굴러 나와 자리로
-    dome.classList.add("pop"); const k = luckyKey; setTimeout(() => { if(luckyKey===k) dome.classList.remove("pop"); }, 2300 + N*1000);
+    dome.classList.add("pop"); const k = luckyKey; setTimeout(() => { if(luckyKey===k) dome.classList.remove("pop"); }, 3100 + N*1000);
     const h = base.querySelector(".hole").getBoundingClientRect();
     bigs.forEach((big, i) => { const b = big.getBoundingClientRect(), dx = (h.left+h.width/2) - (b.left+b.width/2), dy = (h.top+h.height/2) - (b.top+b.height/2);
       big.animate([{transform:`translate(${dx}px,${dy}px) scale(.32) rotate(-600deg)`, opacity:0}, {offset:.06, opacity:1, transform:`translate(${dx}px,${dy+20}px) scale(.34) rotate(-560deg)`},
         {offset:.55, transform:`translate(${dx*.45}px,${-60}px) scale(.7) rotate(-200deg)`, opacity:1}, {transform:"none", opacity:1}],
-        {duration:1100, delay:2200 + i*1000, easing:"cubic-bezier(.35,.9,.45,1)", fill:"backwards"});
-      setTimeout(() => { if(luckyKey===k) clunk(); }, 2200 + i*1000); }); }
+        {duration:1100, delay:3000 + i*1000, easing:"cubic-bezier(.35,.9,.45,1)", fill:"backwards"});
+      setTimeout(() => { if(luckyKey===k) clunk(); }, 3000 + i*1000); }); }
 }
 function step(d){
   const s = SEGMENTS[cur];
