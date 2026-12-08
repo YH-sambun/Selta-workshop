@@ -123,10 +123,11 @@ function render(){
   const st = steps[cur], g = $("stage"); g.textContent = ""; syncYt(st);
   const isAns = st.k!=="song" && st.k!=="cover" && st.h===3; // 영화 정답 공개 효과음 (노래 정답은 영상 소리가 나와서 뺀다)
   const isIntro = st.k==="cover" && (st.part==="song" || st.part==="movie"); // 설명(표지) 화면: 골든벨 "질문 끝" 효과음
+  const mvSnd = st.k!=="song" && st.k!=="cover" && st.h===0 ? "gb3-written" : st.k!=="song" && st.k!=="cover" && st.h===1 ? "gb4-listen" : ""; // 이모지 문제: 처음(기본 이모지)="정답 다 적으셨죠?", 힌트 1="정답을 들어주세요"
   let hiddenNow = false; try{ hiddenNow = !!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
   if(hiddenNow) lastChime = -1;
-  else if((isAns || isIntro) && lastChime!==cur){ lastChime = cur; if(isAns){ SFX.play("gb5-answer"); ansAt = Date.now()+2700; clearTimeout(ansTimer); const k = cur; ansTimer = setTimeout(() => { if(cur===k) render(); }, 2720); } else SFX.play("gb1-cue"); }
-  const holdAns = isAns && Date.now() < ansAt; // "정답은~" 멘트가 끝난 뒤에 영화 정답을 연다 else if(!isAns && !isIntro) lastChime = -1;
+  else if((isAns || isIntro || mvSnd) && lastChime!==cur){ lastChime = cur; if(mvSnd) SFX.play(mvSnd); else if(isAns){ SFX.play("gb5-answer"); ansAt = Date.now()+2700; clearTimeout(ansTimer); const k = cur; ansTimer = setTimeout(() => { if(cur===k) render(); }, 2720); } else SFX.play("gb1-cue"); } else if(!isAns && !isIntro && !mvSnd) lastChime = -1;
+  const holdAns = isAns && Date.now() < ansAt; // "정답은~" 멘트가 끝난 뒤에 영화 정답을 연다
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
     const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));
