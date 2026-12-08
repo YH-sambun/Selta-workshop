@@ -126,8 +126,8 @@ function render(){
     else { c.appendChild(el("h1",null,"팀별 맞힌 문제 👏")); // 퀴즈 집계(assist.html) 기록으로 팀마다 맞힌 개수와 점수를 보여 준다
       const cnt = {}, pts = QUIZ.totals(marks); for(let t=1;t<=6;t++) cnt[t] = {s:0, m:0};
       Object.entries(marks).forEach(([k, v]) => { if(v && cnt[v.t]) cnt[v.t][k[0]==="s" ? "s" : "m"]++; });
-      const best = Math.max(...[1,2,3,4,5,6].map(t => cnt[t].s + cnt[t].m)), g2 = el("div","qres");
-      for(let t=1;t<=6;t++){ const n = cnt[t].s + cnt[t].m, d = el("div","qr"+(n && n===best ? " top" : ""));
+      const best = Math.max(...[1,2,3,4,5,6].map(t => pts[t])), g2 = el("div","qres");
+      for(let t=1;t<=6;t++){ const n = cnt[t].s + cnt[t].m, d = el("div","qr"+(best && pts[t]===best ? " top" : "")); // 강조는 점수 1등 팀(동점이면 모두)
         d.append(el("b",null,t+"팀"), el("div","n",n+"문제"), el("small",null,"노래 "+cnt[t].s+" · 영화 "+cnt[t].m+" · "+pts[t]+"점")); g2.appendChild(d); }
       const wr = el("div","qwrap"), mm = el("img","qmeme"); mm.src = "quiz/my-emoji.jpg"; mm.alt = "이거 제 이모지야"; wr.append(mm, g2);
       c.appendChild(wr); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
