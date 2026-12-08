@@ -35,7 +35,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .clip::before{content:"";position:absolute;left:50%;top:-2.1vw;transform:translateX(-50%);width:15vw;height:3.4vw;background:#5B9A9B;border:.45vw solid #16211F;border-radius:1vw}
 .clip::after{content:"";position:absolute;left:50%;top:-1.2vw;transform:translateX(-50%);width:1vw;height:1vw;background:#F6F0E0;border:.3vw solid #16211F;border-radius:50%;z-index:2}
 .paper{background:#F6F0E0;border-radius:.9vw;padding:3.2vw 2.4vw 1.8vw}
-.agenda{display:grid;grid-template-columns:1fr 1fr;gap:.2vw 3vw;font-size:1.95vw;text-align:left;color:#1E3A38}
+.agenda{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:.2vw 3vw;font-size:1.95vw;text-align:left;color:#1E3A38}
 .agenda .ln{display:flex;align-items:baseline;gap:1.2vw;padding:.5vw .4vw;border-bottom:.28vw solid #1E3A38;white-space:nowrap}
 .agenda .ln .t{font-variant-numeric:tabular-nums;opacity:.72;font-size:.85em}
 .agenda .ln .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
@@ -163,8 +163,8 @@ function renderCard(s){
   const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
     const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
-    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2" && x.k!=="lucky" && x.k!=="seltaEnd" && x.k!=="dress" && x.k!=="photo" && x.k!=="thanks" && x.k!=="dinner").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
-      ln.append(el("span","t",x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
+    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2" && x.k!=="lucky" && x.k!=="seltaEnd" && x.k!=="dress" && x.k!=="photo" && x.k!=="thanks").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
+      ln.append(el("span","t",x.k==="dinner" ? "16:30~" : x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.k==="dinner" ? "회식 (규돈)" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
     pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t)));
