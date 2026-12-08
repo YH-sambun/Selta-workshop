@@ -276,7 +276,10 @@ function startPhone(){
   });
   if(me && me.day !== kstDay()) me = null;
   const pf = local.get("selta-profile"); // 착석 때 me.html 에서 등록한 팀·이름
-  if(me){ myVotes = local.get("bal-votes") || {}; showPlay(); }
+  const pfOk = pf && pf.day === kstDay() && pf.team && pf.name;
+  // 이름 등록(me.html)을 다른 팀·이름으로 다시 했으면 그 등록을 따른다 (예전 밸런스 입장 기록이 남아 팀이 어긋나던 문제)
+  if(me && pfOk && (Number(pf.team) !== Number(me.team) || pf.name !== me.name)) joinAs(Number(pf.team), pf.name, true);
+  else if(me){ myVotes = local.get("bal-votes") || {}; showPlay(); }
   else if(pf && pf.day === kstDay() && pf.team && pf.name) joinAs(pf.team, pf.name, true);
   else $("pJoin").classList.remove("hide"); // 착석 등록 정보가 없을 때만 팀 고르기
   watchState(); setInterval(renderPhone, 500);
