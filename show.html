@@ -141,10 +141,11 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
+const FRAME_V = "12081800"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
-  const f = el("iframe"); f.src = src; f.className = "hide"; f.allow = "autoplay; encrypted-media; fullscreen";
+  const f = el("iframe"); f.src = src.replace(/(#|$)/, "?v="+FRAME_V+"$1"); /* 버전을 붙여 TV가 옛 게임 화면을 캐시에서 꺼내지 않게 */ f.className = "hide"; f.allow = "autoplay; encrypted-media; fullscreen";
   f.onload = () => { try{ f.contentWindow.document.addEventListener("keydown", hotkey, true); }catch(e){} };
   $("frames").appendChild(f); return frames[src] = f;
 }
