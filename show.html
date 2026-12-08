@@ -286,7 +286,6 @@ function drawLucky(){
   const right = el("div","lright");
   if(!total || W.length < N){ right.appendChild(el("div","lhint", !total ? "등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)" : reveal===0 ? "" : "뽑을 사람이 부족해요"));
     if(reveal===0 || !total){ box.append(mach, right); fitMach(); return; } }
-  right.appendChild(el("div","lhint", reveal===0 ? "" : reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
   const trio = el("div","trio"), bigs = [];
   for(let i=0;i<N;i++){ const w = W[i];
     if(reveal===0 || !w){ trio.appendChild(el("div","big empty")); continue; }
