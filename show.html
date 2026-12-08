@@ -120,6 +120,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .hot{position:fixed;left:0;right:0;top:0;height:14px;z-index:19}
 #box{position:fixed;left:50%;top:50%;width:min(100vw,177.78vh);height:min(100vh,56.25vw);transform:translate(-50%,-50%);container-type:size;overflow:hidden;background:#fff}
 body.dark{background:#0D0D0D}
+#bgm{position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}#bgm iframe{width:200px;height:120px;border:0}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fonts.css">
@@ -127,6 +128,7 @@ body.dark{background:#0D0D0D}
 <body class="tv">
 <div id="box"><!-- 16:9 무대: 와이드·세로 모니터에서도 화면 비율을 지키고 남는 곳은 여백으로 -->
 <div id="frames"></div>
+<div id="bgm"></div>
 <div class="card hide" id="card"></div>
 <div class="eb" id="brand"><img src="img/selta-ci.png" alt="SeltaSquare"><span>2026 워크샵</span></div>
 </div>
@@ -146,7 +148,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12081520"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12081530"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -159,6 +161,7 @@ function render(){
   Object.values(frames).forEach(f => f.classList.add("hide"));
   $("card").classList.toggle("hide", !s.card);
   Object.keys(sndPlaying).forEach(stopSnd); // 다른 순서로 넘어가면 게임 효과음은 멈춘다
+  { const iS = SEGMENTS.findIndex(x => x.k==="selta"), iE = SEGMENTS.findIndex(x => x.k==="seltaEnd"); if(cur < iS || cur >= iE) bgm(false); } // 해독 완료 화면이 뜨면 배경음악 끝
   if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); if(f.contentWindow.onShow) f.contentWindow.onShow(); }catch(e){} }, 50); }
   else renderCard(s);
   document.body.classList.toggle("dark", ["selta","seltaEnd"].includes(s.k));
@@ -249,6 +252,15 @@ function playSnd(name, opts){ opts = opts||{}; const a = ac(); if(!a) return; st
   const u = "sfx/"+name+".mp3"; if(!sndCache[u]) sndCache[u] = fetch(u).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b));
   sndCache[u].then(buf => { if(!sndPlaying[name] || sndPlaying[name].seq!==my) return; const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; src.loop = !!opts.loop; g.gain.value = opts.vol||1;
     src.connect(g).connect(a.destination); src.start(a.currentTime + (opts.delay||0)); sndPlaying[name] = {seq:my, src}; }).catch(e => console.warn("snd", name, e)); }
+// 셀타 해독 배경음악 (유튜브): 해독 시작부터 "해독 완료" 화면까지, 화면이 바뀌어도 계속 반복 재생
+const BGM_YT = "Ej4LBg3EZ5k", BGM_VOL = 60; let bgmOn = false;
+function bgmCmd(func, args){ const f = $("bgm") && $("bgm").querySelector("iframe"); if(f) try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
+function bgm(on){ if(on===bgmOn) return; bgmOn = on; const box = $("bgm"); if(!box) return;
+  if(on){ const f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media"; f.title = "bgm";
+    f.src = "https://www.youtube.com/embed/"+BGM_YT+"?enablejsapi=1&autoplay=1&loop=1&playlist="+BGM_YT+"&rel=0&playsinline=1&origin="+encodeURIComponent(location.origin);
+    f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){} [300,1200,3000].forEach(t => setTimeout(() => { bgmCmd("setVolume",[BGM_VOL]); bgmCmd("playVideo"); }, t)); };
+    box.replaceChildren(f); }
+  else box.replaceChildren(); }
 function stopSnd(name){ const s = sndPlaying[name]; delete sndPlaying[name]; if(s && s.src){ try{ s.src.stop(); }catch(e){} } }
 function chime(){ const a = ac(); if(!a) return; const t = a.currentTime + .03; // 퀴즈 정답 공개 "딩동댕"
   const tn = (t0,f,dur,vol) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); };
