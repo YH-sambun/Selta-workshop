@@ -117,7 +117,7 @@ function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st
   const f = document.createElement("iframe"), st0 = s.start||0;
   f.src = "https://www.youtube.com/embed/"+s.yt+"?autoplay=1&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1";
   f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title; box.appendChild(f); }
-let lastClap = -1, lastChime = -1;
+let lastClap = -1, lastChime = -1, ansAt = 0, ansTimer = 0;
 window.onShow = () => { lastChime = -1; render(); }; // show.html 이 이 화면을 띄울 때
 function render(){
   const st = steps[cur], g = $("stage"); g.textContent = ""; syncYt(st);
@@ -125,7 +125,8 @@ function render(){
   const isIntro = st.k==="cover" && (st.part==="song" || st.part==="movie"); // 설명(표지) 화면: 골든벨 "질문 끝" 효과음
   let hiddenNow = false; try{ hiddenNow = !!(window.frameElement && window.frameElement.classList.contains("hide")); }catch(e){}
   if(hiddenNow) lastChime = -1;
-  else if((isAns || isIntro) && lastChime!==cur){ lastChime = cur; if(isAns) SFX.chime(); else SFX.play("gb1-cue"); } else if(!isAns && !isIntro) lastChime = -1;
+  else if((isAns || isIntro) && lastChime!==cur){ lastChime = cur; if(isAns){ SFX.play("gb5-answer"); ansAt = Date.now()+2700; clearTimeout(ansTimer); const k = cur; ansTimer = setTimeout(() => { if(cur===k) render(); }, 2720); } else SFX.play("gb1-cue"); }
+  const holdAns = isAns && Date.now() < ansAt; // "정답은~" 멘트가 끝난 뒤에 영화 정답을 연다 else if(!isAns && !isIntro) lastChime = -1;
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
     const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));
@@ -160,8 +161,8 @@ function render(){
     if(st.h>=1){ const h = el("div","hint emo1"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
     if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2")); hs.appendChild(h); }
     w.appendChild(hs);
-    if(st.h===3){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
-    if(st.h===3){ const src = m.poster || ("quiz/movie"+(st.i+1)+".jpg"), r = el("div","mrev"), bg = el("div","bg"), im = el("img","poster"), tx = el("div","tx");
+    if(st.h===3 && !holdAns){ const a = el("div","ans"); a.append(el("b",null,m.title)); if(m.sub) a.append(el("small",null,m.sub)); const mk = marks[keyOf(st)]; if(mk) a.append(el("div","who","🙋 "+mk.t+"팀 +"+mk.p+"점")); w.appendChild(a); }
+    if(st.h===3 && !holdAns){ const src = m.poster || ("quiz/movie"+(st.i+1)+".jpg"), r = el("div","mrev"), bg = el("div","bg"), im = el("img","poster"), tx = el("div","tx");
       bg.style.backgroundImage = "url('"+src+"')"; im.src = src; im.alt = m.title; im.onerror = () => r.remove();
       tx.append(el("div","e",m.emo), el("b",null,m.title)); if(m.sub) tx.append(el("small",null,m.sub));
       if(m.more){ const mo = el("div","more"); m.more.forEach(u => { const x = el("img"); x.src = u; x.alt = ""; x.onerror = () => x.remove(); mo.appendChild(x); }); tx.appendChild(mo); }
