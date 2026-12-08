@@ -61,14 +61,26 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 /* 시상 */
 /* 행운의 캡슐 추첨 */
 .lucky{display:grid;grid-template-columns:30vw 1fr;gap:2vw;align-items:center;width:min(90vw,1500px)}
-.mach{display:flex;flex-direction:column;align-items:center}
-.dome{position:relative;width:27vw;height:27vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#EAF2FF 45%,#CFE0FA 100%);border:.5vw solid #B8CCEA;overflow:hidden;box-shadow:inset 0 -1.5vw 3vw rgba(30,91,216,.12);z-index:1}
-.mbase{position:relative;width:17vw;height:6.5vw;margin-top:-1.2vw;background:linear-gradient(#FF7A6B,#E8503F);border-radius:1vw 1vw 1.6vw 1.6vw;box-shadow:0 .8vw 1.6vw rgba(0,0,0,.15)}
-.mbase .hole{position:absolute;left:50%;bottom:1vw;width:5.6vw;height:3.4vw;transform:translateX(-50%);background:#3a1d1a;border-radius:2.8vw 2.8vw .6vw .6vw;box-shadow:inset 0 .4vw .6vw rgba(0,0,0,.6)}
-.cap{position:absolute;width:4.4vw;height:4.4vw;border-radius:50%;overflow:hidden;box-shadow:0 .3vw .6vw rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05vw;color:#1A2233}
-.cap::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:var(--c)}
-.cap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:#fff}
-.cap span{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:.6vw;padding:0 .4vw}
+.mach{position:relative;width:30vw;height:33vw}
+.dome{position:absolute;left:3vw;top:0;width:24vw;height:24vw;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(240,248,255,.55) 0,rgba(215,232,252,.5) 65%,rgba(165,195,235,.7) 100%);border:.45vw solid rgba(140,168,206,.9);overflow:hidden;z-index:2;box-shadow:0 1vw 2vw rgba(0,0,0,.12)}
+.dome::after{content:"";position:absolute;left:14%;top:7%;width:34%;height:16%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(.3vw);transform:rotate(-28deg);z-index:9;pointer-events:none}
+.mlid{position:absolute;left:12.5vw;top:-1.3vw;width:5vw;height:2.2vw;border-radius:1.2vw 1.2vw .4vw .4vw;background:linear-gradient(#FFE066,#F2B705);z-index:3;box-shadow:0 .3vw .5vw rgba(0,0,0,.15)}
+.marm{position:absolute;top:9vw;width:2.4vw;height:17vw;border-radius:1.2vw;background:linear-gradient(90deg,#E0A800,#FFE066 45%,#E8AE00);z-index:1}
+.marm.l{left:1.2vw}.marm.r{left:26.4vw}
+.mknob{position:absolute;top:10.6vw;width:3.2vw;height:3.2vw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,#E6E9EE 30%,#9AA3AF 100%);border:.35vw solid #F2B705;z-index:3}
+.mknob.l{left:.8vw}.mknob.r{left:26vw}
+.crank{position:absolute;left:27.6vw;top:12.2vw;width:0;height:0;z-index:4}
+.crank i{position:absolute;left:0;top:-.5vw;width:4.6vw;height:1vw;border-radius:.5vw;background:linear-gradient(#FFE066,#E0A800)}
+.crank b{position:absolute;left:3.6vw;top:-.6vw;width:1.4vw;height:4vw;border-radius:.7vw;background:linear-gradient(90deg,#C62828,#FF5A4E 50%,#C62828)}
+.mach.spin .crank{animation:crank .9s linear infinite}
+@keyframes crank{to{transform:rotate(360deg)}}
+.mneck{position:absolute;left:10.5vw;top:23vw;width:9vw;height:2vw;background:linear-gradient(90deg,#E0A800,#FFD84D 50%,#E0A800);z-index:1}
+.mbase{position:absolute;left:1vw;top:24.5vw;width:28vw;height:8vw;background:linear-gradient(#FFE066,#F2B705 60%,#D99A00);border-radius:1.6vw 1.6vw 1vw 1vw;box-shadow:0 .8vw 1.6vw rgba(0,0,0,.18);z-index:1;display:flex;align-items:center;justify-content:center}
+.mplate{margin-top:1.4vw;padding:.5vw 1.6vw;border-radius:.9vw;background:linear-gradient(#FF5A4E,#D93A2E);border:.3vw solid #fff;color:#fff;font-weight:900;font-size:2vw;letter-spacing:.15vw;font-family:'GmarketSans',sans-serif;box-shadow:0 .3vw .6vw rgba(0,0,0,.2)}
+.chute{position:absolute;left:6.4vw;top:20.4vw;width:6vw;height:4.2vw;border-radius:.6vw .6vw 1.4vw 1.4vw;background:linear-gradient(#FFE066,#E8AE00);z-index:3;transform:rotate(14deg);box-shadow:0 .3vw .6vw rgba(0,0,0,.18)}
+.chute .hole{position:absolute;left:.7vw;right:.7vw;top:.6vw;height:2.2vw;border-radius:.4vw .4vw 1.2vw 1.2vw;background:#5a3a10;box-shadow:inset 0 .4vw .6vw rgba(0,0,0,.6)}
+.cap{position:absolute;width:3.4vw;height:3.4vw;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 32%),var(--c);box-shadow:inset -.3vw -.4vw .6vw rgba(0,0,0,.22),0 .2vw .4vw rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9vw;color:#1A2233}
+.cap span{display:flex;align-items:center;justify-content:center;width:2.1vw;height:2.1vw;border-radius:50%;background:#fff;box-shadow:inset 0 -.1vw .2vw rgba(0,0,0,.15)}
 .dome.pop .cap{animation:pop var(--d,.6s) cubic-bezier(.2,.9,.4,1) infinite}
 @keyframes pop{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(var(--x),var(--y)) rotate(var(--r))}65%{transform:translate(calc(var(--x)*-.4),calc(var(--y)*-.25)) rotate(calc(var(--r)*-1))}}
 .lright{display:flex;flex-direction:column;align-items:center;gap:2vw}
@@ -76,7 +88,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .big{--s:12vw;position:relative;width:var(--s);height:var(--s)}
 .big.empty{border:.3vw dashed #D5DEEB;border-radius:50%}
 .big .top,.big .bot{position:absolute;left:0;width:var(--s);height:calc(var(--s)/2);overflow:hidden}
-.big .top{top:0;border-radius:var(--s) var(--s) 0 0;background:var(--c);transform-origin:10% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1),opacity .9s}
+.big .top{top:0;border-radius:var(--s) var(--s) 0 0;background:radial-gradient(circle at 30% 45%,rgba(255,255,255,.6) 0,rgba(255,255,255,0) 30%),var(--c);transform-origin:10% 100%;transition:transform .9s cubic-bezier(.3,1.6,.5,1),opacity .9s}
 .big .bot{bottom:0;border-radius:0 0 var(--s) var(--s);background:#fff;box-shadow:0 1vw 2vw rgba(0,0,0,.12);transition:box-shadow .6s}
 .big .lab{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:2;font-weight:900;font-size:3.2vw;color:#1A2233;text-shadow:0 .2vw 0 rgba(255,255,255,.7);transition:all .6s}
 .big.shut .lab{animation:shake .5s ease-in-out infinite alternate}
@@ -244,14 +256,19 @@ function drawLucky(){
   if(anim){ drumroll(); } // 1단계: 팝콘 + 드럼롤 / 여는 단계: 드럼롤로 뜸 들인 뒤 열고 빵빠레
   box.textContent = "";
   // 왼쪽: 캡슐 뽑기 기계 (통 안 캡슐은 등록한 사람 수만큼, 최대 60개. 조만 보인다)
-  const mach = el("div","mach"), dome = el("div","dome"), base = el("div","mbase"); base.appendChild(el("div","hole"));
+  const mach = el("div","mach"), dome = el("div","dome"), base = el("div","mbase"), chute = el("div","chute"), crank = el("div","crank");
+  base.appendChild(el("div","mplate","LUCKY DRAW")); chute.appendChild(el("div","hole")); crank.append(el("i"), el("b"));
   const out = new Set(reveal >= 1 ? W.map(w => w.id) : []), caps = [];
   for(let t=1;t<=6;t++) (luckyPeople[t]||[]).forEach(p => { if(!out.has(p.id)) caps.push(t); });
   let rnd = 7; const r = () => (rnd = (rnd*16807) % 2147483647) / 2147483647;
-  caps.slice(0, 60).forEach(t => { const a = r()*Math.PI*2, d = Math.sqrt(r())*10.2, cp = el("div","cap"); cp.style.setProperty("--c", TEAM_C[t]);
-    cp.style.left = (11.3 + Math.cos(a)*d)+"vw"; cp.style.top = (11.3 + Math.sin(a)*d)+"vw";
-    cp.style.setProperty("--x", ((r()-.5)*4)+"vw"); cp.style.setProperty("--y", (-2-r()*5)+"vw"); cp.style.setProperty("--r", ((r()-.5)*240)+"deg"); cp.style.setProperty("--d", (.45+r()*.35)+"s");
+  // 공을 통 아래부터 차곡차곡 쌓는다 (넘치면 보이는 만큼만)
+  const slots = []; for(let k=0;k<9;k++){ const y = 23.1 - 1.9 - k*2.75; for(let x = 1.9 + (k%2)*1.6; x < 23.1; x += 3.2){ if(Math.hypot(x-11.55, y-11.55) <= 9.5) slots.push([x + (r()-.5)*.5, y + (r()-.5)*.3]); } }
+  for(let n=caps.length-1;n>0;n--){ const m = Math.floor(r()*(n+1)); [caps[n], caps[m]] = [caps[m], caps[n]]; }
+  caps.slice(0, slots.length).forEach((t, n) => { const [x, y] = slots[n], cp = el("div","cap"); cp.style.setProperty("--c", TEAM_C[t]);
+    cp.style.left = (x-1.7)+"vw"; cp.style.top = (y-1.7)+"vw";
+    cp.style.setProperty("--x", ((r()-.5)*7)+"vw"); cp.style.setProperty("--y", (-3-r()*10)+"vw"); cp.style.setProperty("--r", ((r()-.5)*300)+"deg"); cp.style.setProperty("--d", (.45+r()*.35)+"s");
     cp.style.animationDelay = (-r())+"s"; cp.appendChild(el("span",null,t+"조")); dome.appendChild(cp); });
+  ["marm l","marm r","mneck","mlid","mknob l","mknob r"].forEach(c => mach.appendChild(el("div",c))); mach.append(chute, crank);
   mach.append(dome, base);
   const right = el("div","lright");
   if(!total || W.length < N){ right.appendChild(el("div","lhint", !total ? "등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)" : reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권!" : "뽑을 사람이 부족해요"));
@@ -269,8 +286,8 @@ function drawLucky(){
     trio.appendChild(big); bigs.push(big); }
   right.appendChild(trio); box.append(mach, right);
   if(anim && reveal===1){ // 통 안에서 팝콘처럼 튀다가, 아래 구멍으로 하나씩 굴러 나와 자리로
-    dome.classList.add("pop"); const k = luckyKey; setTimeout(() => { if(luckyKey===k) dome.classList.remove("pop"); }, 3100 + N*1000);
-    const h = base.querySelector(".hole").getBoundingClientRect();
+    dome.classList.add("pop"); mach.classList.add("spin"); const k = luckyKey; setTimeout(() => { if(luckyKey===k){ dome.classList.remove("pop"); mach.classList.remove("spin"); } }, 3100 + N*1000);
+    const h = chute.querySelector(".hole").getBoundingClientRect();
     bigs.forEach((big, i) => { const b = big.getBoundingClientRect(), dx = (h.left+h.width/2) - (b.left+b.width/2), dy = (h.top+h.height/2) - (b.top+b.height/2);
       big.animate([{transform:`translate(${dx}px,${dy}px) scale(.32) rotate(-600deg)`, opacity:0}, {offset:.06, opacity:1, transform:`translate(${dx}px,${dy+20}px) scale(.34) rotate(-560deg)`},
         {offset:.55, transform:`translate(${dx*.45}px,${-60}px) scale(.7) rotate(-200deg)`, opacity:1}, {transform:"none", opacity:1}],
