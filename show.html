@@ -245,7 +245,7 @@ function revealSound(n){ if(n === lastReveal) return; const up = n > lastReveal;
 function drawRank(){
   const box = document.querySelector(".rank"); if(!box) return; revealSound(reveal); box.textContent = "";
   const r = SCORE.compute(scManual, {balance: scBal, selta: SCORE.seltaRaw(scRows, gStart, gReset, 15)}, scW15);
-  if(!r.games.some(g => g.done)){ box.appendChild(el("div","row msg", net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : "콘솔에서 '공동 3위 공개'를 누르면 순위가 나와요. (점수는 '점수 입력' 탭에서)")); return; }
+  if(!r.games.some(g => g.done)){ const m = net!=="실시간 연결됨" ? "TV가 서버에 연결되지 않았어요 ("+net+"). 새로고침하거나 인터넷을 확인해 주세요." : !scoreSeen ? "점수를 불러오는 중이에요…" : ""; if(m) box.appendChild(el("div","row msg", m)); return; }
   // 1단계: 공동 3위(3~6위 팀 전부) 공개, 2단계: 1·2위 동시 공개. 가려진 줄은 팀·점수를 아예 쓰지 않는다.
   const top = r.order.filter(t => r.place[t] <= 2), rest = r.order.filter(t => r.place[t] > 2).sort((a,b) => a-b), topOn = rankShown >= 2, restOn = rankShown >= 1;
   top.forEach(t => { const row = el("div","row"+(r.place[t]===1?" p1":"")+(topOn ? "" : " hid"));
