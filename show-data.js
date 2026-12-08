@@ -17,6 +17,9 @@ const SEGMENTS = [
   {k:"lucky",   time:"16:00",       name:"행운의 캡슐 추첨", card:"lucky",             tip:"등록한 참가자와 진행자 2명 중 3명 추첨(상품권). '캡슐 3개 뽑기'로 캡슐이 하나씩 굴러 나오고(팀만 보임), '캡슐 열기'를 3번 눌러 한 명씩 공개. TV에서 →도 돼요."},
   {k:"dress",   time:"16:00",       name:"오늘의 베스트 드레서", card:"dress",         tip:"드레스코드 베스트 드레서 발표. 다음을 누르면 시상(순위)으로 넘어가요."},
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"'공동 3위 공개'(3~6위 팀) → '1·2위 공개' 순서. TV에서 →도 돼요."},
+  {k:"photo",   time:"16:20",       name:"기념촬영",         card:"photo",             tip:"모두 앞으로 모여 단체 사진."},
+  {k:"thanks",  time:"16:25",       name:"감사합니다",       card:"thanks",            tip:"마무리 인사. 다음을 누르면 회식 장소 안내."},
+  {k:"dinner",  time:"16:30",       name:"회식 장소",        card:"dinner",            tip:"회식 장소까지 걸어서 약 3분."},
 ];
 const DOC = ["selta_game","show"];
 // 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)
