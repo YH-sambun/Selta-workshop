@@ -116,7 +116,7 @@ body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.
     <h1>밸런스 게임</h1>
     <p class="mute" id="pJoinMsg">착석 때 이름을 등록한 정보를 찾지 못했어요. 우리 팀 번호를 고르고 이름을 입력해 주세요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표할 때 팀원끼리 말하거나 눈짓하면 안 돼요.</p>
     <div class="teams" id="pTeams"></div>
-    <input id="pName" maxlength="12" placeholder="이름 (예: 홍길동)" autocomplete="off">
+    <input id="pName" type="text" placeholder="이름 (예: 홍길동)" autocomplete="name" autocapitalize="off" spellcheck="false">
     <button class="go" id="pGo" disabled>입장</button>
   </div>
   <div id="pPlay" class="hide">

@@ -47,7 +47,7 @@ input:focus{border-color:var(--blue)}
     <div id="gone" class="note hide">진행자가 이 등록을 지웠어요. 다시 등록해 주세요.</div>
     <p class="mute">우리 팀 번호를 고르고 이름을 입력해 주세요. 한 번만 등록하면 밸런스 게임과 셀타 해독 때 QR을 찍으면 바로 들어가져요.</p>
     <div class="teams" id="teams"></div>
-    <input id="name" maxlength="12" placeholder="이름 (예: 홍길동)" autocomplete="off">
+    <input id="name" type="text" placeholder="이름 (예: 홍길동)" autocomplete="name" autocapitalize="off" spellcheck="false">
     <button class="go" id="go" disabled>등록하기</button>
   </div>
   <div id="ok" class="hide">
@@ -75,7 +75,7 @@ const $ = id => document.getElementById(id);
 const valid = p => p && p.day===kstDay() && p.team && p.name;
 let pick = 0, fb = null, teams = null, loaded = false, saving = false;
 for(let t=1;t<=6;t++){ const b = document.createElement("button"); b.textContent = t+"팀"; b.onclick = () => { pick = t; [...$("teams").children].forEach((x,i) => x.classList.toggle("on", i+1===t)); chk(); }; $("teams").appendChild(b); }
-const chk = () => $("go").disabled = !(pick && $("name").value.trim());
+const chk = () => { const d = !(pick && $("name").value.trim()); if($("go").disabled !== d) $("go").disabled = d; }; // 한글 조합 중에는 입력칸을 건드리지 않는다
 $("name").oninput = chk;
 const sv = (t, bad) => { $("sv").textContent = t; $("sv").className = "sv"+(bad?" bad":""); };
 
