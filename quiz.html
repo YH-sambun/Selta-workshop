@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="auth.js?v=12080140"></script>
-<script src="quiz-data.js?v=12080140"></script>
+<script src="quiz-data.js?v=12081525"></script>
 <script src="sfx.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#F5B400}
@@ -39,6 +39,7 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 /* 이모지 영화 */
 .movie{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vw 6vw 8vw}
 .movie .emo{font-size:13vw;line-height:1.15;letter-spacing:.06em;text-align:center}
+.lensw{position:relative;display:inline-block}.lensin{position:absolute;left:0;top:0;width:66%;height:66%;display:flex;align-items:center;justify-content:center;font-size:.2em;letter-spacing:0}
 .pts{position:absolute;top:1.6vw;right:1.8vw;background:#FFF4C2;color:#8A5A00;font-weight:800;font-size:1.8vw;border-radius:99px;padding:.4vw 1.3vw}
 .hints{margin-top:2.4vw;display:flex;flex-direction:column;gap:1vw;width:min(84vw,1500px)}
 .hint{background:var(--soft);border-radius:1.2vw;padding:1.1vw 1.8vw;font-size:2.4vw;line-height:1.45;display:flex;gap:1.2vw;align-items:baseline;animation:fade .35s ease-out}
@@ -126,7 +127,9 @@ function render(){
     const m = MOVIES[st.i], w = el("div","movie");
     w.appendChild(el("div","badge","영화 "+(st.i+1)+" / "+MOVIES.length));
     if(st.h<3) w.appendChild(el("div","pts","지금 맞히면 "+(3-st.h)+"점"));
-    w.appendChild(el("div","emo",m.emo));
+    if(m.lens){ // 돋보기 렌즈 안에 아주 작은 이모지를 넣어 "작아서 돋보기로 봐야 하는" 느낌을 준다
+      const e = el("div","emo"), g = el("span","lensw","🔍"); g.appendChild(el("span","lensin",m.lens)); e.appendChild(g); w.appendChild(e); }
+    else w.appendChild(el("div","emo",m.emo));
     const hs = el("div","hints");
     if(st.h>=1){ const h = el("div","hint emo1"); h.append(el("i",null,"힌트 1"), el("span",null,m.h1)); hs.appendChild(h); }
     if(st.h>=2){ const h = el("div","hint"); h.append(el("i",null,"힌트 2")); hs.appendChild(h); }
