@@ -67,6 +67,7 @@ window.onShow = () => { lastSnd = -1; render(); }; // show.html 이 이 화면�
 function stepSound(st){ try{ if(window.frameElement && window.frameElement.classList.contains("hide")){ lastSnd = -1; return; } }catch(e){} // 미리 불러 둔(숨은) 상태면 소리 내지 않음
   SFX.stop("gb2-tick");
   if(st.k==="rule") SFX.play("gb1-cue"); // 게임 설명 화면
+  else if(st.k==="word") SFX.play("gb4-listen"); // 제시어 화면: "정답을 들어주세요"
   else if(st.k==="in") SFX.play("gb2-tick", {loop:true, vol:.7});
   else if(st.k==="reveal" && st.r===0){ SFX.play("gb3-written"); SFX.play("gb4-listen", {delay:2.1}); }
   else if(st.k==="reveal"){ SFX.play("gb5-answer"); revealAt[cur] = Date.now()+2700; delete revealAt["t"+cur]; } }
