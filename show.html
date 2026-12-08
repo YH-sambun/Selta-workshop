@@ -148,7 +148,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12081540"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12081550"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -162,6 +162,7 @@ function render(){
   $("card").classList.toggle("hide", !s.card);
   Object.keys(sndPlaying).forEach(stopSnd); // 다른 순서로 넘어가면 게임 효과음은 멈춘다
   { const iS = SEGMENTS.findIndex(x => x.k==="selta"), iE = SEGMENTS.findIndex(x => x.k==="seltaEnd"); if(cur < iS || cur >= iE) bgm(false); } // 해독 완료 화면이 뜨면 배경음악 끝
+  if(BGM_WAIT.includes(s.k)) setBgm("wait"); else if(bgmKey==="wait") setBgm(""); // 대기 화면 배경음악
   if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); if(f.contentWindow.onShow) f.contentWindow.onShow(); }catch(e){} }, 50); }
   else renderCard(s);
   document.body.classList.toggle("dark", ["selta","seltaEnd"].includes(s.k));
@@ -252,15 +253,23 @@ function playSnd(name, opts){ opts = opts||{}; const a = ac(); if(!a) return; st
   const u = "sfx/"+name+".mp3"; if(!sndCache[u]) sndCache[u] = fetch(u).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b));
   sndCache[u].then(buf => { if(!sndPlaying[name] || sndPlaying[name].seq!==my) return; const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; src.loop = !!opts.loop; g.gain.value = opts.vol||1;
     src.connect(g).connect(a.destination); src.start(a.currentTime + (opts.delay||0)); sndPlaying[name] = {seq:my, src}; }).catch(e => console.warn("snd", name, e)); }
-// 셀타 해독 배경음악 (유튜브): 해독 시작부터 "해독 완료" 화면까지, 화면이 바뀌어도 계속 반복 재생
-const BGM_YT = "Ej4LBg3EZ5k", BGM_VOL = 60; let bgmOn = false;
+// 배경음악 (유튜브, 영상은 숨기고 소리만, 반복 재생)
+//  selta: 셀타 해독 시작부터 "해독 완료" 화면까지 (index.html 이 bgm(true) 로 켠다)
+//  wait : 착석·이름 등록, 휴식(빙고) 두 번. 유튜브 플레이리스트 ID(list=... 뒤의 값)를 넣으면 켜진다
+const BGM = {selta: {v: "Ej4LBg3EZ5k"}, wait: {list: "", shuffle: true}}, BGM_VOL = 60, BGM_WAIT = ["reg","break1","break2"];
+let bgmKey = "";
 function bgmCmd(func, args){ const f = $("bgm") && $("bgm").querySelector("iframe"); if(f) try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
-function bgm(on){ if(on===bgmOn) return; bgmOn = on; const box = $("bgm"); if(!box) return;
-  if(on){ const f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media"; f.title = "bgm";
-    f.src = "https://www.youtube.com/embed/"+BGM_YT+"?enablejsapi=1&autoplay=1&loop=1&playlist="+BGM_YT+"&rel=0&playsinline=1&origin="+encodeURIComponent(location.origin);
-    f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){} [300,1200,3000].forEach(t => setTimeout(() => { bgmCmd("setVolume",[BGM_VOL]); bgmCmd("playVideo"); }, t)); };
-    box.replaceChildren(f); }
-  else box.replaceChildren(); }
+function setBgm(k){ if(k===bgmKey) return; bgmKey = k; const box = $("bgm"); if(!box) return; const b = BGM[k];
+  if(!b || !(b.v || b.list)){ box.replaceChildren(); return; }
+  const q = "enablejsapi=1&autoplay=1&loop=1&rel=0&playsinline=1&origin="+encodeURIComponent(location.origin);
+  const f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media"; f.title = "bgm";
+  f.src = b.list ? "https://www.youtube.com/embed/videoseries?list="+b.list+"&"+q : "https://www.youtube.com/embed/"+b.v+"?playlist="+b.v+"&"+q;
+  f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){}
+    [300,1200,3000].forEach(t => setTimeout(() => { if(bgmKey!==k) return; bgmCmd("setVolume",[BGM_VOL]); if(b.list && b.shuffle && t===300){ bgmCmd("setShuffle",[true]); bgmCmd("playVideoAt",[0]); } bgmCmd("playVideo"); }, t)); };
+  box.replaceChildren(f); }
+function bgm(on){ if(on) setBgm("selta"); else if(bgmKey==="selta") setBgm(""); } // index.html(셀타 해독)이 부른다
+addEventListener("message", e => { if(!/youtube\.com$/.test(e.origin)) return; let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
+  if(d && d.event==="onError" && bgmKey) bgmCmd("nextVideo"); }); // 퍼가기가 막힌 곡 등은 건너뛴다
 function stopSnd(name){ const s = sndPlaying[name]; delete sndPlaying[name]; if(s && s.src){ try{ s.src.stop(); }catch(e){} } }
 function chime(){ const a = ac(); if(!a) return; const t = a.currentTime + .03; // 퀴즈 정답 공개 "딩동댕"
   const tn = (t0,f,dur,vol) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); };
