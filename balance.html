@@ -461,14 +461,14 @@ function renderAwards(m){
   const g = el("div","aw");
   const b1 = el("div","box"); b1.append(el("h4",null,"만장일치 🎉"), el("div","sub", A.uni.length ? A.uni.length+"번 나왔어요" : "아쉽게도 만장일치는 없었어요"));
   A.uni.forEach(u => { const Q = QUESTIONS[u.q], d = el("div","li"); d.append(el("b",null,u.t+"팀 "), document.createTextNode("Q"+(u.q+1)+" "+(u.side==="A"?Q[0]:Q[1]))); d.appendChild(el("small",null,(Q[2]||"")+" "+Q[0]+" vs "+Q[1])); b1.appendChild(d); });
-  const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title), el("div","sub",sub));
+  const box = (title, sub, top, lst, k, unit) => { const b = el("div","box"); b.append(el("h4",null,title)); if(sub) b.append(el("div","sub",sub));
     if(!top.n){ b.appendChild(el("div","li","해당자가 없어요")); return b; }
     top.who.forEach(w => { const d = el("div","li win"); d.append(el("b",null,w.name+" 님"), document.createTextNode(" · "+w.team+"팀")); d.appendChild(el("small",null, top.n+unit)); b.appendChild(d); });
     lst.filter(a => !top.who.includes(a)).forEach(a => { const d = el("div","li"); d.append(document.createTextNode(a.name+" 님 · "+a.team+"팀")); d.appendChild(el("small",null,a[k]+unit)); b.appendChild(d); });
     return b; };
   g.append(b1,
-    box("셀타 대세상", "회사 전체 의견(다수 쪽)과 가장 많이 같았던 사람 ("+A.asked+"문제 중)", A.major, A.majorList, "major", "번 전체 다수와 같았어요"),
-    box("소신파상", "회사 전체 의견과 가장 많이 반대로 간 사람", A.alone, A.aloneList, "alone", "번 전체와 반대쪽"));
+    box("셀타 대세상", "", A.major, A.majorList, "major", "번 전체 다수와 같았어요"),
+    box("소신파상", "", A.alone, A.aloneList, "alone", "번 전체와 반대쪽"));
   m.appendChild(g);
 }
 
