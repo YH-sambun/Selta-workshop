@@ -148,7 +148,9 @@ async function save(k, v){
   if(!db) return;
   try{ const d = await ref().get(); const x = d.exists ? d.data() : {};
     const base = x.day===kstDay() ? (x.marks||{}) : {}; if(v) base[k] = v; else delete base[k];
-    await ref().set({day: kstDay(), marks: base, updatedAt: Date.now()}, {merge: true}); syncScore(); }catch(e){ err(e); }
+    // update()는 marks 칸을 통째로 바꾼다. set(merge)는 지운 문제가 서버에 남아서 '취소'가 저장되지 않았다.
+    const data = {day: kstDay(), marks: base, updatedAt: Date.now()};
+    if(d.exists) await ref().update(data); else await ref().set(data, {merge: true}); syncScore(); }catch(e){ err(e); }
 }
 // 점수표(selta_game/score)의 '퀴즈' 줄에 팀별 합계를 넣는다. 다른 게임 칸은 건드리지 않는다.
 async function syncScore(){
