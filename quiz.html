@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="auth.js?v=12080140"></script>
 <script src="quiz-data.js?v=12081523"></script>
-<script src="sfx.js?v=12080140"></script>
+<script src="sfx.js?v=12081300"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#F5B400}
 *{box-sizing:border-box}
@@ -117,9 +117,10 @@ function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st
   const f = document.createElement("iframe"), st0 = s.start||0;
   f.src = "https://www.youtube.com/embed/"+s.yt+"?autoplay=1&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1";
   f.allow = "autoplay; encrypted-media; fullscreen"; f.title = s.title; box.appendChild(f); }
-let lastClap = -1;
+let lastClap = -1, lastChime = -1;
 function render(){
   const st = steps[cur], g = $("stage"); g.textContent = ""; syncYt(st);
+  const isAns = (st.k==="song" && st.ans) || (st.k!=="song" && st.k!=="cover" && st.h===3); if(isAns && lastChime!==cur){ lastChime = cur; SFX.chime(); } else if(!isAns) lastChime = -1; // 정답 공개 효과음
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
     const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));

@@ -13,7 +13,14 @@ const SFX = (() => {
     for(let i=0;i<180;i++){ const d = Math.pow(Math.random(), .6)*3.4, v = 1.0*(1 - d/4.2)*(.5+Math.random());
       noise(t+d, .035, Math.max(.004, v), 1200+Math.random()*2600, .7); }
     noise(t, 3.6, .2, 1800, .4); }
+  function tone(t0, f, dur, vol){ const a = ac(); if(!a) return; const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0+.01); g.gain.exponentialRampToValueAtTime(.0001, t0+dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); }
+  function chime(){ // 정답 공개 "딩동댕" (맑은 실로폰 소리 3음)
+    try{ if(window.parent !== window && typeof window.parent.chime === "function"){ window.parent.chime(); return; } }catch(e){}
+    const a = ac(); if(!a) return; const t = a.currentTime + .03;
+    [[1046.5,0],[1318.5,.16],[1568,.32]].forEach(([f,d]) => { tone(t+d, f, d===.32 ? 1.2 : .6, .32); tone(t+d, f*2, .3, .06); }); }
   // 화면을 처음 누르거나 키를 누르면 소리 장치를 깨워 둔다 (브라우저 자동재생 제한)
   ["pointerdown","keydown"].forEach(ev => addEventListener(ev, () => ac(), {once:true}));
-  return {applause};
+  return {applause, chime};
 })();
