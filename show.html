@@ -171,9 +171,10 @@ function render(){
 function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("span","ttl",text);
   const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
   t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
-let lastCue = -1;
+let lastCue = -1, lastEndSong = -1;
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.classList.remove("mid");
+  if(s.card==="seltaEnd"){ if(lastEndSong!==cur){ lastEndSong = cur; playSnd("quiz-end", {vol:.9}); } } else lastEndSong = -1; // 셀타 해독 완료: 퀴즈 결과와 같은 음악
   if(["bingo","bingo2","thread"].includes(s.card)){ if(lastCue!==cur){ lastCue = cur; playSnd("gb1-cue"); } } else lastCue = -1; // 게임 설명 화면: 골든벨 "질문 끝" 효과음 
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
     const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
