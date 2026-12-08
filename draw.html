@@ -69,7 +69,7 @@ function stepSound(st){ try{ if(window.frameElement && window.frameElement.class
   if(st.k==="rule") SFX.play("gb1-cue"); // 게임 설명 화면
   else if(st.k==="in") SFX.play("gb2-tick", {loop:true, vol:.7});
   else if(st.k==="reveal" && st.r===0){ SFX.play("gb3-written"); SFX.play("gb4-listen", {delay:2.1}); }
-  else if(st.k==="reveal"){ SFX.play("gb5-answer"); revealAt[cur] = Date.now()+2700; } }
+  else if(st.k==="reveal"){ SFX.play("gb5-answer"); revealAt[cur] = Date.now()+2700; delete revealAt["t"+cur]; } }
 function render(){
   const st = steps[cur]; if(lastSnd!==cur){ lastSnd = cur; stepSound(st); }
   const g = $("stage"); g.textContent = ""; g.classList.toggle("top", st.k==="rule"); try{ sessionStorage.setItem("draw-step", cur); }catch(e){}
@@ -87,7 +87,8 @@ function render(){
     const fresh = st.r>0 && revealAt[cur] && Date.now() < revealAt[cur];
     WORDS.forEach((w,i) => { const show = i<st.r && !(fresh && i===st.r-1); const d = el("div", show ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, show ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
     if(fresh){ const k = cur; clearTimeout(revealTimer); revealTimer = setTimeout(() => { if(cur===k) render(); }, revealAt[cur]-Date.now()+20); }
-    else if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; SFX.applause(); } }
+    else { if(revealAt[cur] && !revealAt["t"+cur]){ revealAt["t"+cur] = 1; SFX.play("tada"); } // 정답이 열리는 순간 "짜잔"
+      if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; setTimeout(() => SFX.applause(), 900); } } }
   const names = {rule:"규칙", out:"맞히는 사람 퇴장", in:"맞히는 사람 입장"};
   $("where").textContent = (st.k==="word" ? "제시어 "+(st.i+1) : st.k==="reveal" ? "정답 "+st.r+"/"+WORDS.length : names[st.k])+" ("+(cur+1)+"/"+steps.length+")";
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;
