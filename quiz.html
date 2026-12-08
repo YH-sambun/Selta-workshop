@@ -137,7 +137,7 @@ function render(){
     else if(st.part==="movie"){ c.appendChild(el("h1",null,"🎬 이모지 영화 제목 맞히기"));
       const p1 = el("p"); p1.append("이모지를 보고 ", el("b",null,"영화 제목"), "을 맞혀 주세요"); c.appendChild(p1);
       ["힌트 없이 3점","힌트 1 공개 후 2점","힌트 2 공개 후 1점"].forEach(t => c.appendChild(el("p","pl",t))); }
-    else { c.appendChild(el("h1",null,"팀별 맞힌 문제 👏")); // 퀴즈 집계(assist.html) 기록으로 팀마다 맞힌 개수와 점수를 보여 준다
+    else { c.appendChild(el("h1",null,"퀴즈 결과")); // 퀴즈 집계(assist.html) 기록으로 팀마다 맞힌 개수와 점수를 보여 준다
       const cnt = {}, pts = QUIZ.totals(marks); for(let t=1;t<=6;t++) cnt[t] = {s:0, m:0};
       Object.entries(marks).forEach(([k, v]) => { if(v && cnt[v.t]) cnt[v.t][k[0]==="s" ? "s" : "m"]++; });
       const best = Math.max(...[1,2,3,4,5,6].map(t => pts[t])), g2 = el("div","qres");
