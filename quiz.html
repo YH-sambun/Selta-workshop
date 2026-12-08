@@ -79,6 +79,10 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .qr small{font-size:1.3vw;color:var(--mute)}.qr.top{border-color:#F2B705;background:#FFF8E1;box-shadow:0 .6vw 1.6vw rgba(242,183,5,.25)}
 .inshow .cover .eb{display:none}
 .inshow .cover{position:fixed;top:15.5vh;left:0;right:0}.inshow .cover h1{margin-top:0} /* show 카드 제목과 같은 높이 */
+/* 제목 손그림 장식 (show.html 카드 제목과 같은 파란 물결 밑줄 + 오른쪽 반짝이) */
+.dtt{position:relative;display:inline-block;padding:0 .3em}
+.dtt::after{content:"";position:absolute;left:8%;right:8%;bottom:-.32em;height:.36em;background:url(doodle/ul-wave.png) center/100% 100% no-repeat}
+.dtt .dd{position:absolute;pointer-events:none}.dtt .s2{width:.32em;right:-.3em;top:.05em}.dtt .s3{width:.25em;right:-.55em;top:.5em}
 </style>
 <link rel="stylesheet" href="fonts.css">
 <script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
@@ -193,5 +197,14 @@ render();
     marks = x.marks || {}; const n = Number(x.step); if(Number.isInteger(n) && n>=0 && n<steps.length) cur = n; render(); }, e => console.warn(e));
 }catch(e){ console.warn(e); } })();
 </script>
+<script>(function(){ // 표지 제목에 손그림 장식을 붙인다 (다시 그려져도 한 번만)
+  function deco(h){ if(!h || h.querySelector(".dtt")) return; const t = document.createElement("span"); t.className = "dtt";
+    while(h.firstChild) t.appendChild(h.firstChild);
+    [["spark-blue2","s2"],["spark-blue","s3"]].forEach(([f,c]) => { const i = document.createElement("img"); i.className = "dd "+c; i.src = "doodle/"+f+".png"; i.alt = ""; t.appendChild(i); });
+    h.appendChild(t); h.style.marginBottom = "max(2vw, .55em)"; }
+  const SEL = ".cover h1";
+  const run = () => document.querySelectorAll(SEL).forEach(deco);
+  new MutationObserver(run).observe(document.body, {childList:true, subtree:true}); run();
+})();</script>
 </body>
 </html>

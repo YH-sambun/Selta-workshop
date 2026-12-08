@@ -115,6 +115,10 @@ body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.
 .inshow .wait .bigqr #qrBig img,.inshow .wait .bigqr #qrBig canvas{width:min(260px,30vh)!important;height:min(260px,30vh)!important}
 .inshow .himg{height:max(22vh, calc(100vh - 540px - 12vh))} /* 머리글 자리만큼 문제 그림을 줄인다 */
 .inshow .main:has(.wait) > .status{font-size:min(20px,2.2vh);margin-top:1.5vh}
+/* 제목 손그림 장식 (show.html 카드 제목과 같은 파란 물결 밑줄 + 오른쪽 반짝이) */
+.dtt{position:relative;display:inline-block;padding:0 .3em}
+.dtt::after{content:"";position:absolute;left:8%;right:8%;bottom:-.32em;height:.36em;background:url(doodle/ul-wave.png) center/100% 100% no-repeat}
+.dtt .dd{position:absolute;pointer-events:none}.dtt .s2{width:.32em;right:-.3em;top:.05em}.dtt .s3{width:.25em;right:-.55em;top:.5em}
 </style>
 <link rel="stylesheet" href="fonts.css">
 <script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
@@ -519,5 +523,14 @@ function alertBox(msg){ const b = el("div","status",msg); b.style.cssText = "pos
 if(location.hash === "#remote") document.body.classList.add("remote"); // 진행 콘솔 안에 들어가는 작은 진행 화면
 if(location.hash === "#host" || location.hash === "#remote") startHost(); else startPhone();
 </script>
+<script>(function(){ // 표지 제목에 손그림 장식을 붙인다 (다시 그려져도 한 번만)
+  function deco(h){ if(!h || h.querySelector(".dtt")) return; const t = document.createElement("span"); t.className = "dtt";
+    while(h.firstChild) t.appendChild(h.firstChild);
+    [["spark-blue2","s2"],["spark-blue","s3"]].forEach(([f,c]) => { const i = document.createElement("img"); i.className = "dd "+c; i.src = "doodle/"+f+".png"; i.alt = ""; t.appendChild(i); });
+    h.appendChild(t); h.style.marginBottom = "max(2vw, .55em)"; }
+  const SEL = ".wait .hq";
+  const run = () => document.querySelectorAll(SEL).forEach(deco);
+  new MutationObserver(run).observe(document.body, {childList:true, subtree:true}); run();
+})();</script>
 </body>
 </html>
