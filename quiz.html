@@ -71,6 +71,10 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .ctl .where{font-size:13px;color:var(--mute);padding:0 6px;white-space:nowrap}
 .help{position:fixed;right:1vw;bottom:1vw;font-size:12px;color:#AAB3C2;z-index:8}
 .cover p.pl{margin:4px 0}
+.qres{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:min(86vw,1400px);margin:2.4vw auto 0}
+.qr{border:.2vw solid var(--line,#E1E7F0);border-radius:1.4vw;padding:1.4vw 1vw;background:#fff}
+.qr b{display:block;font-size:2.2vw;color:var(--blue)}.qr .n{font-size:5vw;font-weight:900;line-height:1.15;margin:.3vw 0}
+.qr small{font-size:1.5vw;color:var(--mute)}.qr.top{border-color:#F2B705;background:#FFF8E1;box-shadow:0 .6vw 1.6vw rgba(242,183,5,.25)}
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
@@ -116,7 +120,13 @@ function render(){
     else if(st.part==="movie"){ c.appendChild(el("h1",null,"🎬 이모지 영화 제목 맞히기"));
       const p1 = el("p"); p1.append("이모지를 보고 ", el("b",null,"영화 제목"), "을 맞혀 주세요"); c.appendChild(p1);
       ["힌트 없이 3점","힌트 1 공개 후 2점","힌트 2 공개 후 1점"].forEach(t => c.appendChild(el("p","pl",t))); }
-    else { c.appendChild(el("h1",null,"퀴즈 끝! 👏")); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
+    else { c.appendChild(el("h1",null,"팀별 맞힌 문제 👏")); // 퀴즈 집계(assist.html) 기록으로 팀마다 맞힌 개수와 점수를 보여 준다
+      const cnt = {}, pts = QUIZ.totals(marks); for(let t=1;t<=6;t++) cnt[t] = {s:0, m:0};
+      Object.entries(marks).forEach(([k, v]) => { if(v && cnt[v.t]) cnt[v.t][k[0]==="s" ? "s" : "m"]++; });
+      const best = Math.max(...[1,2,3,4,5,6].map(t => cnt[t].s + cnt[t].m)), g2 = el("div","qres");
+      for(let t=1;t<=6;t++){ const n = cnt[t].s + cnt[t].m, d = el("div","qr"+(n && n===best ? " top" : ""));
+        d.append(el("b",null,t+"팀"), el("div","n",n+"문제"), el("small",null,"노래 "+cnt[t].s+" · 영화 "+cnt[t].m+" · "+pts[t]+"점")); g2.appendChild(d); }
+      c.appendChild(g2); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
     g.appendChild(c);
   } else if(st.k==="song"){
     const s = SONGS[st.i], w = el("div","song"); const im = el("img"); im.src = s.img; im.alt = "";
