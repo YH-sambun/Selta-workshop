@@ -60,29 +60,15 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
 /* 시상 */
 /* 행운의 캡슐 추첨 */
-.lucky{display:grid;grid-template-columns:30vw 1fr;gap:2vw;align-items:center;width:min(90vw,1500px)}
-.mach{position:relative;width:30vw;height:33vw}
-.dome{position:absolute;left:3vw;top:0;width:24vw;height:24vw;box-sizing:border-box;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(240,248,255,.55) 0,rgba(215,232,252,.5) 65%,rgba(165,195,235,.7) 100%);border:.45vw solid rgba(140,168,206,.9);overflow:hidden;z-index:2;box-shadow:0 1vw 2vw rgba(0,0,0,.12)}
-.dome::after{content:"";position:absolute;left:14%;top:7%;width:34%;height:16%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(.3vw);transform:rotate(-28deg);z-index:9;pointer-events:none}
-.mlid{position:absolute;left:12.5vw;top:-1.3vw;width:5vw;height:2.2vw;border-radius:1.2vw 1.2vw .4vw .4vw;background:linear-gradient(#FFE066,#F2B705);z-index:3;box-shadow:0 .3vw .5vw rgba(0,0,0,.15)}
-.marm{position:absolute;top:9vw;width:2.4vw;height:17vw;border-radius:1.2vw;background:linear-gradient(90deg,#E0A800,#FFE066 45%,#E8AE00);z-index:1}
-.marm.l{left:1.2vw}.marm.r{left:26.4vw}
-.mknob{position:absolute;top:10.6vw;width:3.2vw;height:3.2vw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,#E6E9EE 30%,#9AA3AF 100%);border:.35vw solid #F2B705;z-index:3}
-.mknob.l{left:.8vw}.mknob.r{left:26vw}
-.crank{position:absolute;left:27.6vw;top:12.2vw;width:0;height:0;z-index:4}
-.crank i{position:absolute;left:0;top:-.5vw;width:4.6vw;height:1vw;border-radius:.5vw;background:linear-gradient(#FFE066,#E0A800)}
-.crank b{position:absolute;left:3.6vw;top:-.6vw;width:1.4vw;height:4vw;border-radius:.7vw;background:linear-gradient(90deg,#C62828,#FF5A4E 50%,#C62828)}
-.mach.spin .crank{animation:crank .9s linear infinite}
-@keyframes crank{to{transform:rotate(360deg)}}
-.mneck{position:absolute;left:10.5vw;top:23vw;width:9vw;height:2vw;background:linear-gradient(90deg,#E0A800,#FFD84D 50%,#E0A800);z-index:1}
-.mbase{position:absolute;left:1vw;top:24.5vw;width:28vw;height:8vw;background:linear-gradient(#FFE066,#F2B705 60%,#D99A00);border-radius:1.6vw 1.6vw 1vw 1vw;box-shadow:0 .8vw 1.6vw rgba(0,0,0,.18);z-index:1;display:flex;align-items:center;justify-content:center}
-.mplate{margin-top:1.4vw;padding:.5vw 1.6vw;border-radius:.9vw;background:linear-gradient(#FF5A4E,#D93A2E);border:.3vw solid #fff;color:#fff;font-weight:900;font-size:2vw;letter-spacing:.15vw;font-family:'GmarketSans',sans-serif;box-shadow:0 .3vw .6vw rgba(0,0,0,.2)}
-.chute{position:absolute;left:6.4vw;top:20.4vw;width:6vw;height:4.2vw;border-radius:.6vw .6vw 1.4vw 1.4vw;background:linear-gradient(#FFE066,#E8AE00);z-index:3;transform:rotate(14deg);box-shadow:0 .3vw .6vw rgba(0,0,0,.18)}
-.chute .hole{position:absolute;left:.7vw;right:.7vw;top:.6vw;height:2.2vw;border-radius:.4vw .4vw 1.2vw 1.2vw;background:#5a3a10;box-shadow:inset 0 .4vw .6vw rgba(0,0,0,.6)}
-.cap{position:absolute;width:3.4vw;height:3.4vw;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 32%),var(--c);box-shadow:inset -.3vw -.4vw .6vw rgba(0,0,0,.22),0 .2vw .4vw rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9vw;color:#1A2233}
-.cap span{display:flex;align-items:center;justify-content:center;width:2.1vw;height:2.1vw;border-radius:50%;background:#fff;box-shadow:inset 0 -.1vw .2vw rgba(0,0,0,.15)}
-.dome.pop .cap{animation:pop var(--d,.6s) cubic-bezier(.2,.9,.4,1) infinite}
-@keyframes pop{0%,100%{transform:translate(0,0) rotate(0)}35%{transform:translate(var(--x),var(--y)) rotate(var(--r))}65%{transform:translate(calc(var(--x)*-.4),calc(var(--y)*-.25)) rotate(calc(var(--r)*-1))}}
+.lucky{display:grid;grid-template-columns:31vw 1fr;gap:2vw;align-items:center;width:min(90vw,1500px)}
+.mach{position:relative;width:31vw;height:calc(31vw*1402/1122);margin:-1vw 0 -1vw -1vw}
+.mstage{position:absolute;left:0;top:0;width:1122px;height:1402px;transform-origin:0 0}
+.mstage>img{position:absolute;left:0;top:0;width:1122px;height:1402px;z-index:2;pointer-events:none}
+.mlayer{position:absolute;left:0;top:0;width:1122px;height:1402px}
+.mlayer.back{z-index:1}.mlayer.front{z-index:3}
+.ball{position:absolute;left:0;top:0;width:62px;height:62px;margin:-31px 0 0 -31px;background-size:100% 100%;display:flex;align-items:center;justify-content:center;will-change:transform}
+.ball span{font-weight:900;font-size:21px;color:#1A2233;letter-spacing:-.5px}
+.mglow{position:absolute;left:180px;top:95px;width:300px;height:150px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(14px);transform:rotate(-30deg);z-index:2;pointer-events:none}
 .lright{display:flex;flex-direction:column;align-items:center;gap:2vw}
 .trio{display:flex;gap:5vw;justify-content:center;margin-top:5vw}
 .big{--s:12vw;position:relative;width:var(--s);height:var(--s)}
@@ -256,24 +242,21 @@ function drawLucky(){
   if(anim){ drumroll(); } // 1단계: 팝콘 + 드럼롤 / 여는 단계: 드럼롤로 뜸 들인 뒤 열고 빵빠레
   box.textContent = "";
   // 왼쪽: 캡슐 뽑기 기계 (통 안 캡슐은 등록한 사람 수만큼, 최대 60개. 조만 보인다)
-  const mach = el("div","mach"), dome = el("div","dome"), base = el("div","mbase"), chute = el("div","chute"), crank = el("div","crank");
-  base.appendChild(el("div","mplate","LUCKY DRAW")); chute.appendChild(el("div","hole")); crank.append(el("i"), el("b"));
+  const mach = el("div","mach"), stage = el("div","mstage"), back = el("div","mlayer back"), front = el("div","mlayer front"), img = document.createElement("img");
+  img.src = "lucky/machine.webp"; img.alt = ""; stage.append(back, img, el("div","mglow"), front); mach.appendChild(stage);
   const out = new Set(reveal >= 1 ? W.map(w => w.id) : []), caps = [];
   for(let t=1;t<=6;t++) (luckyPeople[t]||[]).forEach(p => { if(!out.has(p.id)) caps.push(t); });
   let rnd = 7; const r = () => (rnd = (rnd*16807) % 2147483647) / 2147483647;
-  // 공을 통 아래부터 차곡차곡 쌓는다 (넘치면 보이는 만큼만)
-  const slots = []; for(let k=0;k<9;k++){ const y = 23.1 - 1.9 - k*2.75; for(let x = 1.9 + (k%2)*1.6; x < 23.1; x += 3.2){ if(Math.hypot(x-11.55, y-11.55) <= 9.5) slots.push([x + (r()-.5)*.5, y + (r()-.5)*.3]); } }
   for(let n=caps.length-1;n>0;n--){ const m = Math.floor(r()*(n+1)); [caps[n], caps[m]] = [caps[m], caps[n]]; }
-  caps.slice(0, slots.length).forEach((t, n) => { const [x, y] = slots[n], cp = el("div","cap"); cp.style.setProperty("--c", TEAM_C[t]);
-    cp.style.left = (x-1.7)+"vw"; cp.style.top = (y-1.7)+"vw";
-    cp.style.setProperty("--x", ((r()-.5)*7)+"vw"); cp.style.setProperty("--y", (-3-r()*10)+"vw"); cp.style.setProperty("--r", ((r()-.5)*300)+"deg"); cp.style.setProperty("--d", (.45+r()*.35)+"s");
-    cp.style.animationDelay = (-r())+"s"; cp.appendChild(el("span",null,t+"조")); dome.appendChild(cp); });
-  ["marm l","marm r","mneck","mlid","mknob l","mknob r"].forEach(c => mach.appendChild(el("div",c))); mach.append(chute, crank);
-  mach.append(dome, base);
+  const slots = []; for(let k=0; slots.length < caps.length && k < 16; k++){ const y = G.y + G.R - 31 - k*53;
+    for(let x = G.x - G.R + 31 + (k%2)*30; x < G.x + G.R; x += 60){ if(Math.hypot(x-G.x, y-G.y) <= G.R-31) slots.push([x + (r()-.5)*6, y + (r()-.5)*4]); } }
+  slots.sort((p, q) => q[1]-p[1] || Math.abs(p[0]-G.x) - Math.abs(q[0]-G.x));
+  const balls = caps.slice(0, slots.length).map((t, n) => { const b = mkBall(t); back.appendChild(b); const o = {el: b, x: slots[n][0], y: slots[n][1], hx: slots[n][0], hy: slots[n][1], vx: 0, vy: 0, a: r()*360}; placeBall(o); return o; });
+  const outBalls = []; if(reveal >= 1) W.slice(0, N).forEach((w, i) => { const o = {el: mkBall(w.team), x: TRAY_X - i*62, y: TRAY_Y, a: 0}; front.appendChild(o.el); placeBall(o); outBalls.push(o); });
   const right = el("div","lright");
   if(!total || W.length < N){ right.appendChild(el("div","lhint", !total ? "등록한 참가자가 아직 없어요. (착석 이름 등록 명단에서 뽑아요)" : reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권!" : "뽑을 사람이 부족해요"));
-    if(reveal===0 || !total){ box.append(mach, right); return; } }
-  right.appendChild(el("div","lhint", reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권! 캡슐을 뽑아요" : reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
+    if(reveal===0 || !total){ box.append(mach, right); fitMach(); return; } }
+  right.appendChild(el("div","lhint", reveal===0 ? "참가자 "+total+"명 중 "+N+"명에게 상품권!" : reveal===1 ? "누구일까요?" : "축하합니다! 🎉"));
   const trio = el("div","trio"), bigs = [];
   for(let i=0;i<N;i++){ const w = W[i];
     if(reveal===0 || !w){ trio.appendChild(el("div","big empty")); continue; }
@@ -284,16 +267,45 @@ function drawLucky(){
     if(justOpen){ big.classList.add("tense"); const k = luckyKey, wait = sfxBuf.drumroll ? Math.max(2500, sfxBuf.drumroll.duration*1000 - 350) : 2700;
       setTimeout(() => { if(luckyKey!==k) return; big.classList.remove("shut","tense"); big.classList.add("open"); fanfare(); }, wait); }
     trio.appendChild(big); bigs.push(big); }
-  right.appendChild(trio); box.append(mach, right);
-  if(anim && reveal===1){ // 통 안에서 팝콘처럼 튀다가, 아래 구멍으로 하나씩 굴러 나와 자리로
-    dome.classList.add("pop"); mach.classList.add("spin"); const k = luckyKey; setTimeout(() => { if(luckyKey===k){ dome.classList.remove("pop"); mach.classList.remove("spin"); } }, 3100 + N*1000);
-    const h = chute.querySelector(".hole").getBoundingClientRect();
-    bigs.forEach((big, i) => { const b = big.getBoundingClientRect(), dx = (h.left+h.width/2) - (b.left+b.width/2), dy = (h.top+h.height/2) - (b.top+b.height/2);
-      big.animate([{transform:`translate(${dx}px,${dy}px) scale(.32) rotate(-600deg)`, opacity:0}, {offset:.06, opacity:1, transform:`translate(${dx}px,${dy+20}px) scale(.34) rotate(-560deg)`},
-        {offset:.55, transform:`translate(${dx*.45}px,${-60}px) scale(.7) rotate(-200deg)`, opacity:1}, {transform:"none", opacity:1}],
-        {duration:1100, delay:3000 + i*1000, easing:"cubic-bezier(.35,.9,.45,1)", fill:"backwards"});
-      setTimeout(() => { if(luckyKey===k) clunk(); }, 3000 + i*1000); }); }
+  right.appendChild(trio); box.append(mach, right); fitMach();
+  if(anim && reveal===1){ // 통 안에서 공이 튀어 다니다가, 한 개씩 나선 통로를 타고 굴러 내려와 받침에 멈춘다
+    const k = luckyKey; outBalls.forEach(o => o.el.style.visibility = "hidden"); bigs.forEach(b => b.style.visibility = "hidden");
+    mixBalls(balls, k, MIX_MS);
+    outBalls.forEach((o, i) => setTimeout(() => { if(luckyKey!==k) return; rollOut(o, i, k, () => { clunk();
+      const big = bigs[i]; if(!big) return; const bb = big.getBoundingClientRect(), ob = o.el.getBoundingClientRect(); big.style.visibility = "";
+      big.animate([{transform:`translate(${ob.left+ob.width/2-bb.left-bb.width/2}px,${ob.top+ob.height/2-bb.top-bb.height/2}px) scale(.2)`, opacity:.3}, {transform:"none", opacity:1}], {duration:700, easing:"cubic-bezier(.3,1.4,.5,1)"}); }); }, MIX_MS + i*ROLL_GAP)); }
 }
+// ── 추첨기 (그림 좌표: 원본 1122×1402 기준) ──
+const G = {x:560, y:452, R:392};                 // 유리 통 (공 중심이 움직일 수 있는 원)
+const TRAY_X = 866, TRAY_Y = 1196, MIX_MS = 3200, ROLL_MS = 2600, ROLL_GAP = 1700;
+// 나선 통로: [x, y, 앞(1)/뒤(0)] — 뒤 구간은 기둥 뒤로 지나간다
+const SPIRAL = [[560,790,0],[585,850,0],[625,880,0],[560,897,0],[450,913,0],[350,933,0],[320,958,1],[350,990,1],[450,1003,1],[560,1015,1],[680,1027,1],[768,1040,1],[786,1062,0],
+  [762,1085,0],[660,1095,0],[560,1104,0],[450,1115,0],[388,1132,0],[376,1162,1],[405,1188,1],[480,1195,1],[560,1196,1],[700,1196,1]];
+function mkBall(t){ const b = el("div","ball"); b.style.backgroundImage = "url(lucky/ball"+t+".png)"; b.appendChild(el("span",null,t+"조")); return b; }
+function placeBall(o){ o.el.style.transform = "translate("+o.x.toFixed(1)+"px,"+o.y.toFixed(1)+"px) rotate("+o.a.toFixed(0)+"deg)"; }
+function fitMach(){ document.querySelectorAll(".mach").forEach(m => { const st = m.querySelector(".mstage"); if(st) st.style.transform = "scale("+(m.getBoundingClientRect().width/1122)+")"; }); }
+addEventListener("resize", fitMach);
+function mixBalls(balls, k, ms){ // 바람에 날리듯 통 안을 튀어 다니고, 끝나면 다시 아래에 쌓인다
+  const t0 = performance.now(); let last = t0; const LIM = G.R - 31;
+  balls.forEach(o => { o.vx = (Math.random()-.5)*600; o.vy = -300 - Math.random()*900; });
+  (function tick(now){ if(luckyKey !== k) return; const dt = Math.min(.033, (now-last)/1000), el_ = now - t0; last = now;
+    if(el_ < ms){ balls.forEach(o => { o.vy += 2200*dt; if(o.y > G.y + 120) { o.vy -= (4200 + Math.random()*4200)*dt; o.vx += (Math.random()-.5)*5200*dt; }
+        o.x += o.vx*dt; o.y += o.vy*dt; const dx = o.x-G.x, dy = o.y-G.y, d = Math.hypot(dx, dy);
+        if(d > LIM){ const nx = dx/d, ny = dy/d, vn = o.vx*nx + o.vy*ny; if(vn > 0){ o.vx -= 1.85*vn*nx; o.vy -= 1.85*vn*ny; } o.x = G.x + nx*LIM; o.y = G.y + ny*LIM; }
+        o.a += o.vx*dt*1.2; placeBall(o); o.sx = o.x; o.sy = o.y; });
+      requestAnimationFrame(tick); return; }
+    const p = Math.min(1, (el_ - ms)/900), e = 1 - Math.pow(1-p, 3);
+    balls.forEach(o => { o.x = o.sx + (o.hx - o.sx)*e; o.y = o.sy + (o.hy - o.sy)*e; placeBall(o); });
+    if(p < 1) requestAnimationFrame(tick); })(t0); }
+function rollOut(o, i, k, done){ // 깔때기 → 나선 → 받침 (앞 공이 있으면 그 뒤에 선다)
+  const pts = SPIRAL.concat([[TRAY_X - i*62, TRAY_Y, 1]]), seg = [0]; for(let n=1;n<pts.length;n++) seg.push(seg[n-1] + Math.hypot(pts[n][0]-pts[n-1][0], pts[n][1]-pts[n-1][1]));
+  const L = seg[seg.length-1], back = o.el.parentNode.parentNode.querySelector(".mlayer.back"), front = o.el.parentNode; o.el.style.visibility = "";
+  const t0 = performance.now();
+  (function tick(now){ if(luckyKey !== k) return; const p = Math.min(1, (now-t0)/ROLL_MS), e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p+2, 2)/2, d = e*L;
+    let n = 1; while(n < pts.length-1 && seg[n] < d) n++; const f = (d - seg[n-1]) / Math.max(1, seg[n]-seg[n-1]), A = pts[n-1], B = pts[n];
+    const nx = A[0] + (B[0]-A[0])*f; o.a += (nx - o.x)*2.1; o.x = nx; o.y = A[1] + (B[1]-A[1])*f;
+    const want = (f < .5 ? A[2] : B[2]) ? front : back; if(o.el.parentNode !== want) want.appendChild(o.el);
+    placeBall(o); if(p < 1) requestAnimationFrame(tick); else done(); })(t0); }
 function step(d){
   const s = SEGMENTS[cur];
   if(s.card==="lucky" && d>0 && reveal < SHOW.LUCKY_STEPS){ if(!luckySeed) luckySeed = SHOW.newSeed(); reveal++; drawLucky(); push({reveal, drawStep: luckySeed}); return; }
