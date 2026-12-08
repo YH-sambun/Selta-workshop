@@ -71,10 +71,12 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .ctl .where{font-size:13px;color:var(--mute);padding:0 6px;white-space:nowrap}
 .help{position:fixed;right:1vw;bottom:1vw;font-size:12px;color:#AAB3C2;z-index:8}
 .cover p.pl{margin:4px 0}
-.qres{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;width:min(86vw,1400px);margin:2.4vw auto 0}
+.qwrap{display:flex;gap:2.4vw;justify-content:center;align-items:center;margin-top:2.4vw}
+.qmeme{height:31vw;border-radius:1.4vw;box-shadow:0 .8vw 2vw rgba(0,0,0,.18);transform:rotate(-2deg)}
+.qres{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4vw;width:min(60vw,1150px)}
 .qr{border:.2vw solid var(--line,#E1E7F0);border-radius:1.4vw;padding:1.4vw 1vw;background:#fff}
-.qr b{display:block;font-size:2.2vw;color:var(--blue)}.qr .n{font-size:5vw;font-weight:900;line-height:1.15;margin:.3vw 0}
-.qr small{font-size:1.5vw;color:var(--mute)}.qr.top{border-color:#F2B705;background:#FFF8E1;box-shadow:0 .6vw 1.6vw rgba(242,183,5,.25)}
+.qr b{display:block;font-size:2.2vw;color:var(--blue)}.qr .n{font-size:4.2vw;font-weight:900;line-height:1.15;margin:.3vw 0}
+.qr small{font-size:1.3vw;color:var(--mute)}.qr.top{border-color:#F2B705;background:#FFF8E1;box-shadow:0 .6vw 1.6vw rgba(242,183,5,.25)}
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
@@ -100,6 +102,7 @@ let cur = 0;
 try{ const v = Number(sessionStorage.getItem("quiz-step")); if(v>0 && v<steps.length) cur = v; }catch(e){}
 // 그림 미리 불러오기(넘길 때 깜빡이지 않게)
 window._pre = SONGS.map(s => { const i = new Image(); i.src = s.img; return i; }).concat(MOVIES.map((m,k) => { const i = new Image(); i.onerror = () => {}; i.src = m.poster || ("quiz/movie"+(k+1)+".jpg"); return i; }));
+window._pre.push(Object.assign(new Image(), {src: "quiz/my-emoji.jpg"}));
 
 // 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤
 function syncYt(st){ const box = $("yt"), s = st.k==="song" && st.ans ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "";
@@ -126,7 +129,8 @@ function render(){
       const best = Math.max(...[1,2,3,4,5,6].map(t => cnt[t].s + cnt[t].m)), g2 = el("div","qres");
       for(let t=1;t<=6;t++){ const n = cnt[t].s + cnt[t].m, d = el("div","qr"+(n && n===best ? " top" : ""));
         d.append(el("b",null,t+"팀"), el("div","n",n+"문제"), el("small",null,"노래 "+cnt[t].s+" · 영화 "+cnt[t].m+" · "+pts[t]+"점")); g2.appendChild(d); }
-      c.appendChild(g2); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
+      const wr = el("div","qwrap"), mm = el("img","qmeme"); mm.src = "quiz/my-emoji.jpg"; mm.alt = "이거 제 이모지야"; wr.append(mm, g2);
+      c.appendChild(wr); if(lastClap!==cur){ lastClap = cur; SFX.applause(); } }
     g.appendChild(c);
   } else if(st.k==="song"){
     const s = SONGS[st.i], w = el("div","song"); const im = el("img"); im.src = s.img; im.alt = "";
