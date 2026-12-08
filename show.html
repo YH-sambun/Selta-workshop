@@ -17,7 +17,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--text)
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .hide{display:none!important}
 .card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13vh 4vw 3vh;text-align:center;background:#fff}
-.eb{position:absolute;left:0;right:0;top:8.5vh;color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:1.5vw}
+.eb{position:absolute;left:0;right:0;top:8.5vh;display:flex;align-items:center;justify-content:center;gap:.9vw;color:var(--blue);font-weight:700;letter-spacing:.14em;font-size:1.5vw}
+.eb img{height:2vw;width:auto;display:block}
 .card h1{font-size:5.4vw;margin:1vw 0 2vw}
 /* 손그림 장식 (doodle/*.png) */
 .card h1 .ttl{position:relative;display:inline-block;padding:0 .4em}
@@ -160,7 +161,7 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
   const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
   t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
 function renderCard(s){
-  const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
+  const c = $("card"); c.textContent = ""; const eb = el("div","eb"); const ci = document.createElement("img"); ci.src = "img/selta-ci.png"; ci.alt = "SeltaSquare"; eb.append(ci, el("span",null,"2026 워크샵")); c.appendChild(eb);
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
     const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
     SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2" && x.k!=="lucky" && x.k!=="seltaEnd" && x.k!=="dress" && x.k!=="photo" && x.k!=="thanks").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
