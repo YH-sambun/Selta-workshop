@@ -53,7 +53,9 @@ service cloud.firestore {
         && request.time < timestamp.date(2026, 12, 13);
       allow create, update: if request.auth != null
         && request.time < timestamp.date(2026, 12, 13)
-        && request.resource.data.keys().hasOnly(['day','seg','reveal','drawStep','updatedAt']);
+        && request.resource.data.keys().hasOnly(['day','seg','reveal','drawStep','updatedAt','music','bgmVol'])
+        && (!('music' in request.resource.data) || (request.resource.data.music is string && request.resource.data.music.size() <= 20))
+        && (!('bgmVol' in request.resource.data) || (request.resource.data.bgmVol is number && request.resource.data.bgmVol >= 0 && request.resource.data.bgmVol <= 100));
     }
 
     // 밸런스 게임 진행 상태 (balance.html#host)
