@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="people.js?v=12080140"></script>
-<script src="show-data.js?v=12081630"></script>
+<script src="show-data.js?v=12081700"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
 *{box-sizing:border-box}
@@ -128,7 +128,7 @@ show();
   }, e => { console.warn(e); sv("번호를 불러오지 못했어요. 진행자에게 알려 주세요.", true); });
   // 이 화면을 열어 둔 폰은 TV가 밸런스 게임 순서로 넘어가면 그 게임 화면으로 자동으로 넘어간다 (QR 안 찍어도 됨)
   const JUMP = {balance: "balance.html"}; // 셀타 해독은 팀에서 한 명만 풀어서 자동 이동하지 않는다 (푸는 사람만 QR)
-  const jump = x => { if(!x || x.day !== kstDay() || !window.SHOW) return; const sg = SHOW.SEGMENTS[Number(x.seg)], k = sg && sg.k;
+  const jump = x => { if(!x || x.day !== kstDay() || !window.SHOW) return; const k = typeof x.seg === "string" ? x.seg : null; if(!k) return; // 순서는 이름으로 온다 (예전 숫자 방식은 무시)
     // TV가 다른 순서에 있으면 '넘어갔음' 표시를 지운다 → 같은 날 리허설 때 한 번 넘어갔던 폰도 본 게임에서 다시 자동으로 넘어간다
     if(!JUMP[k]){ try{ Object.keys(JUMP).forEach(j => sessionStorage.removeItem("me-jump-"+j+"-"+kstDay())); }catch(e){} return; }
     if(!valid(get())) return; const key = "me-jump-"+k+"-"+kstDay();

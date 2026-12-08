@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="show-data.js?v=12081630"></script>
+<script src="show-data.js?v=12081700"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
@@ -127,7 +127,7 @@ function render(){
 }
 function push(x){ if(!db) return; db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({day: kstDay(), updatedAt: Date.now()}, x), {merge: true})
   .catch(e => { console.warn(e); $("st").textContent = "저장 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; }); }
-function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; dStep = 0; lSeed = 0; lWin = null; SHOW.resetGame(db, SEGMENTS[cur].k, kstDay()); render(); push({seg: cur, reveal: 0, drawStep: 0});
+function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; dStep = 0; lSeed = 0; lWin = null; SHOW.resetGame(db, SEGMENTS[cur].k, kstDay()); render(); push({seg: SEGMENTS[cur].k, reveal: 0, drawStep: 0});
   // 그 순서에 필요한 탭을 같이 열어 준다
   const k = SEGMENTS[cur].k; if(k==="quiz") openTab("pQuiz"); else openTab("pRun"); }
 $("bPrev").onclick = () => setSeg(cur-1); $("bNext").onclick = () => setSeg(cur+1); $("tNext").onclick = () => setSeg(cur+1);
@@ -205,7 +205,7 @@ $("rsAll").onclick = async () => {
     await Promise.all([
       g.doc("score").set({day, m: {}, w15: false, updatedAt: now}),
       g.doc("quiz").set({day, step: 0, marks: {}, updatedAt: now}),
-      g.doc("show").set({day, seg: 0, reveal: 0, drawStep: 0, updatedAt: now}),
+      g.doc("show").set({day, seg: SEGMENTS[0].k, reveal: 0, drawStep: 0, updatedAt: now}),
       g.doc("state").set({startedAt: 0, resetAt: now}),
       db.collection("selta_bal").doc("state").set({q: -1, phase: "wait", qAt: 0, resetAt: now, day, res: null, scores: {}}),
     ]);
@@ -225,7 +225,10 @@ render();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   $("st").textContent = "실시간 연결됨"; $("st").className = "st ok";
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
-    const n = Number(x.seg); if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length) cur = n; reveal = Number(x.reveal)||0; dStep = Number(x.drawStep)||0; lSeed = SEGMENTS[cur].k==="lucky" ? dStep : 0; render(); },
+    const n = x.seg == null ? cur : SHOW.segIndex(x.seg);
+    if(n < 0){ $("st").textContent = SHOW.SEG_STALE; $("st").className = "st bad"; return; } // TV나 다른 콘솔이 옛 버전: 따라가지 않는다
+    if($("st").textContent === SHOW.SEG_STALE){ $("st").textContent = "실시간 연결됨"; $("st").className = "st ok"; }
+    cur = n; reveal = Number(x.reveal)||0; dStep = Number(x.drawStep)||0; lSeed = SEGMENTS[cur].k==="lucky" ? dStep : 0; if(SEGMENTS[cur].k==="lucky" && !lSeed) reveal = 0; render(); },
     e => { console.warn(e); $("st").textContent = "읽기 실패: Firestore 규칙을 새 버전으로 바꿔 주세요."; $("st").className = "st bad"; });
   db.collection("selta_game").doc("score").onSnapshot(d => { qsDoc = d.exists ? d.data() : {}; qsRender(); }, e => console.warn(e));
   db.collection(PEOPLE_COL).onSnapshot(sn => { lPeople = PEOPLE.numbered(sn.docs); lRender(); }, e => console.warn(e));

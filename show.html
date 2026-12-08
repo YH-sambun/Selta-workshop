@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="score.js?v=12080140"></script>
-<script src="show-data.js?v=12081630"></script>
+<script src="show-data.js?v=12081700"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#FFF4C2}
@@ -345,7 +345,7 @@ function step(d){
 // 게임 화면을 새로 불러와 첫 화면부터 (퀴즈·이어 그리기)
 function freshFrame(n){ const s = SEGMENTS[n]; if(!SHOW.RESET_KEYS[s.k]) return; try{ sessionStorage.removeItem(SHOW.RESET_KEYS[s.k]); }catch(e){}
   const f = frames[s.src]; if(f){ f.remove(); delete frames[s.src]; } }
-function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; luckySeed = 0; luckyWin = null; luckyShown = 0; freshFrame(cur); SHOW.resetGame(db, SEGMENTS[cur].k, kstDay()); render(); push({seg: cur, reveal: 0, drawStep: 0}); }
+function setSeg(n){ n = Math.max(0, Math.min(SEGMENTS.length-1, n)); if(n===cur) return; cur = n; reveal = 0; luckySeed = 0; luckyWin = null; luckyShown = 0; freshFrame(cur); SHOW.resetGame(db, SEGMENTS[cur].k, kstDay()); render(); push({seg: SEGMENTS[cur].k, reveal: 0, drawStep: 0}); }
 function push(x){ if(db) db.collection(DOC[0]).doc(DOC[1]).set(Object.assign({day: kstDay(), updatedAt: Date.now()}, x), {merge: true}).catch(e => console.warn(e)); }
 // Ctrl+← / Ctrl+→ 는 어느 게임 화면 위에서든 순서 이동. 시상 화면에서는 →·Space 로 순위 공개.
 function hotkey(e){
@@ -367,8 +367,12 @@ render();
   try{ if(/iPhone|iPad|iPod/.test(navigator.userAgent)) db.settings({experimentalForceLongPolling:true, merge:true}); }catch(e){}
   net = "실시간 연결됨"; render();
   db.collection(DOC[0]).doc(DOC[1]).onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day !== kstDay()) return;
-    const n = Number(x.seg), rv = Number(x.reveal)||0; luckySeed = Number(x.drawStep)||0;
-    if(Number.isInteger(n) && n>=0 && n<SEGMENTS.length && n!==cur){ cur = n; reveal = rv; freshFrame(cur); render(); }
+    const n = x.seg == null ? cur : SHOW.segIndex(x.seg); let rv = Number(x.reveal)||0;
+    if(n < 0){ if(net !== SHOW.SEG_STALE){ net = SHOW.SEG_STALE; render(); } return; } // 콘솔이 옛 버전: 화면을 바꾸지 않는다
+    if(net === SHOW.SEG_STALE){ net = "실시간 연결됨"; render(); }
+    luckySeed = Number(x.drawStep)||0;
+    if(SEGMENTS[n].card==="lucky" && !luckySeed) rv = 0; // 추첨 번호가 없으면 항상 '추첨 전'으로 본다 (단계만 올라간 꼬인 상태 방지)
+    if(n!==cur){ cur = n; reveal = rv; freshFrame(cur); render(); }
     else if(rv !== reveal){ reveal = rv; drawRank(); } drawLucky(); }, e => console.warn(e));
   db.collection(PEOPLE.COL).onSnapshot(sn => { luckyPeople = PEOPLE.numbered(sn.docs); drawLucky(); }, e => console.warn(e));
   // 시상 화면용 점수

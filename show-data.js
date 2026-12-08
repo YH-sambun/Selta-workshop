@@ -22,6 +22,10 @@ const SEGMENTS = [
   {k:"dinner",  time:"16:30",       name:"회식장소 안내",      card:"dinner",            tip:"회식 장소 규돈까지 걸어서 약 3분."},
 ];
 const DOC = ["selta_game","show"];
+// 콘솔·TV·폰은 지금 순서를 번호가 아니라 이름(k)으로 주고받는다. 순서표가 바뀐 뒤에 한쪽만 옛 화면을 열어 둔 채여도
+// 엉뚱한 순서가 뜨지 않게 하기 위해서다. 모르는 이름이나 예전 방식(숫자)이면 -1 → 화면을 바꾸지 않고 새로고침을 안내한다.
+const segIndex = v => typeof v === "string" ? SEGMENTS.findIndex(x => x.k === v) : -1;
+const SEG_STALE = "콘솔과 TV의 버전이 달라요. 둘 다 새로 고쳐 주세요 (Ctrl+Shift+R)";
 // 이어 그리기 제시어와 화면 단계 (draw.html 과 같은 순서)
 const DRAW_WORDS = ["잠수함", "나무늘보", "왕과 사는 남자"];
 const DRAW_STEPS = ["규칙", "맞히는 사람 퇴장"].concat(DRAW_WORDS.map((w,i) => "제시어 "+(i+1)+" · "+w), ["맞히는 사람 입장 (제시어 가림)"], [0,1,2,3].map(r => r<3 ? "정답 공개 "+r+"/3" : "정답 모두 공개"));
@@ -64,5 +68,5 @@ function luckyPick(byTeam, seed){
   return all.map(p => Object.assign(p, {h: h(p.id)})).sort((a,b) => b.h-a.h || (a.id<b.id?-1:1)).slice(0, LUCKY_N);
 }
 const newSeed = () => 1 + Math.floor(Math.random()*2e9);
-window.SHOW = {SEGMENTS, DOC, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame, signIn, LUCKY_N, LUCKY_STEPS, LUCKY_HOSTS, luckyPool, luckyTeam, luckyPick, newSeed};
+window.SHOW = {SEGMENTS, DOC, segIndex, SEG_STALE, DRAW_WORDS, DRAW_STEPS, RESET_KEYS, resetGame, signIn, LUCKY_N, LUCKY_STEPS, LUCKY_HOSTS, luckyPool, luckyTeam, luckyPick, newSeed};
 })();
