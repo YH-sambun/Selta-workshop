@@ -106,6 +106,14 @@ body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.
 .aw .li b{color:var(--blue)} .aw .li small{color:var(--mute);display:block;font-size:14px}
 .aw .win{background:#FFF6D6;outline:3px solid #F2B705;font-size:22px}
 .inshow .eb,.inshow .ho header .t{visibility:hidden}
+/* TV 진행 화면(show) 안: 위쪽 CI 머리글 자리를 비우고, 시작 화면 제목을 다른 화면 제목과 같은 높이(15.5vh)에 */
+.inshow .ho{grid-template-rows:1fr auto;padding-top:15.5vh}
+.inshow .ho header{position:fixed;top:2vh;right:2vw;z-index:3}
+.inshow .main:has(.wait){justify-content:flex-start}
+.inshow .wait .hq{font-size:5.4vw;line-height:1.15;margin:0 0 1vh}
+.inshow .wait .status.intro{font-size:min(22px,2.6vh);margin:1vh 0 2vh}
+.inshow .wait .bigqr #qrBig img,.inshow .wait .bigqr #qrBig canvas{width:min(260px,30vh)!important;height:min(260px,30vh)!important}
+.inshow .main:has(.wait) > .status{font-size:min(20px,2.2vh);margin-top:1.5vh}
 </style>
 <link rel="stylesheet" href="fonts.css">
 <script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
@@ -410,7 +418,7 @@ function renderHost(){
   if(S.phase==="wait" && q<0){
     const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status intro","QR을 찍으면 바로 입장돼요.\n더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 골라주세요.\n투표 중에는 팀원끼리 상의 금지 😷"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
-    m.appendChild(el("div","status","게임 접속 "+vs.length+"명"+(regN!==null ? " / 이름 등록 "+regN+"명" : "")+" · QR을 찍어 이 화면을 열면 접속으로 세어져요"));
+    m.appendChild(el("div","status","게임 접속 "+vs.length+"명"+(regN!==null ? " / 이름 등록 "+regN+"명" : "")+""));
     return;
   }
   if(view==="stats"){ renderStats(m); return; }
