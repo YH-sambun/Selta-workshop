@@ -135,7 +135,7 @@ body.dark{background:#0D0D0D}
 <div class="hot" onmouseenter="document.getElementById('nav').classList.add('show')"></div>
 <button id="snd" hidden>🔇 화면을 한 번 클릭하면 소리가 켜져요</button>
 <div class="nav" id="nav" onmouseleave="this.classList.remove('show')">
-  <button id="nPrev">◀ 이전 게임으로</button><span id="nWhere"></span><button id="nNext">다음 게임으로 ▶</button><button id="nMusic">🎵 배경음악 켜기</button><button id="nFull">전체 화면</button>
+  <button id="nPrev">◀ 이전 게임으로</button><span id="nWhere"></span><button id="nNext">다음 게임으로 ▶</button><button id="nVolDn" title="배경음악 작게">🔉</button><span id="nVol">음량 35%</span><button id="nVolUp" title="배경음악 크게">🔊</button><button id="nMusic">🎵 배경음악 켜기</button><button id="nFull">전체 화면</button>
 </div>
 <script>
 // 한 화면에서 행사 순서대로 각 게임 화면을 띄운다. 순서 바꾸기: console.html(진행자 폰·노트북) 또는 Ctrl+← / Ctrl+→, 맨 위에 마우스를 올리면 버튼.
@@ -255,8 +255,8 @@ function playSnd(name, opts){ opts = opts||{}; const a = ac(); if(!a) return; st
 // 배경음악 (유튜브, 영상은 숨기고 소리만, 반복 재생)
 //  selta: 셀타 해독 규칙 화면부터 "해독 완료" 화면 전까지
 //  wait : 착석·이름 등록, 휴식(빙고) 두 번. 유튜브 플레이리스트 ID(list=... 뒤의 값)를 넣으면 켜진다
-const BGM = {selta: {v: "Ej4LBg3EZ5k"}, wait: {v: "G4loVNTYE3U", list: "PLXXpeuepEeac", shuffle: true}}, BGM_VOL = 35, BGM_WAIT = ["reg","break1","break2"];
-let bgmKey = "", bgmSeeked = false, musicSeg = ""; // musicSeg: 콘솔·TV의 배경음악 버튼으로 켠 순서
+const BGM = {selta: {v: "Ej4LBg3EZ5k"}, wait: {v: "G4loVNTYE3U", list: "PLXXpeuepEeac", shuffle: true}}, BGM_VOL0 = 35, BGM_WAIT = ["reg","break1","break2"];
+let bgmKey = "", bgmSeeked = false, musicSeg = "", bgmVol = BGM_VOL0; // musicSeg: 콘솔·TV의 배경음악 버튼으로 켠 순서
 function bgmCmd(func, args){ const f = $("bgm") && $("bgm").querySelector("iframe"); if(f) try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
 function setBgm(k){ if(k===bgmKey) return; bgmKey = k; const box = $("bgm"); if(!box) return; const b = BGM[k];
   if(!b || !(b.v || b.list)){ box.replaceChildren(); return; }
@@ -264,10 +264,12 @@ function setBgm(k){ if(k===bgmKey) return; bgmKey = k; const box = $("bgm"); if(
   bgmSeeked = false; const f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media"; f.title = "bgm";
   f.src = b.list ? "https://www.youtube.com/embed/"+(b.v||"videoseries")+"?list="+b.list+"&"+q : "https://www.youtube.com/embed/"+b.v+"?playlist="+b.v+"&"+q;
   f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){}
-    [300,1200,3000].forEach(t => setTimeout(() => { if(bgmKey!==k) return; bgmCmd("setVolume",[BGM_VOL]); if(b.list && b.shuffle && t===300){ bgmCmd("setShuffle",[true]); bgmCmd("playVideoAt",[0]); } bgmCmd("playVideo"); }, t)); };
+    [300,1200,3000].forEach(t => setTimeout(() => { if(bgmKey!==k) return; bgmCmd("setVolume",[bgmVol]); if(b.list && b.shuffle && t===300){ bgmCmd("setShuffle",[true]); bgmCmd("playVideoAt",[0]); } bgmCmd("playVideo"); }, t)); };
   box.replaceChildren(f); }
 function bgmAuto(){ const k = SEGMENTS[cur].k; setBgm(k==="selta" ? "selta" : (BGM_WAIT.includes(k) || musicSeg===k) ? "wait" : ""); // 셀타 해독은 규칙 화면부터 "해독 완료" 전까지
   const b = $("nMusic"); if(b){ b.hidden = BGM_WAIT.includes(k) || k==="selta"; b.textContent = musicSeg===k ? "🔇 배경음악 끄기" : "🎵 배경음악 켜기"; } }
+function volLabel(){ const v = $("nVol"); if(v) v.textContent = "음량 "+bgmVol+"%"; }
+function setVol(v, local){ v = Math.max(0, Math.min(100, Math.round(v))); bgmVol = v; bgmCmd("setVolume",[v]); volLabel(); if(local) push({bgmVol: v}); } // 배경음악 음량 (콘솔·TV 공용)
 function toggleMusic(){ const k = SEGMENTS[cur].k; musicSeg = musicSeg===k ? "" : k; bgmAuto(); push({music: musicSeg}); }
 function bgm(on){} // 예전 index.html 호환용 (셀타 배경음악은 이제 순서만 보고 켠다)
 addEventListener("message", e => { if(!/youtube\.com$/.test(e.origin)) return; let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
@@ -410,7 +412,7 @@ function hotkey(e){
 document.addEventListener("keydown", hotkey, true);
 const full = () => { if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
 $("nPrev").onclick = () => setSeg(cur-1); $("nNext").onclick = () => setSeg(cur+1);
-$("nav").addEventListener("click", () => { const s = SEGMENTS[cur]; if(s.src && frames[s.src]) setTimeout(() => { try{ frames[s.src].contentWindow.focus(); }catch(e){} }, 0); }); $("nFull").onclick = full; $("nMusic").onclick = toggleMusic;
+$("nav").addEventListener("click", () => { const s = SEGMENTS[cur]; if(s.src && frames[s.src]) setTimeout(() => { try{ frames[s.src].contentWindow.focus(); }catch(e){} }, 0); }); $("nFull").onclick = full; $("nMusic").onclick = toggleMusic; $("nVolDn").onclick = () => setVol(bgmVol-5, true); $("nVolUp").onclick = () => setVol(bgmVol+5, true);
 render();
 
 (async () => { try{
@@ -421,6 +423,7 @@ render();
     const n = x.seg == null ? cur : SHOW.segIndex(x.seg); let rv = Number(x.reveal)||0;
     if(n < 0){ if(net !== SHOW.SEG_STALE){ net = SHOW.SEG_STALE; render(); } return; } // 콘솔이 옛 버전: 화면을 바꾸지 않는다
     if(net === SHOW.SEG_STALE){ net = "실시간 연결됨"; render(); }
+    if(x.bgmVol != null && Number(x.bgmVol) !== bgmVol) setVol(Number(x.bgmVol));
     luckySeed = Number(x.drawStep)||0; if((x.music||"") !== musicSeg){ musicSeg = x.music||""; if(n===cur) bgmAuto(); }
     if(SEGMENTS[n].card==="lucky" && !luckySeed) rv = 0; // 추첨 번호가 없으면 항상 '추첨 전'으로 본다 (단계만 올라간 꼬인 상태 방지)
     if(n!==cur){ cur = n; reveal = rv; freshFrame(cur); render(); }
