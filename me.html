@@ -13,7 +13,7 @@
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:var(--text);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
-.ph{max-width:480px;margin:0 auto;padding:24px 16px 40px}
+.ph{max-width:480px;margin:0 auto;padding:12px 16px 24px}
 .eb{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.12em}
 h1{font-size:24px;margin:6px 0 4px}
 .mute{color:var(--mute);font-size:14px;line-height:1.6}
@@ -24,29 +24,29 @@ input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px soli
 input:focus{border-color:var(--blue)}
 .go{width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .go:disabled{opacity:.35}
-.done{background:var(--soft);border-radius:16px;padding:24px;text-align:center;margin-top:18px}
+.done{background:var(--soft);border-radius:16px;padding:16px;text-align:center;margin-top:12px}
 .done .big{font-size:30px;font-weight:800;margin:8px 0}
 .done .ok{color:var(--ok);font-weight:700}
 .link{display:inline-block;margin-top:14px;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px}
 .hide{display:none}
 .no{display:inline-block;background:var(--blue);color:#fff;border-radius:10px;padding:2px 10px;margin:0 4px}
-.sv{font-size:12px;color:var(--mute);margin-top:10px} .sv.bad{color:#D33}
+.sv{font-size:12px;color:var(--mute);margin-top:6px} .sv.bad{color:#D33} .sv.okd{display:none}
 .note{background:#FFF1EC;color:#C2410C;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
-.box{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;text-align:left}
+.box{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;text-align:left}
 .box h3{font-size:14px;margin:0 0 8px;color:var(--mute)}
-.box ol{margin:0;padding-left:0;list-style:none;columns:2;font-size:15px;line-height:1.9}
+.box ol{margin:0;padding-left:0;list-style:none;columns:2;font-size:15px;line-height:1.7}
 .box ol li.me{font-weight:800;color:var(--blue)}
 .box p{margin:4px 0;font-size:15px}
 </style>
 <link rel="stylesheet" href="fonts.css">
 </head>
 <body><div class="ph">
-  <img src="img/selta-wall-banner.jpg" alt="셀타스퀘어 입구" style="display:block;width:100%;border-radius:14px;margin:0 0 12px">
+  <img src="img/selta-wall-banner.jpg" alt="셀타스퀘어 입구" style="display:block;width:100%;height:min(24vw,112px);object-fit:cover;object-position:50% 42%;border-radius:14px;margin:0 0 10px">
   <div class="eb">2026 SELTASQUARE 워크샵</div>
   <div id="form">
     <h1>이름 등록</h1>
     <div id="gone" class="note hide">진행자가 이 등록을 지웠어요. 다시 등록해 주세요.</div>
-    <p class="mute">우리 팀 번호를 고르고 이름을 입력해 주세요. 한 번만 등록하면 밸런스 게임과 셀타 해독 때 QR을 찍으면 바로 들어가져요.</p>
+    <p class="mute">우리 팀을 고르고 이름을 입력해 주세요.</p>
     <div class="teams" id="teams"></div>
     <input id="name" type="text" placeholder="이름 (예: 홍길동)" autocomplete="name" autocapitalize="off" spellcheck="false">
     <button class="go" id="go" disabled>등록하기</button>
@@ -56,7 +56,6 @@ input:focus{border-color:var(--blue)}
       <div class="ok">✓ 등록됐어요</div>
       <div class="big" id="who"></div>
       <div class="sv" id="sv">번호 받는 중…</div>
-      <div class="mute" style="margin-top:10px">이 화면을 열어 두면 밸런스 게임이 시작될 때 자동으로 넘어가요. 닫아도 괜찮아요. 게임 때 QR을 찍으면 이 정보로 바로 입장해요.<br>QR은 오늘 이 폰의 같은 브라우저로 열어 주세요.</div>
     </div>
     <div class="box hide" id="myjob"><h3>내 역할</h3><div id="jobs"></div></div>
     <div class="box hide" id="tbox"><h3 id="tttl">우리 팀 번호</h3><ol id="tlist"></ol></div>
@@ -87,7 +86,7 @@ function show(){
   const list = teams ? teams[p.team] : null, mine = list && fb ? list.find(x => x.id === fb.uid) : null;
   $("who").textContent = "";
   $("who").append(p.team+"팀 ", Object.assign(document.createElement("span"), {className:"no", textContent: mine ? mine.no+"번" : "…"}), " "+p.name);
-  if(mine) sv("✓ 서버에 등록됨 · 팀 등록 순서로 "+mine.no+"번이에요");
+  if(mine){ sv("✓ 서버에 등록됨"); $("sv").classList.add("okd"); }
   $("tbox").classList.toggle("hide", !list || !list.length); $("myjob").classList.toggle("hide", !mine);
   if(list){ $("tttl").textContent = p.team+"팀 번호 ("+list.length+"명)"; $("tlist").textContent = "";
     list.forEach(x => { const li = document.createElement("li"); li.textContent = x.no+". "+x.name; if(mine && x.id===mine.id) li.className = "me"; $("tlist").appendChild(li); }); }
@@ -97,7 +96,7 @@ function show(){
     const line = t => { const e = document.createElement("p"); e.textContent = t; jobs.appendChild(e); };
     line("이어 그리기: "+(!dp ? "팀원이 2명 이상이면 정해져요" : dp.guess===mine.no ? "정답을 맞히는 사람이에요(그리는 동안 따로 대기)" : dp.order.indexOf(mine.no)+1+"번째로 그려요"));
     line("빙고 담당 칸: "+(cells.length ? cells.join(", ")+"번 칸" : "없음"));
-    const s = document.createElement("p"); s.className = "mute"; s.textContent = "팀 인원이 바뀌면 번호와 역할이 바뀔 수 있어요. 이 화면은 바로 바뀌어요."; jobs.appendChild(s); }
+  }
 }
 
 async function save(){

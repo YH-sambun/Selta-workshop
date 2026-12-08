@@ -31,11 +31,11 @@ li b{min-width:1.9em;color:var(--blue);font-size:.78em}
 li span{overflow:hidden;text-overflow:ellipsis}
 li.new{background:var(--new)}
 .empty{color:var(--mute);font-size:1.2cqw;opacity:.8}
-.note{position:absolute;left:73.5%;width:11.5%;top:7.5%;background:#fff;border-radius:.5cqw;padding:.9cqw .9cqw .7cqw;box-shadow:0 .4cqw 1.2cqw rgba(20,33,61,.18);transform:rotate(1.5deg);text-align:center}
+.note{position:absolute;left:76%;width:10%;top:10.6%;background:#fff;border-radius:.5cqw;padding:.9cqw .9cqw .7cqw;box-shadow:0 .4cqw 1.2cqw rgba(20,33,61,.18);transform:rotate(1.5deg);text-align:center}
 .note::before{content:"";position:absolute;left:50%;top:-.9cqw;width:5.5cqw;height:1.6cqw;transform:translateX(-50%) rotate(-3deg);background:rgba(242,183,5,.55)}
 .note img{display:block;width:100%;aspect-ratio:1}
 .note p{margin:.3cqw 0 0;font-size:1.35cqw;line-height:1.15}
-.note p small{display:block;font-size:.68em;color:var(--mute)}
+.note p small{display:block;font-size:.62em;color:var(--mute);white-space:nowrap}
 .st{position:fixed;right:1vw;bottom:.6vw;font-size:.9vw;color:var(--mute);background:rgba(255,255,255,.8);padding:2px 8px;border-radius:6px} .st.bad{color:#D33}
 </style>
 <link rel="stylesheet" href="fonts.css">
@@ -43,7 +43,7 @@ li.new{background:var(--new)}
 <body class="tv"><div class="stage">
   <div class="ttl hand">팀에 맞게 입력했는지 확인해 주세요 <small id="cnt"></small></div>
   <div class="grid hand" id="grid"></div>
-  <div class="note"><img id="qr" src="qr-me.svg" alt="이름 등록 QR"><p class="hand">이름 등록 QR<small>휴대폰 기본 카메라로<br>찍어 주세요</small></p></div>
+  <div class="note"><img id="qr" src="qr-me.svg" alt="이름 등록 QR"><p class="hand">이름 등록 QR<small>폰 카메라로 찍어 주세요</small></p></div>
 </div>
 <div class="st" id="st">연결 중…</div>
 <script>
