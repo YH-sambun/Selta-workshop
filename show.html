@@ -146,7 +146,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12081300b"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12081400"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -158,7 +158,8 @@ function render(){
   const s = SEGMENTS[cur]; try{ sessionStorage.setItem("show-seg", cur); }catch(e){}
   Object.values(frames).forEach(f => f.classList.add("hide"));
   $("card").classList.toggle("hide", !s.card);
-  if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); }catch(e){} }, 50); }
+  Object.keys(sndPlaying).forEach(stopSnd); // 다른 순서로 넘어가면 게임 효과음은 멈춘다
+  if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); if(f.contentWindow.onShow) f.contentWindow.onShow(); }catch(e){} }, 50); }
   else renderCard(s);
   document.body.classList.toggle("dark", ["selta","seltaEnd"].includes(s.k));
   $("brand").classList.toggle("hide", ["reg","selta","thanks","seltaEnd"].includes(s.k)); // 모든 화면 같은 자리의 CI 머리글 (등록판·해독 본부·감사·해독 완료 화면만 뺀다)
@@ -239,6 +240,13 @@ function drumrollSynth(){ const a = ac(); if(!a) return; const t = a.currentTime
 function fanfareSynth(){ const a = ac(); if(!a) return; const t = a.currentTime + .05; // 빠밤~
   [[523.25,0,.16],[659.25,.16,.16],[783.99,.32,.2],[1046.5,.52,.9]].forEach(([f,d,l]) => { tone(t+d, f, l, .26, "square"); tone(t+d, f*2, l, .07, "triangle"); });
   tone(t+.52, 1318.5, .9, .12, "triangle"); }
+// 게임 화면(iframe)이 부르는 효과음 재생기: sfx/<name>.mp3 를 한 번 받아 두고 재생·정지 (클릭 기록이 이 바깥 화면에 있어서 여기서 낸다)
+const sndCache = {}, sndPlaying = {}; let sndSeq = 0;
+function playSnd(name, opts){ opts = opts||{}; const a = ac(); if(!a) return; stopSnd(name); const my = ++sndSeq; sndPlaying[name] = {seq:my};
+  const u = "sfx/"+name+".mp3"; if(!sndCache[u]) sndCache[u] = fetch(u).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b));
+  sndCache[u].then(buf => { if(!sndPlaying[name] || sndPlaying[name].seq!==my) return; const src = a.createBufferSource(), g = a.createGain(); src.buffer = buf; src.loop = !!opts.loop; g.gain.value = opts.vol||1;
+    src.connect(g).connect(a.destination); src.start(a.currentTime + (opts.delay||0)); sndPlaying[name] = {seq:my, src}; }).catch(e => console.warn("snd", name, e)); }
+function stopSnd(name){ const s = sndPlaying[name]; delete sndPlaying[name]; if(s && s.src){ try{ s.src.stop(); }catch(e){} } }
 function chime(){ const a = ac(); if(!a) return; const t = a.currentTime + .03; // 퀴즈 정답 공개 "딩동댕"
   const tn = (t0,f,dur,vol) => { const o = a.createOscillator(), g = a.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+dur+.05); };
   [[1046.5,0],[1318.5,.16],[1568,.32]].forEach(([f,d]) => { tn(t+d, f, d===.32 ? 1.2 : .6, .32); tn(t+d, f*2, .3, .06); }); }

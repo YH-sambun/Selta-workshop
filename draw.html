@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="auth.js?v=12080140"></script>
 <script src="show-data.js?v=12081700"></script>
-<script src="sfx.js?v=12081300"></script>
+<script src="sfx.js?v=12081400"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--warn:#C2410C;--warn2:#FFF1EC}
 *{box-sizing:border-box}
@@ -61,9 +61,19 @@ const $ = id => document.getElementById(id);
 const el = (t,c,x) => { const e = document.createElement(t); if(c) e.className = c; if(x!=null) e.textContent = x; return e; };
 let cur = 0;
 try{ const v = Number(sessionStorage.getItem("draw-step")); if(v>0 && v<steps.length) cur = v; }catch(e){}
-let lastClap = -1;
+let lastClap = -1, lastSnd = -1, revealTimer = 0; const revealAt = {};
+// 골든벨 효과음: 규칙=오프닝, 제시어=질문 끝 효과, 입장(정답 적기)=초침 반복, 정답 공개 전=멘트, 정답 하나씩="정답은~" 뒤 공개
+window.onShow = () => { lastSnd = -1; render(); }; // show.html 이 이 화면을 띄울 때 부른다
+function stepSound(st){ try{ if(window.frameElement && window.frameElement.classList.contains("hide")){ lastSnd = -1; return; } }catch(e){} // 미리 불러 둔(숨은) 상태면 소리 내지 않음
+  SFX.stop("gb2-tick"); if(st.k!=="rule") SFX.stop("gb0-open");
+  if(st.k==="rule") SFX.play("gb0-open", {vol:.8});
+  else if(st.k==="word") SFX.play("gb1-cue");
+  else if(st.k==="in") SFX.play("gb2-tick", {loop:true, vol:.7});
+  else if(st.k==="reveal" && st.r===0){ SFX.play("gb3-written"); SFX.play("gb4-listen", {delay:2.1}); }
+  else if(st.k==="reveal"){ SFX.play("gb5-answer"); revealAt[cur] = Date.now()+2700; } }
 function render(){
-  const st = steps[cur], g = $("stage"); g.textContent = ""; g.classList.toggle("top", st.k==="rule"); try{ sessionStorage.setItem("draw-step", cur); }catch(e){}
+  const st = steps[cur]; if(lastSnd!==cur){ lastSnd = cur; stepSound(st); }
+  const g = $("stage"); g.textContent = ""; g.classList.toggle("top", st.k==="rule"); try{ sessionStorage.setItem("draw-step", cur); }catch(e){}
   g.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 이어 그리기"));
   if(st.k==="rule"){ g.appendChild(el("h1",null,"✏️ 이어 그리기"));
     const ol = el("ol","rules");
@@ -74,8 +84,11 @@ function render(){
     const p = el("p","mute"); p.innerHTML = "<b>1번부터 순서대로</b> 이어 그리기 · 말이나 글자 금지"; g.appendChild(p); }
   else if(st.k==="in"){ g.appendChild(el("div","warn","🙋 맞히는 사람, 돌아와 주세요")); const h = el("h1",null,"팀원 그림마다 정답을 적어주세요"); h.style.fontSize = "5vw"; g.appendChild(h); g.appendChild(el("p","mute","다 적으면 6팀이 동시에 공개해요")); }
   else { const a = el("div","ans");
-    WORDS.forEach((w,i) => { const d = el("div", i<st.r ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, i<st.r ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
-    if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; SFX.applause(); } }
+    // 새로 여는 정답은 "정답은~" 멘트가 끝난 뒤에 보여 준다 (단계에 처음 들어올 때만)
+    const fresh = st.r>0 && revealAt[cur] && Date.now() < revealAt[cur];
+    WORDS.forEach((w,i) => { const show = i<st.r && !(fresh && i===st.r-1); const d = el("div", show ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, show ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
+    if(fresh){ const k = cur; clearTimeout(revealTimer); revealTimer = setTimeout(() => { if(cur===k) render(); }, revealAt[cur]-Date.now()+20); }
+    else if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; SFX.applause(); } }
   const names = {rule:"규칙", out:"맞히는 사람 퇴장", in:"맞히는 사람 입장"};
   $("where").textContent = (st.k==="word" ? "제시어 "+(st.i+1) : st.k==="reveal" ? "정답 "+st.r+"/"+WORDS.length : names[st.k])+" ("+(cur+1)+"/"+steps.length+")";
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===steps.length-1;

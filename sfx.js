@@ -20,7 +20,14 @@ const SFX = (() => {
     try{ if(window.parent !== window && typeof window.parent.chime === "function"){ window.parent.chime(); return; } }catch(e){}
     const a = ac(); if(!a) return; const t = a.currentTime + .03;
     [[1046.5,0],[1318.5,.16],[1568,.32]].forEach(([f,d]) => { tone(t+d, f, d===.32 ? 1.2 : .6, .32); tone(t+d, f*2, .3, .06); }); }
+  const loc = {};
+  function play(name, opts){ opts = opts||{}; // 골든벨 효과음 등: show.html 안이면 바깥 재생기로, 아니면 이 페이지에서
+    try{ if(window.parent !== window && typeof window.parent.playSnd === "function"){ window.parent.playSnd(name, opts); return; } }catch(e){}
+    stop(name); const au = new Audio("sfx/"+name+".mp3"); au.loop = !!opts.loop; au.volume = Math.min(1, opts.vol||1); loc[name] = au;
+    setTimeout(() => { if(loc[name]===au) au.play().catch(()=>{}); }, (opts.delay||0)*1000); }
+  function stop(name){ try{ if(window.parent !== window && typeof window.parent.stopSnd === "function"){ window.parent.stopSnd(name); return; } }catch(e){}
+    const au = loc[name]; delete loc[name]; if(au){ au.pause(); } }
   // 화면을 처음 누르거나 키를 누르면 소리 장치를 깨워 둔다 (브라우저 자동재생 제한)
   ["pointerdown","keydown"].forEach(ev => addEventListener(ev, () => ac(), {once:true}));
-  return {applause, chime};
+  return {applause, chime, play, stop};
 })();
