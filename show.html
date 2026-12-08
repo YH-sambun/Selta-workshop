@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="score.js?v=12080140"></script>
-<script src="show-data.js?v=12081600"></script>
+<script src="show-data.js?v=12081615"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#FFF4C2}
@@ -58,6 +58,9 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .exn b{color:#E01B1B}
 .bnote{font-size:1.5vw;color:var(--mute);margin-top:1.2vw;text-align:center}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
+.dress{display:flex;gap:5vw;justify-content:center;align-items:center;margin-top:1vw}
+.pol{background:#fff;padding:1vw 1vw 3.2vw;box-shadow:0 1vw 2.6vw rgba(0,0,0,.2);transform:rotate(-4deg)}.pol.r{transform:rotate(3deg)}
+.pol img{display:block;height:28vw;width:auto}
 .sdone{position:fixed;inset:0;z-index:5;background:#0D0D0D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vw;text-align:center;padding:4vw;animation:sdin 1.2s ease-out}
 .sdone svg{width:11vw;height:11vw;color:#C8743A}
 .sdone .sv{white-space:pre-line;font-weight:800;font-size:6.2vw;line-height:1.15;color:#F0B27A;letter-spacing:.04em}
@@ -157,7 +160,7 @@ function renderCard(s){
   const c = $("card"); c.textContent = ""; c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵"));
   if(s.card==="agenda"){ c.appendChild(title("오늘의 일정"));
     const cl = el("div","clip"), pp = el("div","paper"), g = el("div","agenda");
-    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2" && x.k!=="lucky" && x.k!=="seltaEnd").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
+    SEGMENTS.filter(x => x.k!=="reg" && x.k!=="bingo" && x.k!=="bingo2" && x.k!=="lucky" && x.k!=="seltaEnd" && x.k!=="dress").forEach(x => { const ln = el("div","ln"+(x.k==="open"?" on":""));
       ln.append(el("span","t",x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
     pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
@@ -178,6 +181,9 @@ function renderCard(s){
     gw.append(g, ex);
     w.append(ol, gw); c.appendChild(w); c.appendChild(el("div","bnote", "내 담당 칸 번호는 이름 등록한 휴대폰 화면에서 확인해 주세요.")); }
   else if(s.card==="award"){ c.appendChild(title("시상", true)); c.appendChild(el("div","rank")); drawRank(); }
+  else if(s.card==="dress"){ c.appendChild(title("오늘의 베스트 드레서", true)); const w = el("div","dress");
+    ["img/dress1.jpg","img/dress2.jpg"].forEach((src,i) => { const f = el("div","pol"+(i?" r":"")), im = document.createElement("img"); im.src = src; im.alt = ""; f.appendChild(im); w.appendChild(f); });
+    c.appendChild(w); if(lastDress !== cur){ lastDress = cur; fanfare(); } }
   else if(s.card==="seltaEnd"){ c.textContent = ""; // 셀타 해독 완료: 폰에서 다 풀면 나오는 문구를 TV에 크게
     const w = el("div","sdone"), lg = document.createElementNS("http://www.w3.org/2000/svg","svg"); lg.setAttribute("viewBox","0 0 48 48");
     lg.innerHTML = '<circle cx="24" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M24 9L6 42h36z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>';
@@ -223,7 +229,7 @@ function applause(t0){ const a = ac(); if(!a) return; const t = t0 || a.currentT
 
 // 시상: 공동 3위 → 1·2위 동시 공개
 let scManual = {}, scW15 = false, scBal = null, scRows = [], gStart = 0, gReset = 0;
-let lastReveal = 0;
+let lastReveal = 0; let lastDress = -1;
 function revealSound(n){ if(n === lastReveal) return; const up = n > lastReveal; lastReveal = n;
   if(!up || !SEGMENTS[cur] || SEGMENTS[cur].card!=="award") return;
   if(n===1) drumroll(); else if(n===2) fanfare(); }

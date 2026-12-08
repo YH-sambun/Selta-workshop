@@ -15,6 +15,7 @@ const SEGMENTS = [
   {k:"selta",   time:"15:40~16:00", name:"셀타 해독",        src:"index.html#board",   tip:"아래 '해독 시작'(또는 TV 현황판 버튼)으로 시작. 점수는 자동 집계."},
   {k:"seltaEnd", time:"16:00",       name:"해독 완료",        card:"seltaEnd",          tip:"셀타 해독이 끝나면 해독된 문구를 TV에 띄워요. 다음은 캡슐 추첨."},
   {k:"lucky",   time:"16:00",       name:"행운의 캡슐 추첨", card:"lucky",             tip:"등록한 참가자와 진행자 2명 중 3명 추첨(상품권). '캡슐 3개 뽑기'로 캡슐이 하나씩 굴러 나오고(팀만 보임), '캡슐 열기'를 3번 눌러 한 명씩 공개. TV에서 →도 돼요."},
+  {k:"dress",   time:"16:00",       name:"오늘의 베스트 드레서", card:"dress",         tip:"드레스코드 베스트 드레서 발표. 다음을 누르면 시상(순위)으로 넘어가요."},
   {k:"award",   time:"16:00~16:20", name:"시상·마무리",      card:"award",             tip:"'공동 3위 공개'(3~6위 팀) → '1·2위 공개' 순서. TV에서 →도 돼요."},
 ];
 const DOC = ["selta_game","show"];
