@@ -109,7 +109,10 @@ body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.
 /* TV 진행 화면(show) 안: 위쪽 CI 머리글 자리를 비우고, 시작 화면 제목을 다른 화면 제목과 같은 높이(15.5vh)에 */
 .inshow .ho{grid-template-rows:1fr auto;padding-top:15.5vh}
 .inshow .ho header{position:fixed;top:2vh;right:2vw;z-index:3}
-.inshow .main:has(.wait){justify-content:flex-start}
+.inshow .main:has(.wait),.inshow .main:has(.podium){justify-content:flex-start}
+.inshow .podium .hq{font-size:5.4vw;font-weight:700;line-height:normal;margin:0 0 3vh}
+.inshow .podium .rk{font-size:min(30px,3.4vh);padding:min(18px,1.6vh) 22px;margin-bottom:min(10px,1vh)!important}
+.inshow .podium{width:min(1100px,70vw);margin:0 auto}
 .inshow .wait .hq{font-size:5.4vw;font-weight:700;line-height:normal;margin:0 0 1vh}
 .inshow .wait .status.intro{font-size:min(22px,2.6vh);margin:1vh 0 2vh}
 .inshow .wait .bigqr #qrBig img,.inshow .wait .bigqr #qrBig canvas{width:min(260px,30vh)!important;height:min(260px,30vh)!important}
@@ -419,7 +422,8 @@ function renderHost(){
   // 순위
   const rk = $("hRank"); rk.innerHTML = ""; const sc = S.scores||{};
   const showRank = S.phase==="end" || S.phase==="awards" || view==="stats" || (S.phase==="result" && q>=QUESTIONS.length-1); // 순위·누적 점수는 게임이 끝날 때까지 가린다 (보고 맞춰 찍는 것 방지)
-  document.querySelector(".side").style.display = showRank ? "" : "none"; document.querySelector("#vHost .stage").style.gridTemplateColumns = showRank ? "" : "1fr"; // 순위 칸째로 숨기고 본문을 넓게
+  const sideOn = S.phase==="result" && q>=QUESTIONS.length-1 && view!=="stats"; // 오른쪽 순위 칸은 마지막 문제 결과에서만 (최종 순위·분석 화면엔 본문에 이미 나온다)
+  document.querySelector(".side").style.display = sideOn ? "" : "none"; document.querySelector("#vHost .stage").style.gridTemplateColumns = sideOn ? "" : "1fr"; // 순위 칸째로 숨기고 본문을 넓게
   ranks().forEach((r,i) => { const d = el("div","rk"); d.append(el("span",null,(i+1)+". "+r.t+"팀"), el("span",null,(sc[r.t]||0)+"점")); rk.appendChild(d); });
   const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
@@ -531,7 +535,7 @@ if(location.hash === "#host" || location.hash === "#remote") startHost(); else s
     while(h.firstChild) t.appendChild(h.firstChild);
     [["spark-blue2","s2"],["spark-blue","s3"]].forEach(([f,c]) => { const i = document.createElement("img"); i.className = "dd "+c; i.src = "doodle/"+f+".png"; i.alt = ""; t.appendChild(i); });
     h.appendChild(t); h.style.marginBottom = "max(2vw, .55em)"; }
-  const SEL = ".wait .hq";
+  const SEL = ".wait .hq, .podium .hq";
   const run = () => document.querySelectorAll(SEL).forEach(deco);
   new MutationObserver(run).observe(document.body, {childList:true, subtree:true}); run();
 })();</script>
