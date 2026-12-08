@@ -99,9 +99,14 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
 for(let t=1;t<=6;t++){ const b = el("button",null,t+"팀"); b.onclick = () => mark(t); $("teams").appendChild(b); }
 
 const qOf = st => st.k==="song" ? SONGS[st.i] : st.k==="movie" ? MOVIES[st.i] : null;
-const stagePts = st => st.k==="song" ? SONG_PTS : st.k==="movie" ? (st.h<3 ? 3-st.h : 1) : 0;
+// 영화 점수는 자동: 메인 이모지에서 맞히면 3점, 힌트 1 뒤 2점, 힌트 2 뒤 1점.
+// 정답 화면에서 누르면 정답 공개 직전에 보이던 힌트 단계로 계산한다.
+const ansFrom = {}; let lastCur = -1;
+const stagePts = st => st.k==="song" ? SONG_PTS : st.k==="movie" ? 3 - (st.h<3 ? st.h : (ansFrom[st.i] ?? 2)) : 0;
+const LV = ["메인 이모지에서", "힌트 1 뒤", "힌트 2 뒤"];
 
 function render(){
+  if(lastCur !== cur){ const a = steps[lastCur], b = steps[cur]; if(a && b && b.k==="movie" && b.h===3 && a.k==="movie" && a.i===b.i && a.h<3) ansFrom[b.i] = a.h; lastCur = cur; }
   const st = steps[cur], q = qOf(st), now = $("now"); now.textContent = "";
   if(st.k==="cover"){ now.append(el("div","where",(cur+1)+"/"+steps.length), el("h2",null, st.part==="song"?"🎵 노래 퀴즈 시작 화면":st.part==="movie"?"🎬 이모지 영화 퀴즈 시작 화면":"퀴즈 끝"));
     now.append(el("div","sub", st.part==="end" ? "점수는 아래 집계를 확인하세요." : "다음을 누르면 1번 문제가 나와요.")); }
@@ -119,8 +124,7 @@ function render(){
   $("markBox").classList.toggle("hide", !k);
   [...$("teams").children].forEach((b,i) => b.classList.toggle("on", !!mk && mk.t===i+1));
   const pp = $("pp"); pp.textContent = "";
-  if(k){ if(st.k==="movie"){ pp.append("점수 "); const sel = mk ? mk.p : (pickP ?? stagePts(st));
-      [3,2,1].forEach(v => { const b = el("button", v===sel?"on":null, v+"점"); b.onclick = () => { pickP = v; if(mk) save(k, {t: mk.t, p: v}); else render(); }; pp.appendChild(b); }); }
+  if(k){ if(st.k==="movie"){ const ap = stagePts(st); pp.append(mk ? "기록: "+mk.t+"팀 +"+mk.p+"점" : "자동 점수: "+ap+"점 ("+LV[3-ap]+" 맞힘)"); }
     else pp.append("노래는 1곡당 "+SONG_PTS+"점");
     const c = el("button","clr","아무도 못 맞힘"); c.onclick = () => save(k, null); pp.appendChild(c); }
   renderTally();
@@ -138,7 +142,7 @@ const ref = () => db.collection(DOC[0]).doc(DOC[1]);
 function setStep(n){ cur = Math.max(0, Math.min(steps.length-1, n)); pickP = null; render(); if(db) ref().set({day: kstDay(), step: cur, updatedAt: Date.now()}, {merge: true}).catch(err); }
 function mark(t){ const st = steps[cur], k = keyOf(st); if(!k) return; const mk = marks[k];
   if(mk && mk.t===t) return save(k, null);
-  save(k, {t, p: st.k==="song" ? SONG_PTS : (mk ? mk.p : (pickP ?? stagePts(st)))}); }
+  save(k, {t, p: stagePts(st)}); }
 async function save(k, v){
   if(v) marks[k] = v; else delete marks[k]; pickP = null; render();
   if(!db) return;
