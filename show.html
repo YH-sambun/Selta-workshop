@@ -58,6 +58,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .exn b{color:#E01B1B}
 .bnote{font-size:1.5vw;color:var(--mute);margin-top:1.2vw;text-align:center}
 .rules{font-size:2.2vw;line-height:1.75;text-align:left;margin:0;padding-left:3vw}
+.trow{display:flex;align-items:center;gap:3vw}.trow .rules{font-size:1.9vw}.trow.noimg .rules{font-size:2.2vw}
+.tbox{width:22vw;border-radius:1vw;box-shadow:0 1vw 2.4vw rgba(0,0,0,.18);transform:rotate(2deg);flex:0 0 auto}
 /* 시상 */
 /* 행운의 캡슐 추첨 */
 .lucky{display:grid;grid-template-columns:31vw 1fr;gap:2vw;align-items:center;width:min(90vw,1500px)}
@@ -154,7 +156,11 @@ function renderCard(s){
       ln.append(el("span","t",x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
     pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
-    ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t))); c.appendChild(ol); }
+    ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t)));
+    // 게임 박스 그림: 파일을 저장소에 올리지 않고 출판사(코리아보드게임즈) 이미지를 그대로 불러와 화면에만 띄운다. 못 불러오면 규칙만 보인다.
+    const row = el("div","trow"), im = document.createElement("img"); im.className = "tbox"; im.alt = ""; im.referrerPolicy = "no-referrer";
+    im.onerror = () => { im.remove(); row.classList.add("noimg"); }; im.src = "https://cdnfile.koreaboardgames.com/upload/2026-09-14/oD1zI1GptSOskL9hH6li.jpg";
+    row.append(ol, im); c.appendChild(row); }
   else if(s.card==="bingo" || s.card==="bingo2"){ const r2 = s.card==="bingo2"; c.appendChild(title(r2 ? "휴먼 빙고 2라운드" : "휴먼 빙고")); const w = el("div","bingo"); const ol = el("ol","rules");
     (r2 ? ["이제부터는 우리 팀원 스티커도 OK!","아직 빈 칸을 채워서 3줄을 완성해 보세요.","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","3줄을 완성해 가져온 순서대로 순위가 매겨져 종합 점수에 들어가요."]
         : ["칸에 맞는 사람을 찾아 이름 스티커를 받아 붙여요.","팀원마다 최소 한 칸씩 맡아요. 지금은 다른 팀 사람 스티커만 OK!","가로·세로·대각선 3줄을 완성하면 빙고판을 진행자에게!","가장 먼저 가져온 팀이 우승! 빙고 순위도 종합 점수에 들어가요."]).forEach(t => ol.appendChild(el("li",null,t)));
