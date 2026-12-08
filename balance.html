@@ -84,6 +84,7 @@ body.remote .ho{padding:10px 14px 8px;gap:8px;grid-template-rows:auto 1fr} body.
 .ctl button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .ctl .k{color:var(--mute);font-size:12px;align-self:center}
 .wait{text-align:center}
+.wait .status.intro{white-space:pre-line;line-height:1.6;margin:10px 0 20px}
 .wait .bigqr #qrBig{display:inline-block;background:#fff;padding:12px;border:1px solid var(--line);border-radius:16px}
 .wait .bigqr #qrBig img,.wait .bigqr #qrBig canvas{width:260px!important;height:260px!important}
 .podium .rk{font-size:30px;padding:18px 22px}
@@ -402,7 +403,7 @@ function renderHost(){
   const qw = document.querySelector(".qrw"); if(qw) qw.style.display = (S.phase==="wait" && q<0) ? "none" : ""; // 시작 화면엔 큰 QR만
   const m = $("hMain"); m.innerHTML = ""; m.style.justifyContent = "";
   if(S.phase==="wait" && q<0){
-    const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status","QR을 찍으면 바로 입장돼요. 더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 고르면 돼요. 투표 중에는 팀원끼리 말하기 금지!"));
+    const w = el("div","wait"); w.append(el("div","hq","밸런스 게임"), el("div","status intro","QR을 찍으면 바로 입장돼요.\n더 좋은 것을, 둘 다 싫으면 덜 싫은 것을 골라주세요.\n투표 중에는 팀원끼리 상의 금지 😷"));
     const bq = el("div","bigqr"); if(!window._qrBig){ const qb = el("div"); qb.id="qrBig"; if(window.QRCode) new QRCode(qb, {text: location.origin+location.pathname, width:400, height:400}); window._qrBig = qb; } bq.appendChild(window._qrBig); w.appendChild(bq); m.appendChild(w);
     m.appendChild(el("div","status","게임 접속 "+vs.length+"명"+(regN!==null ? " / 이름 등록 "+regN+"명" : "")+" · QR을 찍어 이 화면을 열면 접속으로 세어져요"));
     return;
