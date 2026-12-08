@@ -88,7 +88,7 @@ function render(){
     const fresh = st.r>0 && revealAt[cur] && Date.now() < revealAt[cur];
     WORDS.forEach((w,i) => { const show = i<st.r && !(fresh && i===st.r-1); const d = el("div", show ? null : "hid"); d.append(el("i",null,"제시어 "+(i+1)), el("b",null, show ? w : "？？？")); a.appendChild(d); }); g.appendChild(a);
     if(fresh){ const k = cur; clearTimeout(revealTimer); revealTimer = setTimeout(() => { if(cur===k) render(); }, revealAt[cur]-Date.now()+20); }
-    else { if(revealAt[cur] && !revealAt["t"+cur]){ revealAt["t"+cur] = 1; SFX.play("tada"); } // 정답이 열리는 순간 "짜잔"
+    else { if(revealAt[cur] && !revealAt["t"+cur]){ revealAt["t"+cur] = 1; } // 정답이 열리는 순간 (짜잔 소리는 뺌)
       if(st.r===WORDS.length && lastClap!==cur){ lastClap = cur; setTimeout(() => SFX.applause(), 900); } } }
   const names = {rule:"규칙", out:"맞히는 사람 퇴장", in:"맞히는 사람 입장"};
   $("where").textContent = (st.k==="word" ? "제시어 "+(st.i+1) : st.k==="reveal" ? "정답 "+st.r+"/"+WORDS.length : names[st.k])+" ("+(cur+1)+"/"+steps.length+")";
