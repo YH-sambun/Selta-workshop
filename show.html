@@ -267,11 +267,15 @@ function setBgm(k){ if(k===bgmKey) return; bgmKey = k; const box = $("bgm"); if(
   f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){}
     [300,1200,3000].forEach(t => setTimeout(() => { if(bgmKey!==k) return; bgmCmd("setVolume",[bgmVol]); if(b.list && b.shuffle && t===300){ bgmCmd("setShuffle",[true]); bgmCmd("playVideoAt",[0]); } bgmCmd("playVideo"); }, t)); };
   box.replaceChildren(f); }
-function bgmAuto(){ const k = SEGMENTS[cur].k; setBgm(k==="selta" ? "selta" : (BGM_WAIT.includes(k) || musicSeg===k) ? "wait" : ""); // 셀타 해독은 규칙 화면부터 "해독 완료" 전까지
-  const b = $("nMusic"); if(b){ b.hidden = BGM_WAIT.includes(k) || k==="selta"; b.textContent = musicSeg===k ? "🎵 배경음악 켜짐" : "🔇 배경음악 꺼짐"; b.classList.toggle("on", musicSeg===k); } }
+// 배경음악 켜짐/꺼짐: 순서마다 기본값(등록·휴식·셀타 해독은 켜짐)이 있고, 버튼으로 지금 순서만 바꿀 수 있다.
+// musicSeg = "thread"(그 순서에서 켬) 또는 "break1:off"(그 순서에서 끔). 다음 순서로 넘어가면 기본값으로 돌아간다.
+const bgmDefault = k => BGM_WAIT.includes(k) || k==="selta";
+const musicOn = k => musicSeg===k ? true : musicSeg===k+":off" ? false : bgmDefault(k);
+function bgmAuto(){ const k = SEGMENTS[cur].k, on = musicOn(k); setBgm(on ? (k==="selta" ? "selta" : "wait") : "");
+  const b = $("nMusic"); if(b){ b.hidden = false; b.textContent = on ? "🎵 배경음악 켜짐" : "🔇 배경음악 꺼짐"; b.classList.toggle("on", on); } }
 function volLabel(){ const v = $("nVol"); if(v) v.textContent = "음량 "+bgmVol+"%"; }
 function setVol(v, local){ v = Math.max(0, Math.min(100, Math.round(v))); bgmVol = v; bgmCmd("setVolume",[v]); volLabel(); if(local) push({bgmVol: v}); } // 배경음악 음량 (콘솔·TV 공용)
-function toggleMusic(){ const k = SEGMENTS[cur].k; musicSeg = musicSeg===k ? "" : k; bgmAuto(); push({music: musicSeg}); }
+function toggleMusic(){ const k = SEGMENTS[cur].k, on = !musicOn(k); musicSeg = on===bgmDefault(k) ? "" : on ? k : k+":off"; bgmAuto(); push({music: musicSeg}); }
 function bgm(on){} // 예전 index.html 호환용 (셀타 배경음악은 이제 순서만 보고 켠다)
 addEventListener("message", e => { if(!/youtube\.com$/.test(e.origin)) return; let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
   if(d && d.event==="onError" && bgmKey) bgmCmd("nextVideo");
