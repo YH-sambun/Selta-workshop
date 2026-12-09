@@ -84,8 +84,10 @@ body.ytOn .song .ans{z-index:6;bottom:4vw}
 .dtt{position:relative;display:inline-block;padding:0 .3em}
 .dtt::after{content:"";position:absolute;left:8%;right:8%;bottom:-.32em;height:.36em;background:url(doodle/ul-wave.png) center/100% 100% no-repeat}
 .dtt .dd{position:absolute;pointer-events:none}.dtt .s2{width:.32em;right:-.3em;top:.05em}.dtt .s3{width:.25em;right:-.55em;top:.5em}
+.rh .song img,.rh .ans,.rh .emo,.rh .lensw,.rh .hint span,.rh .mrev,.rh #yt{filter:blur(36px)!important;user-select:none}
 </style>
 <link rel="stylesheet" href="fonts.css">
+<script>try{ if(/[?&]rehearsal=1/.test(location.search+" "+(window.top!==window ? parent.location.search : ""))) document.documentElement.classList.add("rh"); }catch(e){} /* 리허설 모드(show.html?rehearsal=1): 문제·정답을 흐리게 가린다. 평소 주소에서는 아무것도 안 바뀐다 */</script>
 <script>try{ if(window.top!==window && /show\.html$/.test(parent.location.pathname)) document.documentElement.classList.add("inshow"); }catch(e){} /* TV 진행 화면(show.html) 안에서는 위쪽 CI 머리글을 show 가 그린다 */</script>
 </head>
 <body class="tv">
@@ -113,7 +115,7 @@ window._pre.push(Object.assign(new Image(), {src: "quiz/my-emoji.jpg"}));
 
 // 노래 정답 화면이면 하이라이트 영상(유튜브) 재생, 다른 화면으로 가면 멈춤.
 // 지연을 줄이려고 문제(그림) 화면에서 영상을 미리 불러 숨겨 두고, 정답 화면에서 바로 재생 명령만 보낸다.
-function ytSrc(s, auto){ const st0 = s.start||0; return "https://www.youtube.com/embed/"+s.yt+"?enablejsapi=1&autoplay="+(auto?1:0)+"&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1&origin="+encodeURIComponent(location.origin); }
+function ytSrc(s, auto){ const st0 = s.start||0; return "https://www.youtube.com/embed/"+s.yt+"?enablejsapi=1"+(document.documentElement.classList.contains("rh")?"&mute=1":"")+"&autoplay="+(auto?1:0)+"&start="+st0+"&end="+(st0+(QUIZ.YT_LEN||30))+"&rel=0&modestbranding=1&playsinline=1&origin="+encodeURIComponent(location.origin); }
 function ytCmd(f, func, args){ try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
 function syncYt(st){ const box = $("yt"), s = st.k==="song" ? SONGS[st.i] : null, key = s && s.yt ? s.yt+"@"+st.i : "", show = !!(key && st.ans);
   document.body.classList.toggle("ytOn", show); box.classList.toggle("hide", !key); box.classList.toggle("pre", !!key && !show);

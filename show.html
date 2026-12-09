@@ -124,9 +124,12 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 body.dark{background:#0D0D0D}
 #bgm{position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}#bgm iframe{width:200px;height:120px;border:0}
 #brand.bq{display:none}
+.rh .ttopic .tword,.rh .sdone .sv,.rh .sdone p{filter:blur(36px)!important;user-select:none}
+.rh body::after{content:"리허설 모드";position:fixed;right:10px;bottom:8px;z-index:50;background:#E5484D;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px;opacity:.85}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fonts.css">
+<script>try{ if(/[?&]rehearsal=1/.test(location.search+" "+(window.top!==window ? parent.location.search : ""))) document.documentElement.classList.add("rh"); }catch(e){} /* 리허설 모드(show.html?rehearsal=1): 문제·정답을 흐리게 가린다. 평소 주소에서는 아무것도 안 바뀐다 */</script>
 </head>
 <body class="tv">
 <div id="box"><!-- 16:9 무대: 와이드·세로 모니터에서도 화면 비율을 지키고 남는 곳은 여백으로 -->
@@ -151,7 +154,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12091830"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12091900"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
