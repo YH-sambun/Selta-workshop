@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="show-data.js?v=12081700"></script>
+<script src="show-data.js?v=12091740"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
@@ -77,6 +77,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="hide" id="luckyCtl"><div class="dnow" id="lNow"></div><div class="ctl"><button id="lPrev">◀ 되돌리기</button><button class="pri" id="lNext">캡슐 3개 뽑기</button></div></div>
   <div class="ctl" id="musicCtl"><button id="mVolDn">🔉 작게</button><span id="mVol" style="flex:1;align-self:center;text-align:center;font-weight:700;font-size:15px">배경음악 음량 35%</span><button id="mVolUp">🔊 크게</button><button id="mBtn">🔇 배경음악 꺼짐</button></div>
   <div class="qs hide" id="qs"></div>
+  <div class="ctl hide" id="threadCtl"><button id="tPrev">◀ 이전</button><button class="pri" id="tTopic">주제 1 보기</button></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
   <div class="reset">
@@ -115,6 +116,7 @@ function render(){
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===SEGMENTS.length-1;
   const nx = SEGMENTS[cur+1]; $("tNext").textContent = nx ? "다음 게임: "+nx.name+" ▶" : "마지막 순서"; $("tNext").disabled = !nx;
   $("awardCtl").classList.toggle("hide", s.card!=="award");
+  $("threadCtl").classList.toggle("hide", s.card!=="thread"); $("tTopic").textContent = reveal>=THREAD_N ? "주제 3개 모두 나옴" : "주제 "+(reveal+1)+" 보기"; $("tTopic").disabled = reveal>=THREAD_N; $("tPrev").disabled = reveal<=0; $("tPrev").textContent = reveal===1 ? "◀ 규칙 화면으로" : "◀ 이전 주제";
   $("drawCtl").classList.toggle("hide", s.k!=="draw");
   $("balCtl").classList.toggle("hide", s.k!=="balance"); if(s.k==="balance"){ const f = $("balCtl").querySelector("iframe"); if(!f.src) f.src = f.dataset.src; }
   $("seltaCtl").classList.toggle("hide", s.k!=="selta"); sTick();
@@ -144,7 +146,7 @@ function sTick(){ const n = $("sNow"); if(!n || $("seltaCtl").classList.contains
   $("sStart").disabled = !!sStart; $("sStop").disabled = !sStart; }
 setInterval(sTick, 1000);
 // 배경음악 버튼: 지금 순서에서만 TV에 대기 화면 플레이리스트를 튼다 (다음 순서로 넘어가면 저절로 꺼짐)
-const AUTO_BGM = ["reg","break1","break2","selta"]; let musicSeg = "", bgmVol = 35;
+const AUTO_BGM = ["reg","break1","break2","thread","selta"]; let musicSeg = "", bgmVol = 35;
 const setVol = v => { bgmVol = Math.max(0, Math.min(100, v)); push({bgmVol}); render(); };
 $("mVolDn").onclick = () => setVol(bgmVol-5); $("mVolUp").onclick = () => setVol(bgmVol+5);
 const bgmDefault = k => AUTO_BGM.includes(k); // TV(show.html)와 같은 규칙: 등록·휴식·셀타 해독은 기본 켜짐
@@ -200,6 +202,9 @@ async function qsSet(k, t, v){ if(!db){ qsMsg = "서버에 연결된 뒤에 눌�
     qsMsg = "저장됨 · "+new Date().toLocaleTimeString("ko-KR"); }
   catch(e){ console.warn(e); qsMsg = "저장 실패: "+((e && (e.code||e.message))||""); }
   qsRender(); }
+const THREAD_N = 3; // 마음의 실타래 주제 수 (show.html THREAD_TOPICS)
+$("tTopic").onclick = () => { reveal = Math.min(THREAD_N, reveal+1); render(); push({reveal}); };
+$("tPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 $("rNext").onclick = () => { reveal = Math.min(2, reveal+1); render(); push({reveal}); };
 $("rPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 // 행사 시작 전 모두 초기화: 기록을 지우고 모든 화면을 첫 순서로 되돌린다.
