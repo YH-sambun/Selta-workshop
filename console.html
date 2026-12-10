@@ -77,6 +77,7 @@ ol.seg li button{font:inherit;font-size:13px;border:1.5px solid var(--line);back
   <div class="hide" id="luckyCtl"><div class="dnow" id="lNow"></div><div class="ctl"><button id="lPrev">◀ 되돌리기</button><button class="pri" id="lNext">캡슐 3개 뽑기</button></div></div>
   <div class="ctl" id="musicCtl"><button id="mVolDn">🔉 작게</button><span id="mVol" style="flex:1;align-self:center;text-align:center;font-weight:700;font-size:15px">배경음악 음량 35%</span><button id="mVolUp">🔊 크게</button><button id="mBtn">🔇 배경음악 꺼짐</button></div>
   <div class="qs hide" id="qs"></div>
+  <div class="ctl hide" id="photoCtl"><button class="pri" id="pBnr">현수막 띄우기</button></div>
   <div class="ctl hide" id="threadCtl"><button id="tPrev">◀ 이전</button><button class="pri" id="tTopic">주제 1 보기</button></div>
   <div class="ctl hide" id="awardCtl"><button id="rPrev">다시 가리기</button><button class="pri" id="rNext">공동 3위 공개</button></div>
   <ol class="seg" id="seg"></ol>
@@ -116,6 +117,7 @@ function render(){
   $("bPrev").disabled = cur===0; $("bNext").disabled = cur===SEGMENTS.length-1;
   const nx = SEGMENTS[cur+1]; $("tNext").textContent = nx ? "다음 게임: "+nx.name+" ▶" : "마지막 순서"; $("tNext").disabled = !nx;
   $("awardCtl").classList.toggle("hide", s.card!=="award");
+  $("photoCtl").classList.toggle("hide", s.card!=="photo"); $("pBnr").textContent = reveal>=1 ? "현수막 내리기 (사진 화면으로)" : "현수막 띄우기 (TV 맨 위에 현수막만)";
   $("threadCtl").classList.toggle("hide", s.card!=="thread"); $("tTopic").textContent = reveal>=THREAD_N ? "주제 3개 모두 나옴" : "주제 "+(reveal+1)+" 보기"; $("tTopic").disabled = reveal>=THREAD_N; $("tPrev").disabled = reveal<=0; $("tPrev").textContent = reveal===1 ? "◀ 규칙 화면으로" : "◀ 이전 주제";
   $("drawCtl").classList.toggle("hide", s.k!=="draw");
   $("balCtl").classList.toggle("hide", s.k!=="balance"); if(s.k==="balance"){ const f = $("balCtl").querySelector("iframe"); if(!f.src) f.src = f.dataset.src; }
@@ -203,6 +205,7 @@ async function qsSet(k, t, v){ if(!db){ qsMsg = "서버에 연결된 뒤에 눌�
   catch(e){ console.warn(e); qsMsg = "저장 실패: "+((e && (e.code||e.message))||""); }
   qsRender(); }
 const THREAD_N = 3; // 마음의 실타래 주제 수 (show.html THREAD_TOPICS)
+$("pBnr").onclick = () => { reveal = reveal>=1 ? 0 : 1; render(); push({reveal}); };
 $("tTopic").onclick = () => { reveal = Math.min(THREAD_N, reveal+1); render(); push({reveal}); };
 $("tPrev").onclick = () => { reveal = Math.max(0, reveal-1); render(); push({reveal}); };
 $("rNext").onclick = () => { reveal = Math.min(2, reveal+1); render(); push({reveal}); };

@@ -124,6 +124,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 body.dark{background:#0D0D0D}
 #bgm{position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}#bgm iframe{width:200px;height:120px;border:0}
 #brand.bq{display:none}
+#bnr{position:absolute;left:0;top:0;width:100%;height:auto;display:block;z-index:3} body.bnrOn #card,body.bnrOn #brand{visibility:hidden} /* 기념촬영: 현수막만 화면 맨 위에 */
 .rh .ttopic .tword,.rh .ttopic .tsub,.rh .sdone .sv,.rh .sdone p{filter:blur(36px)!important;user-select:none}
 .rh body::after{content:"리허설 모드";position:fixed;right:10px;bottom:8px;z-index:50;background:#E5484D;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px;opacity:.85}
 .rh body.rhsel::before{content:"";position:fixed;inset:0;background:#000;z-index:19}.rh body.rhsel #nWhere{visibility:hidden}
@@ -137,6 +138,7 @@ body.dark{background:#0D0D0D}
 <div id="frames"></div>
 <div id="bgm"></div>
 <div class="card hide" id="card"></div>
+<img id="bnr" class="hide" src="img/banner.jpg" alt="2026 SeltaSquare Year-End Workshop">
 <div class="eb" id="brand"><img src="img/selta-ci.png" alt="SeltaSquare"><span>2026 워크샵</span></div>
 </div>
 <div class="hot" onmouseenter="document.getElementById('nav').classList.add('show')"></div>
@@ -155,7 +157,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12101710"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12101740"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -176,7 +178,9 @@ function render(){
   $("nWhere").textContent = (cur+1)+"/"+SEGMENTS.length+" · "+s.name+" · "+net;
   // 다음 순서 페이지는 미리 불러 둔다
   const nx = SEGMENTS[cur+1]; if(nx && nx.src) frame(nx.src);
+  drawBanner();
 }
+function drawBanner(){ const on = SEGMENTS[cur].k==="photo" && reveal===1; $("bnr").classList.toggle("hide", !on); document.body.classList.toggle("bnrOn", on); }
 // 제목: 손그림 밑줄 + 반짝이
 function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("span","ttl",text);
   const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
@@ -412,6 +416,8 @@ function step(d){
   if(s.card==="lucky" && d<0 && reveal > 0){ reveal--; drawLucky(); push({reveal}); return; }
   if(s.card==="thread" && d>0 && reveal < THREAD_TOPICS.length){ reveal++; renderCard(s); push({reveal}); return; }
   if(s.card==="thread" && d<0 && reveal > 0){ reveal--; renderCard(s); push({reveal}); return; }
+  if(s.card==="photo" && d>0 && reveal < 1){ reveal = 1; drawBanner(); push({reveal}); return; } // 기념촬영: 다음 → 현수막만 띄우기
+  if(s.card==="photo" && d<0 && reveal > 0){ reveal = 0; drawBanner(); push({reveal}); return; }
   if(s.card==="award" && d>0 && reveal < 2){ reveal++; drawRank(); push({reveal}); return; }
   if(s.card==="award" && d<0 && reveal > 0){ reveal--; drawRank(); push({reveal}); return; }
   setSeg(cur+d);
@@ -448,7 +454,7 @@ render();
     luckySeed = Number(x.drawStep)||0; if((x.music||"") !== musicSeg){ musicSeg = x.music||""; if(n===cur) bgmAuto(); }
     if(SEGMENTS[n].card==="lucky" && !luckySeed) rv = 0; // 추첨 번호가 없으면 항상 '추첨 전'으로 본다 (단계만 올라간 꼬인 상태 방지)
     if(n!==cur){ cur = n; reveal = rv; freshFrame(cur); render(); }
-    else if(rv !== reveal){ reveal = rv; drawRank(); if(SEGMENTS[cur].card==="thread") renderCard(SEGMENTS[cur]); } drawLucky(); }, e => console.warn(e));
+    else if(rv !== reveal){ reveal = rv; drawRank(); if(SEGMENTS[cur].card==="thread") renderCard(SEGMENTS[cur]); drawBanner(); } drawLucky(); }, e => console.warn(e));
   db.collection(PEOPLE.COL).onSnapshot(sn => { luckyPeople = PEOPLE.numbered(sn.docs); drawLucky(); }, e => console.warn(e));
   // 시상 화면용 점수
   db.collection("selta_game").doc("score").onSnapshot(d => { const x = d.exists ? d.data() : {}; if(x.day===kstDay()){ scManual = x.m||{}; scW15 = !!x.w15; } else { scManual = {}; scW15 = false; } scoreSeen = true; drawRank(); }, e => { console.warn(e); net = "점수 읽기 실패: Firestore 규칙 확인"; render(); });
