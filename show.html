@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="score.js?v=12080140"></script>
-<script src="show-data.js?v=12091745"></script>
+<script src="show-data.js?v=12101350"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--gold:#FFF4C2}
@@ -325,7 +325,7 @@ function drawRank(){
 }
 // 행운의 캡슐 추첨: reveal 1 = 통에서 튀다가 캡슐 3개가 하나씩 굴러 나옴(팀만 보임), 2·3·4 = 1·2·3번째 캡슐을 하나씩 열어 이름 공개. drawStep = 추첨 seed.
 const TEAM_C = {0:"#B8C0CC",1:"#FF8A80",2:"#FFC857",3:"#7ED6A5",4:"#6FB8FF",5:"#B79CFF",6:"#FF9ED2"};
-let luckyPeople = {}, luckySeed = 0, luckyKey = "", luckyWin = null;
+let luckyPeople = {}, luckySeed = 0, luckyKey = "", luckyWin = null, luckyAnimUntil = 0;
 function luckyWinners(){ // 처음 뽑을 때의 명단으로 고정 (그 뒤에 등록한 사람 때문에 바뀌지 않게)
   if(!luckySeed) return [];
   if(!luckyWin || luckyWin.seed !== luckySeed || luckyWin.list.length < SHOW.LUCKY_N){ luckyWin = {seed: luckySeed, list: SHOW.luckyPick(luckyPeople, luckySeed)}; }
@@ -336,8 +336,12 @@ function drawLucky(){
   const box = document.querySelector(".lucky"); if(!box) return;
   const pool = SHOW.luckyPool(luckyPeople), total = pool.length, W = luckyWinners(), N = SHOW.LUCKY_N;
   const key = [reveal, luckySeed, total, W.map(w => w.id).join(",")].join("|"); if(key === luckyKey) return; luckyKey = key;
-  const anim = reveal > luckyShown; luckyShown = reveal;
-  if(anim){ drumroll(); } // 1단계: 팝콘 + 드럼롤 / 여는 단계: 드럼롤로 뜸 들인 뒤 열고 빵빠레
+  const fresh = reveal > luckyShown; luckyShown = reveal;
+  // 굴러 나오는 동안 다른 TV·콘솔 신호로 다시 그려져도 결과를 미리 보이지 않게, 애니메이션 시간 안에는 계속 가린 채로 다시 굴린다
+  const anim = fresh || (reveal===1 && Date.now() < luckyAnimUntil);
+  if(reveal===0) luckyAnimUntil = 0;
+  if(fresh && reveal===1) luckyAnimUntil = Date.now() + MIX_MS + (SHOW.LUCKY_N-1)*ROLL_GAP + ROLL_MS + 1500;
+  if(fresh){ drumroll(); } // 1단계: 팝콘 + 드럼롤 / 여는 단계: 드럼롤로 뜸 들인 뒤 열고 빵빠레
   box.textContent = "";
   // 왼쪽: 캡슐 뽑기 기계 (통 안 캡슐은 등록한 사람 수만큼, 최대 60개. 팀만 보인다. 진행자는 팀 글자 없는 회색 구슬)
   const mach = el("div","mach"), stage = el("div","mstage"), back = el("div","mlayer back"), front = el("div","mlayer front"), img = document.createElement("img");
