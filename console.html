@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="show-data.js?v=12101350"></script>
+<script src="show-data.js?v=12101710"></script>
 <script src="people.js?v=12080140"></script>
 <style>
 :root{--blue:#1E5BD8;--blue2:#E8F0FF;--line:#E1E7F0;--soft:#F3F6FB;--mute:#6B7689;--text:#1A2233;--ok:#17A66A}
@@ -146,7 +146,7 @@ function sTick(){ const n = $("sNow"); if(!n || $("seltaCtl").classList.contains
   $("sStart").disabled = !!sStart; $("sStop").disabled = !sStart; }
 setInterval(sTick, 1000);
 // 배경음악 버튼: 지금 순서에서만 TV에 대기 화면 플레이리스트를 튼다 (다음 순서로 넘어가면 저절로 꺼짐)
-const AUTO_BGM = ["reg","break1","break2","thread","selta"]; let musicSeg = "", bgmVol = 35;
+const AUTO_BGM = ["reg","break1","breakB","break2","thread","selta"]; let musicSeg = "", bgmVol = 35;
 const setVol = v => { bgmVol = Math.max(0, Math.min(100, v)); push({bgmVol}); render(); };
 $("mVolDn").onclick = () => setVol(bgmVol-5); $("mVolUp").onclick = () => setVol(bgmVol+5);
 const bgmDefault = k => AUTO_BGM.includes(k); // TV(show.html)와 같은 규칙: 등록·휴식·셀타 해독은 기본 켜짐
@@ -170,7 +170,7 @@ $("lNext").onclick = () => { if(reveal >= SHOW.LUCKY_STEPS) return; if(!lSeed) l
 $("lPrev").onclick = () => { if(reveal <= 0) return; reveal--; render(); push({reveal}); };
 // 바로 점수 입력: 이어 그리기·실타래·빙고는 이 화면에서 팀별 버튼으로 바로 넣는다 (점수 입력 탭과 같은 기록)
 const QS = {draw: {k:"draw", t:"이어 그리기 점수", h:"맞힌 제시어 수", o:[0,1,2,3]}, thread: {k:"thread", t:"마음의 실타래 점수", h:"성공한 라운드 수", o:[0,1,2,3]},
-  break1: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, break2: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}};
+  break1: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, breakB: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, break2: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}};
 let qsDoc = {}, qsMsg = "";
 function qsRender(){ const box = $("qs"), q = QS[SEGMENTS[cur].k]; box.classList.toggle("hide", !q); if(!q) return; box.textContent = "";
   const m = qsDoc.day===kstDay() ? (qsDoc.m||{}) : {}, cur0 = m[q.k] || {};
