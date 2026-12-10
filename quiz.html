@@ -137,7 +137,7 @@ function render(){
   else if((isAns || isIntro || mvSnd) && lastChime!==cur){ lastChime = cur; if(mvSnd) SFX.play(mvSnd); else if(isAns){ SFX.play("gb5-answer"); ansAt = Date.now()+2700; clearTimeout(ansTimer); const k = cur; ansTimer = setTimeout(() => { if(cur===k) render(); }, 2720); } else SFX.play("gb1-cue"); } else if(!isAns && !isIntro && !mvSnd) lastChime = -1;
   if(!(st.k==="cover" && st.part!=="song" && st.part!=="movie")){ SFX.stop("quiz-done"); lastClap = -1; } // 결과 화면을 떠나면 음악 끔
   const holdAns = isAns && Date.now() < ansAt; // "정답은~" 멘트가 끝난 뒤에 영화 정답을 연다
-  if(isAns && !holdAns && ansAt && tadaAt!==ansAt && !hiddenNow){ tadaAt = ansAt; SFX.play("tada"); } // 정답이 열리는 순간 "짜잔"
+  // 정답이 열리는 순간의 "짜잔"(tada)은 뺐다: "정답은~" 멘트와 겹쳐 소리가 두 번 나서 (이어 그리기와 같게)
   try{ sessionStorage.setItem("quiz-step", cur); }catch(e){}
   if(st.k==="cover"){
     const c = el("div","cover"); c.appendChild(el("div","eb","2026 SELTASQUARE 워크샵 · 퀴즈"));
