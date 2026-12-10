@@ -72,7 +72,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sdone .sv{white-space:pre-line;font-weight:800;font-size:6.2cqw;line-height:1.15;color:#F0B27A;letter-spacing:.04em}
 .sdone p{margin:0;color:#E8E2D8;font-size:2.4cqw;line-height:1.6;max-width:30em;word-break:keep-all}
 @keyframes sdin{from{opacity:0}to{opacity:1}}
-.ttopic{margin-top:9cqh;text-align:center}.ttopic .tnum{font-size:2.4cqw;color:var(--mute);font-weight:700;letter-spacing:.06em}.ttopic .tword{font-size:6.4cqw;font-weight:800;color:var(--blue);margin-top:2.5cqh;line-height:1.25;word-break:keep-all}
+.ttopic{margin-top:9cqh;text-align:center}.ttopic .tnum{font-size:2.4cqw;color:var(--mute);font-weight:700;letter-spacing:.06em}.ttopic .tsub{font-size:2.2cqw;font-weight:600;color:var(--mute);margin-top:3cqh;word-break:keep-all}.ttopic .tword{font-size:6.4cqw;font-weight:800;color:var(--blue);margin-top:2.5cqh;line-height:1.25;word-break:keep-all}
 .trow{display:flex;align-items:center;gap:3cqw}.trow .rules{font-size:1.9cqw}.trow.noimg .rules{font-size:2.2cqw}
 .tbox{width:22cqw;border-radius:1cqw;box-shadow:0 1cqw 2.4cqw rgba(0,0,0,.18);transform:rotate(2deg);flex:0 0 auto}
 /* 시상 */
@@ -124,7 +124,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 body.dark{background:#0D0D0D}
 #bgm{position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}#bgm iframe{width:200px;height:120px;border:0}
 #brand.bq{display:none}
-.rh .ttopic .tword,.rh .sdone .sv,.rh .sdone p{filter:blur(36px)!important;user-select:none}
+.rh .ttopic .tword,.rh .ttopic .tsub,.rh .sdone .sv,.rh .sdone p{filter:blur(36px)!important;user-select:none}
 .rh body::after{content:"리허설 모드";position:fixed;right:10px;bottom:8px;z-index:50;background:#E5484D;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px;opacity:.85}
 .rh body.rhsel::before{content:"";position:fixed;inset:0;background:#000;z-index:19}.rh body.rhsel #nWhere{visibility:hidden}
 </style>
@@ -182,7 +182,7 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
   const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
   t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
 let lastCue = -1, lastEndSong = -1;
-const THREAD_TOPICS = ["랜덤박스 상품", "급식/구내식당 반찬", "할머니가 싫어할 것 같은 연예인"]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 3개)
+const THREAD_TOPICS = ["랜덤박스 상품", {t:"회사 돈으로 딱 하나 산다면?", sub:"내 숫자만큼 비용처리 가능 · 단일 품목 · 종목 무관 · 결제자는 내역 모름"}, "할머니가 싫어할 것 같은 연예인"]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 3개)
 function brandQ(on){ $("brand").classList.toggle("bq", !!on && SEGMENTS[cur].k==="balance"); } // 밸런스 게임 문제 화면에서만 CI 머리글을 숨긴다
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.classList.remove("mid");
@@ -194,7 +194,7 @@ function renderCard(s){
       ln.append(el("span","t",x.k==="dinner" ? "17:00~" : x.time), el("span","nm",x.k==="selta" ? "추후 공개" : x.k==="dinner" ? "회식 (규돈)" : x.name)); if(x.k==="open") ln.appendChild(el("span","ck","✓")); g.appendChild(ln); });
     pp.appendChild(g); cl.appendChild(pp); c.appendChild(cl); }
   else if(s.card==="thread" && reveal>0){ c.appendChild(title("마음의 실타래")); // 다음을 누를 때마다 주제를 하나씩 (효과음 없음)
-    const w = el("div","ttopic"); w.append(el("div","tword",THREAD_TOPICS[reveal-1])); c.appendChild(w); }
+    const w = el("div","ttopic"); const tp = THREAD_TOPICS[reveal-1]; w.append(el("div","tword",tp.t||tp)); if(tp.sub) w.append(el("div","tsub",tp.sub)); c.appendChild(w); }
   else if(s.card==="thread"){ c.appendChild(title("마음의 실타래")); const ol = el("ol","rules");
     ["각자 1~100 숫자 카드를 한 장씩 뽑아요. 숫자는 비밀!","주제에 맞춰 내 숫자를 말로만 표현해요.","말만 듣고 팀원 모두가 작은 숫자부터 순서대로 서면 성공!","3라운드, 성공한 라운드 수만큼 점수를 받아요.","라운드가 끝나면 카드를 봉투에 넣어 다음 팀에 넘겨요. (1→2→…→6→1팀)"].forEach(t => ol.appendChild(el("li",null,t)));
     // 게임 박스 그림: 파일을 저장소에 올리지 않고 출판사(코리아보드게임즈) 이미지를 그대로 불러와 화면에만 띄운다. 못 불러오면 규칙만 보인다.
