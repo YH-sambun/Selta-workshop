@@ -126,6 +126,7 @@ body.dark{background:#0D0D0D}
 #brand.bq{display:none}
 .rh .ttopic .tword,.rh .sdone .sv,.rh .sdone p{filter:blur(36px)!important;user-select:none}
 .rh body::after{content:"리허설 모드";position:fixed;right:10px;bottom:8px;z-index:50;background:#E5484D;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px;opacity:.85}
+.rh body.rhsel::before{content:"";position:fixed;inset:0;background:#000;z-index:19}.rh body.rhsel #nWhere{visibility:hidden}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fonts.css">
@@ -170,7 +171,7 @@ function render(){
   bgmAuto(); // 대기 화면 배경음악
   if(s.src){ const f = frame(s.src); f.classList.remove("hide"); setTimeout(() => { try{ f.contentWindow.focus(); if(f.contentWindow.onShow) f.contentWindow.onShow(); }catch(e){} }, 50); }
   else renderCard(s);
-  document.body.classList.toggle("dark", ["selta","seltaEnd"].includes(s.k));
+  document.body.classList.toggle("dark", ["selta","seltaEnd"].includes(s.k)); document.body.classList.toggle("rhsel", ["selta","seltaEnd"].includes(s.k)); // 리허설 모드에선 셀타 해독을 까만 화면으로 덮는다
   $("brand").classList.toggle("hide", ["reg","selta","thanks","seltaEnd"].includes(s.k)); brandQ(false); // 모든 화면 같은 자리의 CI 머리글 (등록판·해독 본부·감사·해독 완료 화면만 뺀다)
   $("nWhere").textContent = (cur+1)+"/"+SEGMENTS.length+" · "+s.name+" · "+net;
   // 다음 순서 페이지는 미리 불러 둔다
