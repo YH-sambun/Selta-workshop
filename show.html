@@ -182,7 +182,7 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
   const im = (src, cls) => { const i = el("img","dd "+cls); i.src = "doodle/"+src+".png"; i.alt = ""; return i; };
   t.append(im(gold ? "spark-gold" : "spark-blue", "s1"), im(gold ? "spark-gold2" : "spark-blue2", "s2"), im(gold ? "spark-gold" : "spark-blue", "s3")); h.appendChild(t); return h; }
 let lastCue = -1, lastEndSong = -1;
-const THREAD_TOPICS = ["랜덤박스 상품", {t:"회사 돈으로 딱 하나 산다면?", sub:"내 숫자만큼 비용처리 가능 · 단일 품목 · 종목 무관 · 결제자는 내역 모름"}, "할머니가 싫어할 것 같은 연예인"]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 3개)
+const THREAD_TOPICS = ["랜덤박스 상품", {t:"지금 받은 카드만큼 비용처리", sub:"(항목명은 공개 안됨)"}, "할머니가 싫어할 것 같은 연예인"]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 3개)
 function brandQ(on){ $("brand").classList.toggle("bq", !!on && SEGMENTS[cur].k==="balance"); } // 밸런스 게임 문제 화면에서만 CI 머리글을 숨긴다
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.classList.remove("mid");
