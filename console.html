@@ -148,7 +148,7 @@ function sTick(){ const n = $("sNow"); if(!n || $("seltaCtl").classList.contains
   $("sStart").disabled = !!sStart; $("sStop").disabled = !sStart; }
 setInterval(sTick, 1000);
 // 배경음악 버튼: 지금 순서에서만 TV에 대기 화면 플레이리스트를 튼다 (다음 순서로 넘어가면 저절로 꺼짐)
-const AUTO_BGM = ["reg","break1","breakB","break2","thread","selta"]; let musicSeg = "", bgmVol = 35;
+const AUTO_BGM = ["reg","open","break1","breakB","break2","thread","selta"]; let musicSeg = "", bgmVol = 35;
 const setVol = v => { bgmVol = Math.max(0, Math.min(100, v)); push({bgmVol}); render(); };
 $("mVolDn").onclick = () => setVol(bgmVol-5); $("mVolUp").onclick = () => setVol(bgmVol+5);
 const bgmDefault = k => AUTO_BGM.includes(k); // TV(show.html)와 같은 규칙: 등록·휴식·셀타 해독은 기본 켜짐
