@@ -11,16 +11,16 @@ img{max-width:92vw;max-height:80vh;border-radius:1.2vw;box-shadow:0 1vw 4vw rgba
 .list{columns:2;font-size:2.2vw;line-height:1.7;color:#E2E8F0}
 </style></head><body><div id="box"></div><div class="hint">→ / Space 다음 · ← 이전 · F 전체화면</div>
 <script>
-const Q = ["오징어 게임", "카우보이 비밥", "기생충", "100일의 거짓말", "케이팝 데몬 헌터스", "부산행", "신세기 에반게리온", "이상한 변호사 우영우", "이 사랑 통역 되나요?", "폭싹 속았수다", "범죄도시", "응답하라 1988", "흑백요리사", "도깨비"];
+const Q = ["오징어 게임", "카우보이 비밥", "기생충", "더 글로리", "100일의 거짓말", "케이팝 데몬 헌터스", "타이타닉", "신세기 에반게리온", "이상한 변호사 우영우", "미스터 션샤인", "이 사랑 통역 되나요?", "폭싹 속았수다", "미생", "범죄도시", "해리 포터", "응답하라 1988", "무빙", "흑백요리사", "극한직업", "신과함께", "도깨비"];
 // 단계: 0 표지, 문제마다 [그림, 정답], 마지막 정답 모아 보기
 const steps = [{k:"cover"}].concat(...Q.map((a,i)=>[{k:"q",i},{k:"a",i}]), [{k:"all"}]);
 let cur = 0; try{ cur = Math.min(steps.length-1, Number(sessionStorage.getItem("aiq"))||0); }catch(e){}
 const $ = s => document.querySelector(s), el = (t,c,x) => { const e=document.createElement(t); if(c) e.className=c; if(x!=null) e.textContent=x; return e; };
-Q.forEach((_,i) => { const im = new Image(); im.src = "aiq/"+String(i+1).padStart(2,"0")+".jpg"; });
+Q.forEach((_,i) => { const im = new Image(); im.src = "aiq/"+String(i+1).padStart(2,"0")+".jpg?v=2"; });
 function render(){ const s = steps[cur], b = $("#box"); b.replaceChildren(); try{ sessionStorage.setItem("aiq",cur); }catch(e){}
   if(s.k==="cover"){ const c = el("div","cover"); c.append(el("h1",null,"🎨 AI 그림 작품 맞히기"), el("p",null,"AI가 그린 그림을 보고 드라마·영화·애니 제목을 맞혀 보세요!"), el("p",null,"모두 "+Q.length+"문제")); b.append(c); return; }
   if(s.k==="all"){ b.append(el("h1",null,"정답")); const l = el("ol","list"); Q.forEach(a => l.append(el("li",null,a))); b.append(l); return; }
-  b.append(el("div","no","Q"+(s.i+1)+" / "+Q.length)); const im = el("img"); im.src = "aiq/"+String(s.i+1).padStart(2,"0")+".jpg"; im.alt = ""; b.append(im, el("div","ans", s.k==="a" ? Q[s.i] : "")); }
+  b.append(el("div","no","Q"+(s.i+1)+" / "+Q.length)); const im = el("img"); im.src = "aiq/"+String(s.i+1).padStart(2,"0")+".jpg?v=2"; im.alt = ""; b.append(im, el("div","ans", s.k==="a" ? Q[s.i] : "")); }
 function go(d){ cur = Math.max(0, Math.min(steps.length-1, cur+d)); render(); }
 addEventListener("keydown", e => { if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"||e.key==="Enter"){ e.preventDefault(); go(1); } else if(e.key==="ArrowLeft"||e.key==="PageUp") go(-1); else if(e.key==="f"||e.key==="F"){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); } });
 addEventListener("click", e => go(e.clientX < innerWidth/4 ? -1 : 1));
