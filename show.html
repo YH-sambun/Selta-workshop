@@ -159,7 +159,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12111430"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12111418"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -190,7 +190,7 @@ function title(text, gold){ const h = el("h1", gold ? "gold" : null), t = el("sp
 let lastCue = -1, lastEndSong = -1;
 // 셀타 해독 완료 화면의 새 코어밸류 룬 (index.html 의 R 과 같은 그림). 협업=선도 룬, 학습=인재 룬
 const NEW_RUNES = {"문제": "M17 22q0-8 7-8t7 7q0 5-7 8v4M24 41v2", "해결": "M12 30a6 6 0 1 0 12 0a6 6 0 1 0-12 0M24 30h14M34 30v6M30 30v4", "선도": "M12 18l10 12-10 12M26 18l10 12-10 12", "성장": "M24 44V26M24 32q-10 0-10-12M24 28q10 0 10-12", "인재": "M20 14a4 4 0 1 0 8 0a4 4 0 1 0-8 0M16 26h16M24 22v12M24 34l-7 10M24 34l7 10M14 12l-3-3M34 12l3-3"};
-const THREAD_TOPICS = ["랜덤박스 상품", {t:"지금 받은 카드만큼 비용처리", sub:"(항목명은 공개 안됨)"}, "할머니가 싫어할 것 같은 연예인", {t:"랜덤 주제 🎲", sub:"현재 4·5·6위 팀은 성공하면 점수 2배!"}]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 4개, 4번은 현장에서 뽑음)
+const THREAD_TOPICS = ["랜덤박스 상품", {t:"지금 받은 카드만큼 비용처리", sub:"(항목명은 공개 안됨)"}, "할머니가 싫어할 것 같은 연예인", {t:"랜덤 주제 🎲", sub:"(방금 뽑은 주제로!)"}]; // 마음의 실타래 라운드 주제 (콘솔 버튼 수와 같이: 4개, 4번은 현장에서 뽑음)
 function brandQ(on){ $("brand").classList.toggle("bq", !!on && SEGMENTS[cur].k==="balance"); } // 밸런스 게임 문제 화면에서만 CI 머리글을 숨긴다
 function renderCard(s){
   const c = $("card"); c.textContent = ""; c.classList.remove("mid");
