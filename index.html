@@ -582,9 +582,8 @@ function renderHints(){
 }
 function showReveal(){
   const r=document.getElementById("reveal"); r.replaceChildren(); r.append(logo());
-  const v=el("div","v","시리즈 B"); r.append(v);
   const cv=el("div","newcv"); [["문제 해결",["문제","해결"]],["협업",["선도"]],["성장",["성장"]],["학습",["인재"]]].forEach(([w,ids])=>{ const g=el("div","g"), rr=el("div","rr"); ids.forEach(id=>rr.append(runeSVG(id))); g.append(rr, el("b",null,w)); cv.append(g); }); r.append(cv);
-  r.append(el("p",null,"가능성이 아닌 ‘실체와 자산화’로 증명한다."));
+  const v=el("div","v","시리즈 B, 가능성이 아닌\n‘실체와 자산화’로 증명한다."); v.style.whiteSpace="pre-line"; v.style.fontSize="22px"; v.style.lineHeight="1.4"; r.append(v);
   r.append(el("p",null,me.name+" 해독 완료 · "+clock(state.finished)));
   const c=el("button","btn ghost","정답지 보기"); c.type="button"; c.onclick=()=>r.hidden=true; r.append(c); r.hidden=false;
 }
