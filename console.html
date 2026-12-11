@@ -205,8 +205,8 @@ async function qsBingo(order){ if(!db){ qsMsg = "서버에 연결된 뒤에 눌�
   qsRender(); }
 async function qsThread(t, n){ if(!db){ qsMsg = "서버에 연결된 뒤에 눌러 주세요."; return qsRender(); }
   const raw = n[0] + n[1] + (n[2] ? (n[3] ? 2 : 1) : 0), any = n.some(Boolean), ref = db.collection("selta_game").doc("score"), now = Date.now();
-  try{ if(qsDoc.day===kstDay()){ await ref.update({["m.threadX."+t]: n.join(""), ["m.thread."+t]: any ? String(raw) : firebase.firestore.FieldValue.delete(), updatedAt: now}); }
-    else { const doc = {day: kstDay(), m: {threadX: {[t]: n.join("")}, thread: any ? {[t]: String(raw)} : {}}, w15: false, updatedAt: now}; qsDoc = doc; await ref.set(doc); }
+  try{ if(qsDoc.day===kstDay()){ await ref.update({["m.threadX."+t]: n.join(""), ["m.thread."+t]: String(raw), updatedAt: now}); }
+    else { const doc = {day: kstDay(), m: {threadX: {[t]: n.join("")}, thread: {[t]: String(raw)}}, w15: false, updatedAt: now}; qsDoc = doc; await ref.set(doc); }
     qsMsg = "저장됨 · "+new Date().toLocaleTimeString("ko-KR"); }
   catch(e){ console.warn(e); qsMsg = "저장 실패: "+((e && (e.code||e.message))||""); }
   qsRender(); }
