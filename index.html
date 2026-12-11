@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer}
 .pclock{font:700 22px var(--f-disp);color:var(--copper);font-variant-numeric:tabular-nums;margin-left:6px;vertical-align:-2px}
 .pclock.warn{color:#F0B27A}.pclock.end{color:var(--bad)}
 .rw.haslab{position:relative}
+.newcv{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:6px 0}.newcv .g{display:flex;flex-direction:column;align-items:center;gap:4px}.newcv .rr{display:flex;gap:2px}.newcv .rune{width:40px;height:40px;color:#F0B27A}.newcv b{font-size:15px;color:#F0B27A}
 .plab{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font:700 10px var(--f-body);color:#F0B27A;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none}
 .plab.in{position:static;transform:none;font-size:10px;line-height:1.1;white-space:normal;text-align:center;word-break:keep-all}
 .coreblock{display:flex;width:100%;align-items:center;gap:4px}
@@ -428,8 +429,9 @@ const LINES = {
   c3:"문제* 해결 고객 가치* 제공",
   m:"약물감시* 디지털 혁신 진보 의약품* 안전성* 높이다 기여",
   v:"세계 데이터* 의약품* 안전성* 관리 컨트롤타워* 되다",
+  n:"문제* 해결* 선도* 성장* 인재*",   // 2027 새 코어밸류: 문제 해결 · 협업(=함께 오르는 사람들 그림, 원래 선도) · 성장 · 학습(=졸업생 그림, 원래 인재). 힌트지는 그대로
 };
-const ORDER = ["c0","c1","c2","c3","m","v"];
+const ORDER = ["c0","c1","c2","c3","m","v","n"];
 const DECOYS = ["생각","트렌드","해결","관리"];
 // 그림마다 붙는 룬 문장 (그 그림의 단어 + 정답지 단어 1~3개). 풀이가 하나로만 정해지도록 검증함
 const CAPS = {"생각": ["생각"], "가치": ["가치"], "약물감시": ["약물감시"], "문제": ["문제", "생각"], "해결": ["생각", "문제", "해결"], "행동": ["해결", "행동", "문제"], "안전성": ["문제", "해결", "안전성"], "의약품": ["의약품", "가치", "안전성"], "고객": ["행동", "고객", "가치"], "제공": ["제공", "고객", "가치"], "기여": ["기여", "제공", "의약품"], "성장": ["성장", "제공", "가치"], "인재": ["인재", "생각", "성장"], "몰입": ["문제", "생각", "몰입"], "되다": ["되다", "성장", "문제"], "유연": ["유연", "행동", "되다"], "트렌드": ["행동", "트렌드", "유연"], "선도": ["선도", "트렌드", "인재"], "적시": ["가치", "행동", "적시"], "강조": ["선도", "트렌드", "강조"], "혁신": ["혁신", "선도", "제공"], "창출": ["몰입", "창출", "혁신"], "진보": ["적시", "혁신", "진보"], "높이다": ["가치", "진보", "높이다"], "기본": ["창출", "높이다", "기본"], "중요": ["강조", "중요", "기본"], "세계": ["중요", "세계", "기여"], "디지털": ["안전성", "혁신", "디지털"], "데이터": ["디지털", "데이터", "몰입"], "관리": ["관리", "안전성", "성장"], "컨트롤타워": ["컨트롤타워", "데이터", "관리", "세계"]};
@@ -466,11 +468,12 @@ const PANELS = shuffleFixed([
 
 const HINTS = {
   core:{t:"Leading PV-wave for Healthy Life", d:"□□□□ 업무를 디지털 기술을 통해 혁신적인 방식으로 진보시켜 □□□의 □□□을 높이는데 기여합니다."},
+  n:{t:"마지막 줄: 새 코어밸류", d:"문제 · 해결 · 협업 · 성장 · 학습 (빈칸에 단어가 처음부터 보여요). 협업은 함께 계단을 오르는 사람들, 학습은 학사모를 쓴 졸업생, 성장은 노트북에서 자라는 새싹, 해결은 풀린 자물쇠, 문제는 물음표 앞에서 고민하는 사람 그림이에요."},
   m:{t:"Global Safety Control Tower", d:"전 세계적으로 □□□를 통해 □□□의 □□□을 관리할 수 있는 □□□ □□가 됩니다."},
 };
 const CORE_LINES=["c0","c1","c2","c3"];
-const HINT_LIST = [["core","코어밸류 4줄을 모두 채우면"],["m","미션 줄까지 모두 채우면"]];
-const hintOpen = k => k==="core"? CORE_LINES.every(lineDone) : lineDone(k);
+const HINT_LIST = [["n",""],["core","코어밸류 4줄을 모두 채우면"],["m","미션 줄까지 모두 채우면"]];
+const hintOpen = k => k==="n" ? true : k==="core"? CORE_LINES.every(lineDone) : lineDone(k);
 // ===============================================
 
 const NS="http://www.w3.org/2000/svg";
@@ -545,7 +548,7 @@ function renderTablet(){
       const showLab=labelOn(l,tk,bi); const key=l+":"+bi++; n++; const s=el("button","slot"); s.type="button"; s.dataset.key=key; s.setAttribute("aria-label",n+"번 빈칸");
       if(state.solved[key]){ s.classList.add("ok"); s.append(runeSVG(ANS[key])); s.disabled=true; }
       else if(lockUntil[key]>Date.now()){ s.classList.add("bad"); s.append(document.createTextNode(Math.ceil((lockUntil[key]-Date.now())/1000))); }
-      if(showLab && !state.solved[key] && !(lockUntil[key]>Date.now())) s.append(el("span","plab in",ko(ANS[key].split(":")[0])));
+      if(showLab && !state.solved[key] && !(lockUntil[key]>Date.now())) s.append(el("span","plab in",kol(l,ANS[key].split(":")[0])));
       s.append(el("span","n",String(n)));
       s.onclick=()=>{ if(selected) place(key,selected); };
       row.append(s); });
@@ -579,8 +582,9 @@ function renderHints(){
 }
 function showReveal(){
   const r=document.getElementById("reveal"); r.replaceChildren(); r.append(logo());
-  const v=el("div","v","Global Safety\nControl Tower"); v.style.whiteSpace="pre-line"; r.append(v);
-  r.append(el("p",null,"전 세계적으로 데이터를 통해 의약품의 안전성을 관리할 수 있는 컨트롤 타워가 됩니다."));
+  const v=el("div","v","시리즈 B"); r.append(v);
+  const cv=el("div","newcv"); [["문제 해결",["문제","해결"]],["협업",["선도"]],["성장",["성장"]],["학습",["인재"]]].forEach(([w,ids])=>{ const g=el("div","g"), rr=el("div","rr"); ids.forEach(id=>rr.append(runeSVG(id))); g.append(rr, el("b",null,w)); cv.append(g); }); r.append(cv);
+  r.append(el("p",null,"가능성이 아닌 ‘실체와 자산화’로 증명한다."));
   r.append(el("p",null,me.name+" 해독 완료 · "+clock(state.finished)));
   const c=el("button","btn ghost","정답지 보기"); c.type="button"; c.onclick=()=>r.hidden=true; r.append(c); r.hidden=false;
 }
@@ -653,6 +657,8 @@ function renderBoard(rows){
 }
 const KO={창출:"창출한다",생각:"사고",성장:"성장한다",선도:"선도한다",제공:"제공한다",디지털:"디지털기술",진보:"진보시키다",기여:"기여한다",세계:"세계적",관리:"관리하다"};
 const ko=w=>KO[w]||w;
+const NKO={문제:"문제",해결:"해결",선도:"협업",성장:"성장",인재:"학습"}; // 새 코어밸류 줄(n)에서만 쓰는 이름
+const kol=(l,w)=>l==="n"? (NKO[w]||w) : ko(w);
 const GAME_MIN=15, STAGES=[[3],[6],[9],[12]];
 let gameStart=0;
 // 진행자 시작 시각 공유 (Firestore selta_game/state). 읽기 실패하면 폰은 바로 시작 상태로 둔다.
@@ -677,7 +683,7 @@ async function writeGame(v){ local.set("selta-start",v); const fb=await getFb();
   if(fb){ try{ await fb.db.collection("selta_game").doc("state").set({startedAt:v},{merge:true}); }catch(e){ console.warn(e); setGameStart(v); } } else setGameStart(v); }
 const elapsedMin=()=>gameStart? (Date.now()-gameStart)/60000 : 0;
 const gameEnd=()=>gameStart? gameStart+GAME_MIN*60000 : 0;
-function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; const core=l[0]==="c";
+function labelOn(l,tk,bi){ const m=elapsedMin(); if(!gameStart) return false; if(l==="n") return true; const core=l[0]==="c";
   if(!tk.blank) return core? m>=3 : m>=6;
   return m>=12 || (m>=9 && bi===0); }
 function fitBoard(){ const v=document.getElementById("vBoard"); if(!v || v.hidden) return; const d=v.querySelector(".dash"); d.style.transform="none";
@@ -691,8 +697,8 @@ function renderBoardTablet(){
   const cl=coreWrap(t); let n=0;
   ORDER.forEach(l=>{ const row=el("div","line"); let bi=0;
     toks(l).forEach(tk=>{ const cell=el("div","cell");
-      if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), ko(tk.id))); row.append(cell); return; }
-      n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), ko(tk.id))); bi++; cell.append(s); row.append(cell); });
+      if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), kol(l,tk.id))); row.append(cell); return; }
+      n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), kol(l,tk.id))); bi++; cell.append(s); row.append(cell); });
     (l[0]==="c"?cl:t).append(row); });
   requestAnimationFrame(fitBoard);
 }
