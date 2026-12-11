@@ -178,6 +178,7 @@ button{font:inherit;cursor:pointer}
 .llabel{font:700 clamp(16px,2.4vh,28px) "Noto Sans KR",sans-serif;color:var(--lb);letter-spacing:.08em;margin-bottom:2vh}
 .lmv h2{font:900 clamp(34px,6.4vh,84px)/1.15 "Noto Sans KR",sans-serif;margin:0 0 3.4vh;letter-spacing:-.01em}
 .lmv p{font:500 clamp(22px,3.6vh,46px)/1.6 "Noto Sans KR",sans-serif;color:#374151;margin:0;word-break:keep-all}
+.lnext{text-align:center}.lnext .llabel{margin-bottom:5vh}.lnext .words{display:flex;justify-content:center;gap:5vw;margin-bottom:7vh}.lnext .words b{font:900 clamp(30px,6vh,80px) "Noto Sans KR",sans-serif;color:var(--lb)}.lnext h2{white-space:pre-line;font:800 clamp(26px,5vh,66px)/1.45 "Noto Sans KR",sans-serif;margin:0;color:#111827;word-break:keep-all}
 .lcore .llabel{text-align:center;margin-bottom:5vh}
 .lcore .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3vw}
 .lcore .cv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2vh}
@@ -762,6 +763,7 @@ const SLIDES=[
   {k:"mv",label:"Mission",img:"lv-mission.png",t:"Leading PV-wave for Healthy Life",s:"약물감시 업무를 디지털 기술을 통해 혁신적인 방식으로 진보시켜 의약품의 안전성을 높이는데 기여합니다."},
   {k:"mv",label:"Vision",img:"lv-vision.png",t:"Global Safety Control Tower",s:"전 세계적으로 데이터를 통해 의약품의 안전성을 관리할 수 있는 컨트롤 타워가 됩니다."},
   {k:"core",label:"Core Value"},
+  {k:"next",label:"New Core Value"}, // 새 코어밸류 4개 + 2026 OKR 문장 (룬 없이)
   {k:"score",label:"종합 순위"},
 ];
 // 종합 순위 (score.js): 자동 = 밸런스 게임·셀타 해독, 수동 = score.html 에서 입력
@@ -785,6 +787,7 @@ function showSlide(i,dir){ dir=dir||1; slideI=(i+SLIDES.length)%SLIDES.length; i
   let box;
   if(d.k==="mv"){ box=el("div","lmv lin"); const tx=el("div"); tx.append(el("div","llabel",d.label), el("h2",null,d.t), el("p",null,d.s)); box.append(img(d.img), tx); }
   else if(d.k==="score"){ box=scoreBox(); box.classList.add("lin"); }
+  else if(d.k==="next"){ box=el("div","lnext lin"); const g=el("div","words"); ["문제 해결","협업","성장","학습"].forEach(w=>g.append(el("b",null,w))); box.append(el("div","llabel",d.label), g, el("h2",null,"시리즈 B, 가능성이 아닌\n‘실체와 자산화’로 증명한다.")); }
   else { box=el("div","lcore lin"); const g=el("div","grid"); CORE.forEach(([t,src,sn])=>{ const c=el("div","cv"); c.append(img(src), el("h3",null,t), el("p",null,sn)); g.append(c); }); box.append(el("div","llabel",d.label), g); }
   m.append(box);
   const dots=document.getElementById("lDots"); dots.replaceChildren(); SLIDES.forEach((x,k)=>{ if(x.k!=="score"||hasScore()) dots.append(el("i",k===slideI?"on":"")); });
