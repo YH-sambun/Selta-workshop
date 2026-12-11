@@ -7,7 +7,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="score.js?v=12080140"></script>
+<script src="score.js?v=12111525"></script>
 <script src="show-data.js?v=12111510"></script>
 <script src="people.js?v=12080140"></script>
 <style>
@@ -159,7 +159,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12111520"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12111525"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];

@@ -171,7 +171,7 @@ function lRender(){ const n = $("lNow"); if(!n) return; n.textContent = "";
 $("lNext").onclick = () => { if(reveal >= SHOW.LUCKY_STEPS) return; if(!lSeed) lSeed = SHOW.newSeed(); reveal++; render(); push({reveal, drawStep: lSeed}); };
 $("lPrev").onclick = () => { if(reveal <= 0) return; reveal--; render(); push({reveal}); };
 // 바로 점수 입력: 이어 그리기·실타래·빙고는 이 화면에서 팀별 버튼으로 바로 넣는다 (점수 입력 탭과 같은 기록)
-const QS = {draw: {k:"draw", t:"이어 그리기 점수", h:"맞힌 제시어 수", o:[0,1,2,3]}, thread: {k:"thread", t:"마음의 실타래 점수", h:"성공한 라운드를 체크 (3라운드 2배 팀은 '3R 2배'도 체크, 4라운드는 성공하면 3점)", o:[0,1,2,3,4,5,6,7]},
+const QS = {draw: {k:"draw", t:"이어 그리기 점수", h:"맞힌 제시어 수", o:[0,1,2,3]}, aiquiz: {k:"aiquiz", t:"AI 그림 퀴즈 점수", h:"팀별 맞힌 문제 수 (숫자 입력)", o:[], num:true}, thread: {k:"thread", t:"마음의 실타래 점수", h:"성공한 라운드를 체크 (3라운드 2배 팀은 '3R 2배'도 체크, 4라운드는 성공하면 3점)", o:[0,1,2,3,4,5,6,7]},
   break1: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, breakB: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, break2: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}};
 let qsDoc = {}, qsMsg = "";
 function qsRender(){ const box = $("qs"), q = QS[SEGMENTS[cur].k]; box.classList.toggle("hide", !q); if(!q) return; box.textContent = "";
@@ -185,6 +185,11 @@ function qsRender(){ const box = $("qs"), q = QS[SEGMENTS[cur].k]; box.classList
     box.appendChild(tr);
     box.appendChild(el("div","ok", order.length ? "순위: "+order.map((t,i) => (i+1)+"위 "+t+"팀").join(" → ") : "아직 없음"));
     const rs = el("button",null,"처음부터"); rs.style.cssText = "margin-top:6px;font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer"; rs.onclick = () => qsBingo([]); if(order.length) box.appendChild(rs);
+  } else if(q.num){ // 숫자 직접 입력 (AI 그림 퀴즈: 맞힌 문제 수)
+    for(let t=1;t<=6;t++){ const tr = el("div","tr"); tr.appendChild(el("b",null,t+"팀"));
+      const inp = el("input"); inp.type = "number"; inp.min = "0"; inp.inputMode = "numeric"; inp.value = cur0[t] ?? ""; inp.style.cssText = "width:80px;font:inherit;font-size:18px;padding:6px 8px;border:1px solid var(--line);border-radius:8px";
+      inp.onchange = () => { const v = inp.value.trim(); qsSet(q.k, t, v==="" ? null : Number(v)); };
+      tr.appendChild(inp); tr.appendChild(el("span",null," 문제")); box.appendChild(tr); }
   } else if(q.k==="thread"){ // 마음의 실타래: 라운드별 성공 체크 + 3라운드 2배 체크 → 점수(성공 라운드 수, 3라운드는 2배면 2) 자동 계산
     const det = m.threadX || {};
     for(let t=1;t<=6;t++){ const tr = el("div","tr"); tr.appendChild(el("b",null,t+"팀"));

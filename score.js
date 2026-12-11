@@ -8,6 +8,7 @@ const GAMES = [
   {k:"bingo",   name:"휴먼 빙고",    auto:false, low:true, hint:"순위 입력: 3줄 완성해 가져온 순서대로 1, 2, 3…  (끝까지 못 채운 팀은 그다음 순위를 줄 수 많은 순으로)"},
   {k:"balance", name:"밸런스 게임",  auto:true,  hint:"자동: 밸런스 게임 팀 점수"},
   {k:"thread",  name:"마음의 실타래", auto:false, hint:"성공한 라운드 수"},
+  {k:"aiquiz",  name:"AI 그림 퀴즈", auto:false, hint:"맞힌 문제 수"},
   {k:"selta",   name:"셀타 해독",    auto:true,  hint:"자동: 현황판 순위(완료 시각 → 맞힌 줄 수)"},
 ];
 const kstDay = t => new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
