@@ -164,7 +164,10 @@ const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
   const f = el("iframe"); f.src = src.replace(/(#|$)/, "?v="+FRAME_V+"$1"); /* 버전을 붙여 TV가 옛 게임 화면을 캐시에서 꺼내지 않게 */ f.className = "hide"; f.allow = "autoplay; encrypted-media; fullscreen";
-  f.onload = () => { try{ f.contentWindow.document.addEventListener("keydown", hotkey, true); }catch(e){} };
+  f.onload = () => { try{ f.contentWindow.document.addEventListener("keydown", hotkey, true);
+// 위쪽 버튼(다음 게임으로 등)을 누른 뒤 포커스가 버튼에 남아 있으면, 스페이스·엔터가 그 버튼을 다시 눌러 다음 순서로 넘어가 버린다 → 누른 뒤 바로 포커스를 뺀다
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("button"); if(b) setTimeout(() => b.blur(), 0); }, true);
+document.addEventListener("keyup", e => { if((e.key===" "||e.key==="Enter") && document.activeElement && document.activeElement.tagName==="BUTTON"){ e.preventDefault(); document.activeElement.blur(); } }, true); }catch(e){} };
   $("frames").appendChild(f); return frames[src] = f;
 }
 function render(){
