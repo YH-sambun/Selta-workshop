@@ -325,7 +325,7 @@ body.light.a4 #hgrid{break-after:page;margin-bottom:12px}
       <div><b id="teamName"></b> <span class="pclock" id="pClock"></span><div class="status" id="syncStatus">연결 중…</div></div>
       <div style="display:flex;gap:6px"><button class="btn ghost" id="hintBtn" type="button">힌트</button><button class="btn ghost" id="leaveBtn" type="button" hidden>나가기</button></div>
     </div>
-    <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg" alt="해독법"><p>입장했어요. 진행자가 시작하면 이 화면에서 정답판이 열려요.</p></div>
+    <div class="frame waitbox" id="wait" hidden><img class="ruleimg" src="rule-intro.jpg?v=2" alt="해독법"><p>입장했어요. 진행자가 시작하면 이 화면에서 정답판이 열려요.</p></div>
     <div class="frame tablet stone" id="tablet"></div>
     <p class="msg" id="msg">조각을 빈칸에 끌어다 놓거나 차례로 누르세요. 틀리면 잠겨요.</p>
     <div class="frame tray stone" id="tray"></div>
@@ -340,7 +340,7 @@ body.light.a4 #hgrid{break-after:page;margin-bottom:12px}
   <div class="dash">
     <div class="sheet">
       <div class="bar"><div><div class="eyebrow">2026 SELTA SQUARE</div><h1>셀타 해독 본부</h1></div><div style="text-align:right"><div class="clockbig" id="gameClock">16:00</div><div style="display:flex;gap:6px;justify-content:flex-end;margin:4px 0"><button class="btn ghost" id="stopBtn" type="button" hidden>초기화</button></div><div class="status" id="boardStatus">불러오는 중…</div></div></div>
-      <div id="boardRule"><img class="ruleimg" src="rule-intro.jpg" alt=""><div style="text-align:center;margin-top:18px"><button class="btn bigstart" id="startBtn" type="button">해독 시작</button></div></div>
+      <div id="boardRule"><img class="ruleimg" src="rule-intro.jpg?v=2" alt=""><div style="text-align:center;margin-top:18px"><button class="btn bigstart" id="startBtn" type="button">해독 시작</button></div></div>
       <div class="tablet bigtab stone wide" id="boardTablet"></div>
     </div>
     <div class="side">
@@ -579,7 +579,7 @@ function attachDrag(b,id){
 function renderHints(){
   const h=document.getElementById("hints"); h.replaceChildren();
   const head=el("div","bar"); head.append(el("b",null,"힌트")); const x=el("button","btn ghost","닫기"); x.type="button"; x.onclick=()=>h.hidden=true; head.append(x); h.append(head);
-  const ri=el("img","ruleimg"); ri.src="rule-intro.jpg"; ri.alt="해독법"; h.append(ri);
+  const ri=el("img","ruleimg"); ri.src="rule-intro.jpg?v=2"; ri.alt="해독법"; h.append(ri);
   HINT_LIST.forEach(([k,cond])=>{ const open=hintOpen(k); const d=el("div","hint"+(open?"":" locked"));
     if(open){ d.append(el("div","ht",HINTS[k].t), el("div","hd",HINTS[k].d)); } else d.textContent=cond+" 열려요."; h.append(d); });
 }
