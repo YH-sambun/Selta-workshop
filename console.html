@@ -171,7 +171,7 @@ function lRender(){ const n = $("lNow"); if(!n) return; n.textContent = "";
 $("lNext").onclick = () => { if(reveal >= SHOW.LUCKY_STEPS) return; if(!lSeed) lSeed = SHOW.newSeed(); reveal++; render(); push({reveal, drawStep: lSeed}); };
 $("lPrev").onclick = () => { if(reveal <= 0) return; reveal--; render(); push({reveal}); };
 // 바로 점수 입력: 이어 그리기·실타래·빙고는 이 화면에서 팀별 버튼으로 바로 넣는다 (점수 입력 탭과 같은 기록)
-const QS = {draw: {k:"draw", t:"이어 그리기 점수", h:"맞힌 제시어 수", o:[0,1,2,3]}, thread: {k:"thread", t:"마음의 실타래 점수", h:"성공한 라운드 수", o:[0,1,2,3,4]},
+const QS = {draw: {k:"draw", t:"이어 그리기 점수", h:"맞힌 제시어 수", o:[0,1,2,3]}, thread: {k:"thread", t:"마음의 실타래 점수", h:"성공한 라운드 수 (4·5·6위 팀이 4라운드 성공하면 +2로 계산)", o:[0,1,2,3,4,5]},
   break1: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, breakB: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}, break2: {k:"bingo", t:"휴먼 빙고 순위", h:"빙고판을 가져온 순서대로 팀을 누르면 1위, 2위…", o:[]}};
 let qsDoc = {}, qsMsg = "";
 function qsRender(){ const box = $("qs"), q = QS[SEGMENTS[cur].k]; box.classList.toggle("hide", !q); if(!q) return; box.textContent = "";
