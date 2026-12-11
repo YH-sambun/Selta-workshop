@@ -71,7 +71,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sdone svg{width:11cqw;height:11cqw;color:#C8743A}
 .sdone .sv{white-space:pre-line;font-weight:800;font-size:6.2cqw;line-height:1.15;color:#F0B27A;letter-spacing:.04em}
 .sdone .ncv{display:flex;gap:4.5cqw;justify-content:center}.sdone .ncv .g{display:flex;flex-direction:column;align-items:center;gap:1cqw}.sdone .ncv .rr{display:flex;gap:.6cqw}.sdone .ncv svg{width:6.5cqw;height:6.5cqw}.sdone .ncv b{font-size:2.6cqw;color:#F0B27A}
-.sdone .tw{font-size:3cqw;font-style:italic;letter-spacing:.12em;color:#E8E2D8;margin-bottom:1.5cqw}
+.sdone .tw{font-size:3cqw;font-weight:700;letter-spacing:.12em;color:#E8E2D8;margin-bottom:1.5cqw}
 .sdone p{margin:0;color:#E8E2D8;font-size:2.4cqw;line-height:1.6;max-width:30em;word-break:keep-all}
 @keyframes sdin{from{opacity:0}to{opacity:1}}
 .ttopic{margin-top:9cqh;text-align:center}.ttopic .tnum{font-size:2.4cqw;color:var(--mute);font-weight:700;letter-spacing:.06em}.ttopic .tsub{font-size:2.2cqw;font-weight:600;color:var(--mute);margin-top:3cqh;word-break:keep-all}.ttopic .tword{font-size:6.4cqw;font-weight:800;color:var(--blue);margin-top:2.5cqh;line-height:1.25;word-break:keep-all}
@@ -159,7 +159,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12111135"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12111150"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
