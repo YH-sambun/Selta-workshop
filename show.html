@@ -71,6 +71,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff}
 .sdone svg{width:11cqw;height:11cqw;color:#C8743A}
 .sdone .sv{white-space:pre-line;font-weight:800;font-size:6.2cqw;line-height:1.15;color:#F0B27A;letter-spacing:.04em}
 .sdone .ncv{display:flex;gap:4.5cqw;justify-content:center}.sdone .ncv .g{display:flex;flex-direction:column;align-items:center;gap:1cqw}.sdone .ncv .rr{display:flex;gap:.6cqw}.sdone .ncv svg{width:6.5cqw;height:6.5cqw}.sdone .ncv b{font-size:2.6cqw;color:#F0B27A}
+.sdone .tw{font-size:2.6cqw;font-style:italic;letter-spacing:.12em;color:#E8E2D8;margin-top:-.6cqw}
 .sdone p{margin:0;color:#E8E2D8;font-size:2.4cqw;line-height:1.6;max-width:30em;word-break:keep-all}
 @keyframes sdin{from{opacity:0}to{opacity:1}}
 .ttopic{margin-top:9cqh;text-align:center}.ttopic .tnum{font-size:2.4cqw;color:var(--mute);font-weight:700;letter-spacing:.06em}.ttopic .tsub{font-size:2.2cqw;font-weight:600;color:var(--mute);margin-top:3cqh;word-break:keep-all}.ttopic .tword{font-size:6.4cqw;font-weight:800;color:var(--blue);margin-top:2.5cqh;line-height:1.25;word-break:keep-all}
@@ -126,7 +127,7 @@ body.dark{background:#0D0D0D}
 #bgm{position:fixed;left:0;top:0;width:4px;height:4px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}#bgm iframe{width:200px;height:120px;border:0}
 #brand.bq{display:none}
 #bnr{position:absolute;left:0;top:0;width:100%;height:auto;display:block;z-index:3} body.bnrOn #card,body.bnrOn #brand{visibility:hidden} /* 기념촬영: 현수막만 화면 맨 위에 */
-.rh .ttopic .tword,.rh .ttopic .tsub,.rh .sdone .sv,.rh .sdone p,.rh .sdone .ncv{filter:blur(36px)!important;user-select:none}
+.rh .ttopic .tword,.rh .ttopic .tsub,.rh .sdone .sv,.rh .sdone p,.rh .sdone .ncv,.rh .sdone .tw{filter:blur(36px)!important;user-select:none}
 .rh body::after{content:"리허설 모드";position:fixed;right:10px;bottom:8px;z-index:50;background:#E5484D;color:#fff;font-weight:800;font-size:14px;padding:4px 10px;border-radius:8px;opacity:.85}
 .rh body.rhsel::before{content:"";position:fixed;inset:0;background:#000;z-index:19}.rh body.rhsel #nWhere{visibility:hidden}
 </style>
@@ -158,7 +159,7 @@ let db = null, cur = 0, reveal = 0, net = "연결 중…", scoreSeen = false;
 try{ const v = Number(sessionStorage.getItem("show-seg")); if(v>0 && v<SEGMENTS.length) cur = v; }catch(e){}
 
 // 한 번 연 페이지는 iframe 을 그대로 두고 숨겼다 보였다만 한다(다시 불러오며 깜빡이지 않게, 게임 상태 유지)
-const FRAME_V = "12111110"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
+const FRAME_V = "12111115"; // 게임 페이지(quiz·draw·balance·index)를 고치면 같이 올린다
 const frames = {};
 function frame(src){
   if(frames[src]) return frames[src];
@@ -233,7 +234,7 @@ function renderCard(s){
       ids.forEach(id => { const sv = document.createElementNS("http://www.w3.org/2000/svg","svg"); sv.setAttribute("viewBox","0 0 48 48"); sv.setAttribute("fill","none"); sv.setAttribute("stroke","currentColor"); sv.setAttribute("stroke-width","3.2"); sv.setAttribute("stroke-linecap","round"); sv.setAttribute("stroke-linejoin","round"); const r = NEW_RUNES[id]; sv.innerHTML = r[0]==="<" ? r : '<path d="'+r+'"/>'; rr.appendChild(sv); });
       g.append(rr, el("b",null,wd)); cv.appendChild(g); });
     const sv = el("div","sv","시리즈 B, 가능성이 아닌\n‘실체와 자산화’로 증명한다."); sv.style.fontSize = "4.2cqw"; sv.style.lineHeight = "1.35";
-    w.append(cv, sv); c.appendChild(w); } // 위쪽 원+삼각형(컨트롤타워) 룬은 뺐다
+    const tw = el("div","tw","Together, We Rise!"); w.append(cv, tw, sv); c.appendChild(w); } // 위쪽 원+삼각형(컨트롤타워) 룬은 뺐다
   else if(s.card==="lucky"){ c.appendChild(title("행운의 캡슐 추첨", true)); c.appendChild(el("div","lucky")); luckyKey = ""; drawLucky(); }
 }
 // 시상 효과음: 소리 파일 없이 브라우저가 직접 만들어 낸다 (드럼롤 → 팡파레 + 박수)
