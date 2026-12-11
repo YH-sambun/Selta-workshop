@@ -469,12 +469,13 @@ const PANELS = shuffleFixed([
 
 const HINTS = {
   core:{t:"Leading PV-wave for Healthy Life", d:"□□□□ 업무를 디지털 기술을 통해 혁신적인 방식으로 진보시켜 □□□의 □□□을 높이는데 기여합니다."},
-  n:{t:"마지막 줄: 새 코어밸류", d:"문제 · 해결 · 협업 · 성장 · 학습 (빈칸은 협업·학습 두 개, 단어가 처음부터 보여요). 협업은 함께 계단을 오르는 사람들, 학습은 학사모를 쓴 졸업생, 성장은 노트북에서 자라는 새싹, 해결은 풀린 자물쇠, 문제는 물음표 앞에서 고민하는 사람 그림이에요."},
+  n:{t:"마지막 줄: New Core Value", d:"문제 · 해결 · 협업 · 성장 · 학습 (빈칸은 협업·학습 두 개, 칸에 단어가 적혀 있어요). 협업은 함께 계단을 오르는 사람들, 학습은 학사모를 쓴 졸업생, 성장은 노트북에서 자라는 새싹, 해결은 풀린 자물쇠, 문제는 물음표 앞에서 고민하는 사람 그림이에요."},
   m:{t:"Global Safety Control Tower", d:"전 세계적으로 □□□를 통해 의약품의 안전성을 관리할 수 있는 □□□ □□가 됩니다."},
 };
 const CORE_LINES=["c0","c1","c2","c3"];
-const HINT_LIST = [["n",""],["core","코어밸류 4줄을 모두 채우면"],["m","미션 줄까지 모두 채우면"]];
-const hintOpen = k => k==="n" ? true : k==="core"? CORE_LINES.every(lineDone) : lineDone(k);
+const HINT_LIST = [["core","코어밸류 4줄을 모두 채우면"],["m","미션 줄까지 모두 채우면"],["n","비전 줄(컨트롤타워)까지 모두 채우면"]];
+const oldDone = () => ORDER.filter(l=>l!=="n").every(lineDone); // 기존 6줄을 다 풀면 새 코어밸류 줄(n)이 나타난다
+const hintOpen = k => k==="n" ? oldDone() : k==="core"? CORE_LINES.every(lineDone) : lineDone(k);
 // ===============================================
 
 const NS="http://www.w3.org/2000/svg";
@@ -531,7 +532,8 @@ function place(key, tile){
     state.solved[key]=Date.now(); saveLocal(); pushState();
     const l=key.split(":")[0];
     const opened=(l[0]==="c"&&hintOpen("core")&&lineDone(l))||(l==="m"&&lineDone("m"));
-    msg(opened? "새 힌트가 열렸어요. 힌트 버튼을 눌러 보세요." : "맞았어요.");
+    const newLine=l!=="n"&&lineDone(l)&&oldDone();
+    msg(newLine? "마지막 줄이 나타났어요! 새 코어밸류를 풀어 보세요. 힌트도 열렸어요." : opened? "새 힌트가 열렸어요. 힌트 버튼을 눌러 보세요." : "맞았어요.");
     if(ORDER.every(lineDone)&&!state.finished){ state.finished=Date.now(); saveLocal(); pushState(); renderTeam(); showReveal(); return; }
   } else { state.miss=state.miss||{}; const n=state.miss[key]=(state.miss[key]||0)+1; state.wrong=(state.wrong||0)+1; saveLocal(); pushState();
     const sec=Math.min(60,LOCK_SEC*2**(n-1)); lockUntil[key]=Date.now()+sec*1000; msg("틀렸어요. 이 칸은 "+sec+"초 동안 잠겨요. 같은 칸을 또 틀리면 더 길어져요."); setTimeout(tickLocks,500); }
@@ -543,7 +545,7 @@ function tickLocks(){ clearTimeout(lockTimer); renderTablet(); if(Object.values(
 function renderTablet(){
   const t=document.getElementById("tablet"); t.replaceChildren();
   const cl=coreWrap(t); let n=0;
-  ORDER.forEach(l=>{ const row=el("div","line"+(lineDone(l)?" done":"")); let bi=0;
+  ORDER.forEach(l=>{ if(l==="n"&&!oldDone()) return; const row=el("div","line"+(lineDone(l)?" done":"")+(l==="n"?" nline":"")); let bi=0;
     toks(l).forEach(tk=>{
       if(!tk.blank){ const r=rw(tk.id); if(labelOn(l,tk)){ r.classList.add("haslab"); r.append(el("span","plab",ko(tk.id))); } row.append(r); return; }
       const showLab=labelOn(l,tk,bi); const key=l+":"+bi++; n++; const s=el("button","slot"); s.type="button"; s.dataset.key=key; s.setAttribute("aria-label",n+"번 빈칸");
@@ -695,7 +697,7 @@ function renderBoardTablet(){
   document.getElementById("boardRule").hidden=!!gameStart; t.hidden=!gameStart;
   boardOpening(!gameStart);
   const cl=coreWrap(t); let n=0;
-  ORDER.forEach(l=>{ const row=el("div","line"); let bi=0;
+  ORDER.forEach(l=>{ if(l==="n") return; const row=el("div","line"); let bi=0; // 현황판에는 새 코어밸류 줄을 안 보인다 (폰에서 기존 줄을 다 풀면 나타남)
     toks(l).forEach(tk=>{ const cell=el("div","cell");
       if(!tk.blank){ cell.append(rw(tk.id), el("span","lab"+(labelOn(l,tk)?" on":""), kol(l,tk.id))); row.append(cell); return; }
       n++; const s=el("div","slot"); s.append(el("span","n",String(n)), el("span","lab"+(labelOn(l,tk,bi)?" on":""), kol(l,tk.id))); bi++; cell.append(s); row.append(cell); });
