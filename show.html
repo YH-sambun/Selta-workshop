@@ -280,15 +280,20 @@ function playSnd(name, opts){ opts = opts||{}; const a = ac(); if(!a) return; st
 //  wait : 착석·이름 등록, 휴식(빙고) 두 번. 유튜브 플레이리스트 ID(list=... 뒤의 값)를 넣으면 켜진다
 const BGM = {selta: {v: "Ej4LBg3EZ5k"}, wait: {v: "G4loVNTYE3U", list: "PLXXpeuepEeac", shuffle: true}}, BGM_VOL0 = 35, BGM_WAIT = ["reg","break1","breakB","break2","thread"];
 let bgmKey = "", bgmSeeked = false, musicSeg = "", bgmVol = BGM_VOL0; // musicSeg: 콘솔·TV의 배경음악 버튼으로 켠 순서
-function bgmCmd(func, args){ const f = $("bgm") && $("bgm").querySelector("iframe"); if(f) try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
+function bgmCmd(func, args){ const f = $("bgm") && $("bgm").querySelector("iframe:not(.fading)"); if(f) try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func, args:args||[]}), "*"); }catch(e){} }
+// 배경음악이 꺼지거나 바뀔 때 뚝 끊기지 않게, 원래 음악은 약 3초 동안 서서히 줄인 뒤 지운다
+function fadeOutBgm(box){ box.querySelectorAll("iframe:not(.fading)").forEach(f => { f.classList.add("fading"); const v0 = bgmVol, N = 15;
+  for(let i=1;i<=N;i++) setTimeout(() => { try{ f.contentWindow.postMessage(JSON.stringify({event:"command", func:"setVolume", args:[Math.round(v0*(1-i/N))]}), "*"); }catch(e){} }, i*200);
+  setTimeout(() => f.remove(), N*200+300); }); }
 function setBgm(k){ if(k===bgmKey) return; bgmKey = k; const box = $("bgm"); if(!box) return; const b = BGM[k];
-  if(!b || !(b.v || b.list)){ box.replaceChildren(); return; }
+  fadeOutBgm(box);
+  if(!b || !(b.v || b.list)) return;
   const q = "enablejsapi=1&autoplay=1&loop=1&rel=0&playsinline=1&origin="+encodeURIComponent(location.origin);
   bgmSeeked = false; const f = document.createElement("iframe"); f.allow = "autoplay; encrypted-media"; f.title = "bgm";
   f.src = b.list ? "https://www.youtube.com/embed/"+(b.v||"videoseries")+"?list="+b.list+"&"+q : "https://www.youtube.com/embed/"+b.v+"?playlist="+b.v+"&"+q;
   f.onload = () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening", id:1}), "*"); }catch(e){}
     [300,1200,3000].forEach(t => setTimeout(() => { if(bgmKey!==k) return; bgmCmd("setVolume",[bgmVol]); if(b.list && b.shuffle && t===300){ bgmCmd("setShuffle",[true]); bgmCmd("playVideoAt",[0]); } bgmCmd("playVideo"); }, t)); };
-  box.replaceChildren(f); }
+  box.appendChild(f); }
 // 배경음악 켜짐/꺼짐: 순서마다 기본값(등록·휴식·셀타 해독은 켜짐)이 있고, 버튼으로 지금 순서만 바꿀 수 있다.
 // musicSeg = "thread"(그 순서에서 켬) 또는 "break1:off"(그 순서에서 끔). 다음 순서로 넘어가면 기본값으로 돌아간다.
 const bgmDefault = k => BGM_WAIT.includes(k) || k==="selta";
